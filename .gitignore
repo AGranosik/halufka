@@ -32,3 +32,12 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Frontend / tooling
+node_modules/
+dist/
+coverage/
+
+# Local env files: only the example is committed
+.env.*
+!.env.example

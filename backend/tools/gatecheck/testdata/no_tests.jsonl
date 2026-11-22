@@ -1,0 +1,3 @@
+{"Time":"2026-11-22T12:17:07.9360821+01:00","Action":"start","Package":"fx/empty"}
+{"Time":"2026-11-22T12:17:09.4714233+01:00","Action":"output","Package":"fx/empty","Output":"\tfx/empty\t\t"}
+{"Time":"2026-11-22T12:17:09.4714233+01:00","Action":"pass","Package":"fx/empty","Elapsed":1.5350000000000001}

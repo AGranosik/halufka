@@ -1,0 +1,28 @@
+:root {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+/* Not `disabled` (that would drop keyboard focus): dimmed and inert-looking instead. */
+button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Keep focus visible for keyboard users; never remove outlines. */
+:focus-visible {
+  outline: 3px solid #1a56db;
+  outline-offset: 2px;
+}

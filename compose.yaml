@@ -1,0 +1,83 @@
+# Local stack: db -> migrate (one-shot) -> api -> web.
+# Start: docker compose up --build   Open: http://localhost:3000
+# Reset the database: docker compose down -v
+# Every ${VAR:-default} below is documented in .env.example.
+name: halufka
+
+# Shared by migrate and api. DATABASE_URL is built from POSTGRES_* on purpose and
+# is NOT read from the host shell: the fast loop exports DATABASE_URL pointing at
+# localhost, which would be wrong inside the containers (the host there is `db`).
+x-backend-env: &backend-env
+  DATABASE_URL: postgres://${POSTGRES_USER:-halufka}:${POSTGRES_PASSWORD:-halufka}@db:5432/${POSTGRES_DB:-halufka}?sslmode=disable
+  HTTP_ADDR: ":8080"
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+  DB_MAX_CONNS: ${DB_MAX_CONNS:-5}
+  DB_MIN_CONNS: ${DB_MIN_CONNS:-0}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-halufka}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-halufka}
+      POSTGRES_DB: ${POSTGRES_DB:-halufka}
+    volumes:
+      - halufka-pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+    # TCP (-h 127.0.0.1): the temporary init server only listens on a socket.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${POSTGRES_USER:-halufka}", "-d", "${POSTGRES_DB:-halufka}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  # One-shot: applies migrations and exits 0. api starts only after that.
+  migrate:
+    build: ./backend
+    command: ["migrate", "up"]
+    environment: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${API_PORT:-8080}:8080"
+    # Exec form only: the distroless image has no shell.
+    healthcheck:
+      test: ["CMD", "/halufka", "healthcheck"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
+    stop_grace_period: 15s
+
+  web:
+    build:
+      context: ./frontend
+      target: runtime
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+volumes:
+  halufka-pgdata:
+    name: halufka-pgdata

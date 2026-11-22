@@ -1,0 +1,2 @@
+-- +goose Up
+-- Baseline: intentionally no DDL. Real schema starts at 0002.

@@ -1,0 +1,18 @@
+{"Time":"2026-11-22T12:17:10.5258704+01:00","Action":"start","Package":"fx/good"}
+{"Time":"2026-11-22T12:17:10.5550987+01:00","Action":"run","Package":"fx/good","Test":"TestH"}
+{"Time":"2026-11-22T12:17:10.5550987+01:00","Action":"output","Package":"fx/good","Test":"TestH","Output":"=== RUN   TestH\n"}
+{"Time":"2026-11-22T12:17:10.5556477+01:00","Action":"run","Package":"fx/good","Test":"TestH/sub"}
+{"Time":"2026-11-22T12:17:10.5556477+01:00","Action":"output","Package":"fx/good","Test":"TestH/sub","Output":"=== RUN   TestH/sub\n"}
+{"Time":"2026-11-22T12:17:10.5556477+01:00","Action":"output","Package":"fx/good","Test":"TestH/sub","Output":"--- PASS: TestH/sub (0.00s)\n"}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"pass","Package":"fx/good","Test":"TestH/sub","Elapsed":0}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"output","Package":"fx/good","Test":"TestH","Output":"--- PASS: TestH (0.00s)\n"}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"pass","Package":"fx/good","Test":"TestH","Elapsed":0}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"run","Package":"fx/good","Test":"TestSkipped"}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"output","Package":"fx/good","Test":"TestSkipped","Output":"=== RUN   TestSkipped\n"}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"output","Package":"fx/good","Test":"TestSkipped","Output":"    good_test.go:12: nope\n"}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"output","Package":"fx/good","Test":"TestSkipped","Output":"--- SKIP: TestSkipped (0.00s)\n"}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"skip","Package":"fx/good","Test":"TestSkipped","Elapsed":0}
+{"Time":"2026-11-22T12:17:10.5561962+01:00","Action":"output","Package":"fx/good","Output":"PASS\n"}
+{"Time":"2026-11-22T12:17:10.5617953+01:00","Action":"output","Package":"fx/good","Output":"coverage: 100.0% of statements in ./...\n"}
+{"Time":"2026-11-22T12:17:10.5652808+01:00","Action":"output","Package":"fx/good","Output":"ok  \tfx/good\t0.036s\tcoverage: 100.0% of statements in ./...\n"}
+{"Time":"2026-11-22T12:17:10.5652808+01:00","Action":"pass","Package":"fx/good","Elapsed":0.039}

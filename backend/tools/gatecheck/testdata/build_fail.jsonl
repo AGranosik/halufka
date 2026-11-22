@@ -1,0 +1,9 @@
+{"ImportPath":"fx/bad","Action":"build-output","Output":"# fx/bad\n"}
+{"ImportPath":"fx/bad","Action":"build-output","Output":"bad\\bad.go:3: cannot use \"x\" (untyped string constant) as int value in return statement\n"}
+{"ImportPath":"fx/bad","Action":"build-fail"}
+{"ImportPath":"fx/bad [fx/bad.test]","Action":"build-output","Output":"# fx/bad [fx/bad.test]\n"}
+{"ImportPath":"fx/bad [fx/bad.test]","Action":"build-output","Output":"bad\\bad.go:3: cannot use \"x\" (untyped string constant) as int value in return statement\n"}
+{"ImportPath":"fx/bad [fx/bad.test]","Action":"build-fail"}
+{"Time":"2026-11-22T12:17:07.5476056+01:00","Action":"start","Package":"fx/bad"}
+{"Time":"2026-11-22T12:17:07.5487662+01:00","Action":"output","Package":"fx/bad","Output":"FAIL\tfx/bad [build failed]\n"}
+{"Time":"2026-11-22T12:17:07.5487662+01:00","Action":"fail","Package":"fx/bad","Elapsed":0.002,"FailedBuild":"fx/bad [fx/bad.test]"}
