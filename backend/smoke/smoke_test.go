@@ -5,7 +5,9 @@
 package smoke
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -18,9 +20,63 @@ const (
 	envBaseURL = "SMOKE_BASE_URL"
 	envAPIURL  = "SMOKE_API_URL"
 
+	readyTimeout  = 60 * time.Second
+	readyInterval = 500 * time.Millisecond
+
 	allowedOrigin = "http://localhost:3000" // compose default CORS_ALLOWED_ORIGINS
 	otherOrigin   = "http://evil.test"
 )
+
+// TestMain waits until the API health endpoint and the web page answer 200, so
+// the tests never race the container start-up (compose only waits for the
+// containers to run). A variable that is not set is not waited for: the test
+// that needs it fails naming it.
+func TestMain(m *testing.M) {
+	targets := map[string]string{
+		envAPIURL:  "/api/v1/health",
+		envBaseURL: "/",
+	}
+	for _, name := range []string{envAPIURL, envBaseURL} {
+		base := strings.TrimRight(strings.TrimSpace(os.Getenv(name)), "/")
+		if base == "" {
+			continue
+		}
+		if err := waitReady(context.Background(), base+targets[name], readyTimeout, readyInterval); err != nil {
+			fmt.Fprintf(os.Stderr, "FAIL: stack not ready (%s): %v\n", name, err)
+			os.Exit(1)
+		}
+	}
+	os.Exit(m.Run())
+}
+
+// waitReady polls GET url every interval until it returns 200 or timeout passes.
+func waitReady(ctx context.Context, url string, timeout, interval time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	client := &http.Client{Timeout: 5 * time.Second}
+	var last string
+	for {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil) //nolint:gosec // G704: the URL is the test operator's own SMOKE_* variable
+		if err != nil {
+			return fmt.Errorf("building request for %s: %w", url, err)
+		}
+		resp, err := client.Do(req) //nolint:gosec // G704: see above
+		if err == nil {
+			_ = resp.Body.Close()
+			if resp.StatusCode == http.StatusOK {
+				return nil
+			}
+			last = fmt.Sprintf("status %d", resp.StatusCode)
+		} else {
+			last = err.Error()
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("GET %s did not return 200 within %s (last: %s)", url, timeout, last)
+		case <-time.After(interval):
+		}
+	}
+}
 
 // baseURL returns the named variable without a trailing slash. A missing
 // variable fails the test; it never skips.

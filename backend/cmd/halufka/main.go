@@ -1,5 +1,4 @@
-// Command halufka is the API server, its migration runner and its
-// container healthcheck in one binary.
+// Command halufka is the API server and its migration runner in one binary.
 package main
 
 import (
@@ -16,7 +15,7 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/config"
 )
 
-const usage = "usage: halufka serve | migrate up|status | healthcheck"
+const usage = "usage: halufka serve | migrate up|status"
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -65,8 +64,6 @@ func dispatch(ctx context.Context, args []string, stdout io.Writer) error {
 			return fmt.Errorf("loading configuration: %w", err)
 		}
 		return app.Migrate(ctx, cfg, cmd, stdout)
-	case "healthcheck":
-		return app.Healthcheck(ctx, config.HTTPAddrFromEnv(os.Getenv))
 	}
 	return fmt.Errorf("%w: unknown command %q", app.ErrUsage, args[0])
 }

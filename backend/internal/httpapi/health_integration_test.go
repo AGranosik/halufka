@@ -13,7 +13,7 @@ import (
 	"github.com/jackc/puddle/v2"
 
 	"github.com/AGranosik/halufka/backend/internal/db"
-	"github.com/AGranosik/halufka/backend/internal/dbtest"
+	"github.com/AGranosik/halufka/backend/internal/testutil/dbtest"
 )
 
 func getHealth(h http.Handler) *httptest.ResponseRecorder {

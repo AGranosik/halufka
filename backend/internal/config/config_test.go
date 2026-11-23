@@ -146,13 +146,3 @@ func TestLoadNeverEchoesDatabaseURL(t *testing.T) {
 		t.Fatalf("error leaks the DSN: %v", err)
 	}
 }
-
-func TestHTTPAddrFromEnv(t *testing.T) {
-	t.Parallel()
-	if got := HTTPAddrFromEnv(env(nil)); got != ":8080" {
-		t.Fatalf("default: got %q", got)
-	}
-	if got := HTTPAddrFromEnv(env(map[string]string{"HTTP_ADDR": "0.0.0.0:9"})); got != "0.0.0.0:9" {
-		t.Fatalf("override: got %q", got)
-	}
-}

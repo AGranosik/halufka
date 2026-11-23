@@ -64,8 +64,10 @@ Notes:
 
 - Gate 4 needs `TEST_DATABASE_URL`. `gatecheck` runs the unit and integration tests with
   coverage and fails on any skipped test, any failure, or total coverage below 80%.
-- Gate 7 needs `SMOKE_BASE_URL` and `SMOKE_API_URL`. Run `down -v` even when the smoke
-  test fails.
+- Gate 7 needs `SMOKE_BASE_URL` and `SMOKE_API_URL`. `up -d --wait` only waits for the
+  containers to run (and `migrate` to finish); the smoke test itself polls the health
+  endpoint and the page for up to 60 s before it asserts anything. Run `down -v` even
+  when the smoke test fails.
 - Run gate 4 before gate 7, never in parallel: both use the host database port, and
   gate 7 ends with `down -v`.
 - Plain unit tests (no database): `go -C backend test ./...`.
@@ -81,8 +83,9 @@ With the stack running and the page open at <http://localhost:3000>:
 docker compose stop db
 ```
 
-Click "Check again": Backend ok, Database unavailable. The api container turns
-unhealthy but keeps running (compose has no restart policy here). Then:
+Click "Check again": Backend ok, Database unavailable (the health call returns the
+503 error envelope). Compose shows no unhealthy state: the local stack has no api or
+web healthchecks, only `db` has one. Then:
 
 ```
 docker compose start db

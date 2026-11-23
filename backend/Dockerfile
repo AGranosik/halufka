@@ -12,7 +12,5 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/halufka /halufka
 EXPOSE 8080
-# No HEALTHCHECK: distroless has no shell, so compose runs
-# ["CMD", "/halufka", "healthcheck"].
 ENTRYPOINT ["/halufka"]
 CMD ["serve"]

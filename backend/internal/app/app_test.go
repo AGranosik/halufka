@@ -9,7 +9,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
@@ -388,61 +387,6 @@ func TestNewServerTimeouts(t *testing.T) {
 	}
 	if srv.ErrorLog == nil {
 		t.Error("ErrorLog not routed to slog")
-	}
-}
-
-func TestHealthcheck(t *testing.T) {
-	t.Parallel()
-	statusServer := func(code int) *httptest.Server {
-		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.URL.Path != "/api/v1/health" {
-				http.NotFound(w, r)
-				return
-			}
-			w.WriteHeader(code)
-		}))
-	}
-	portOf := func(s *httptest.Server) string {
-		_, p, _ := net.SplitHostPort(strings.TrimPrefix(s.URL, "http://"))
-		return p
-	}
-
-	ok := statusServer(http.StatusOK)
-	t.Cleanup(ok.Close)
-	unavailable := statusServer(http.StatusServiceUnavailable)
-	t.Cleanup(unavailable.Close)
-	slow := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }))
-	t.Cleanup(slow.Close)
-	dead := closedPort(t)
-	_, deadPort, _ := net.SplitHostPort(dead)
-
-	tests := []struct {
-		name    string
-		addr    string
-		timeout time.Duration
-		wantErr bool
-	}{
-		{"200 with :port", ":" + portOf(ok), time.Second, false},
-		{"200 with 0.0.0.0:port", "0.0.0.0:" + portOf(ok), time.Second, false},
-		{"200 with 127.0.0.1:port", "127.0.0.1:" + portOf(ok), time.Second, false},
-		{"503", ":" + portOf(unavailable), time.Second, true},
-		{"nothing listening", ":" + deadPort, time.Second, true},
-		{"slow server hits the deadline", ":" + portOf(slow), 100 * time.Millisecond, true},
-		{"garbage", "garbage", time.Second, true},
-		{"non-numeric port", ":abc", time.Second, true},
-		{"empty port", "localhost:", time.Second, true},
-		{"port out of range", ":99999", time.Second, true},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			ctx, cancel := context.WithTimeout(context.Background(), tt.timeout)
-			defer cancel()
-			err := Healthcheck(ctx, tt.addr)
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("err = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
 	}
 }
 

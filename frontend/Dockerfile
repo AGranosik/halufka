@@ -35,7 +35,7 @@ ARG VITE_API_BASE_URL=""
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 
-# Gate F2 and default target: must stay the LAST stage. Compose healthcheck lives in compose.yaml.
+# Gate F2 and default target: must stay the LAST stage.
 # nginx-unprivileged listens on 8080 and runs as a non-root user.
 FROM nginxinc/nginx-unprivileged:1.30-alpine AS runtime
 COPY default.conf /etc/nginx/conf.d/default.conf

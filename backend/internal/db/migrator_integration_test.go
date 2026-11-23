@@ -10,7 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/AGranosik/halufka/backend/internal/dbtest"
+	"github.com/AGranosik/halufka/backend/internal/testutil/dbtest"
 )
 
 const advisoryLockCount = `SELECT count(*) FROM pg_locks

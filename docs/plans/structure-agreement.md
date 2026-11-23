@@ -1,6 +1,6 @@
 # halufka - structure agreement (health-check walking skeleton)
 
-Status: AGREED (amendment 1, round 4; minors folded, user decisions recorded 2026-11-21); previous AGREED text was round 3
+Status: AGREED (amendment 1, round 4; minors folded, user decisions recorded 2026-11-21; amendment 2 (user decision 2026-11-22: no local healthcheck machinery)); previous AGREED text was round 3
 Author: architect | Date: 2026-11-21 | Reviewers: golang-developer, react-developer, database-designer
 
 **Recommendation.** React+TS SPA (Vite) -> Go API (stdlib `net/http` + `pgx`) -> PostgreSQL 17. Locally: `docker compose up --build` (db, one-shot migrate, api, nginx-served SPA with `/api` proxied, so same-origin, no Node on host). Azure later: Static Web Apps Free, scale-to-zero Container App, Postgres Flexible Server. The one working connection is a single endpoint, `GET /api/v1/health`, that also queries the database; the SPA page shows backend and database status.
@@ -27,8 +27,8 @@ halufka/
 |-- README.md, .gitignore, .gitattributes, .env.example, compose.yaml   README gains a quickstart incl. env setup; ignore node_modules/ dist/ coverage/; `* text=auto eol=lf` (autocrlf breaks Dockerfiles/nginx conf/SQL); compose services db, migrate (one-shot), api, web
 |-- backend/                      Go module github.com/AGranosik/halufka/backend
 |   |-- go.mod, Dockerfile, .dockerignore, .golangci.yml   `go 1.26` + `toolchain go1.26.3`; `tool` directive pins golangci-lint; golang:1.26 -> distroless nonroot, one image; lint config `version: "2"`, `run.build-tags: [integration, smoke]`, `formatters: enable: [gofmt]`
-|   |-- cmd/halufka/main.go       entrypoint only: signal context, subcommand (serve|migrate|healthcheck), builds the listener from HTTP_ADDR, exit code
-|   |-- internal/config/, app/    env parsing + fail-fast validation; `Run(ctx, cfg, ln net.Listener)`: lifecycle (testable with a `:0` listener), http.Server timeouts, graceful drain; healthcheck client reads only HTTP_ADDR
+|   |-- cmd/halufka/main.go       entrypoint only: signal context, subcommand (serve|migrate), builds the listener from HTTP_ADDR, exit code
+|   |-- internal/config/, app/    env parsing + fail-fast validation; `Run(ctx, cfg, ln net.Listener)`: lifecycle (testable with a `:0` listener), http.Server timeouts, graceful drain
 |   |-- internal/httpapi/         router (takes a `Deps` struct), health handler, `Pinger` interface, middleware, error envelope
 |   |-- internal/db/              pgxpool, goose Provider runner, `//go:embed migrations/*.sql` (only `0001_baseline.sql`, no DDL)
 |   |-- tools/gatecheck/main.go   gate 4 helper (`go run`): runs `go test -json`, fails on any skipped test or total < 80%
@@ -47,7 +47,7 @@ halufka/
 - Tooling: one `tsconfig.json` (no solution-style `references`, which makes `tsc --noEmit` check nothing): `strict`, `noEmit`, `include: [src, vite.config.ts, vitest.config.ts]`; the builder confirms gate 5 fails once on a deliberate type error. Scripts `typecheck`, `lint` (`eslint . --max-warnings 0`), `test:ci` (`vitest run --coverage`), `build`; coverage thresholds (lines/statements 80, branches 70) in `vitest.config.ts`, with `include: ['src/**/*.{ts,tsx}']` and `exclude` tests and `src/main.tsx`; tests are `*.test.{ts,tsx}`, using fake timers for the 3 s slow state and the 30 s timeout.
 
 **Backend.** Validates config, serves the API, owns the pool and all SQL (none yet), logs JSON (`slog`), drains on SIGTERM. No SPA serving, no implicit migrations in `serve`, no per-request state, no DSN in logs, no ORM/framework; the health handler sees only `Pinger`.
-- `internal/app.Run` builds the pool (lazy: no connect at start, so the API starts during a DB outage; `ConnConfig.ConnectTimeout` 3 s, since pgx's 2 min default would let hung dials in a packet-dropping outage hold pool slots past the 2 s health deadline) and `http.Server` (ReadHeaderTimeout 5 s, ReadTimeout 10 s, WriteTimeout 15 s, IdleTimeout 60 s); on cancel `Shutdown` (8 s, under compose `stop_grace_period: 15s`), then closes the pool. `halufka healthcheck` reads only `HTTP_ADDR` (not `config.Load`, which needs `DATABASE_URL`), GETs `http://127.0.0.1:<port>/api/v1/health` (3 s timeout, above the 2 s DB check), exit 0 on 200 else 1 (distroless has no curl).
+- `internal/app.Run` builds the pool (lazy: no connect at start, so the API starts during a DB outage; `ConnConfig.ConnectTimeout` 3 s, since pgx's 2 min default would let hung dials in a packet-dropping outage hold pool slots past the 2 s health deadline) and `http.Server` (ReadHeaderTimeout 5 s, ReadTimeout 10 s, WriteTimeout 15 s, IdleTimeout 60 s); on cancel `Shutdown` (8 s, under compose `stop_grace_period: 15s`), then closes the pool.
 
 **Database.** No application schema yet; reachable only by API and migrate. `migrations/` is owned by golang-developer (baseline only); database-designer reviews migrations once real schema starts.
 
@@ -55,7 +55,7 @@ halufka/
 
 Public API under `/api/v1`. JSON `application/json; charset=utf-8`. Every response carries `X-Request-Id` (generated; a valid inbound one of <=64 chars `[A-Za-z0-9-]` is reused) and `Cache-Control: no-store`.
 
-**`GET /api/v1/health`** - the single health check: compose healthcheck, later Azure probes and the SPA all use it; no `/healthz`, no `/readyz`. No body or parameters. It calls `Pinger.Ping(ctx)` under a 2 s `context.WithTimeout`.
+**`GET /api/v1/health`** - the single health check: the SPA uses it and later Azure probes will (no local compose healthcheck calls it); no `/healthz`, no `/readyz`. No body or parameters. It calls `Pinger.Ping(ctx)` under a 2 s `context.WithTimeout`.
 `200`: `{ "status": "ok", "db": "ok" }` (clients ignore unknown fields). Any `Ping` error -> `503` envelope `db_unavailable` with `Retry-After: 2`. A client disconnect is neither: the handler checks `r.Context().Err()` first (not only `errors.Is(err, context.Canceled)` on the `Ping` error), writes no body, and the access log records a fixed status 499 at info; not counted as a server error.
 `Pinger` is `interface{ Ping(ctx context.Context) error }`, declared in `httpapi`; `*pgxpool.Pool` satisfies it (`Ping(ctx) error`, one server round trip, equivalent to `SELECT 1`). Unit tests use a fake; an integration test uses a real pool (200) and a closed pool (503; `Ping` returns `ErrClosedPool`).
 
@@ -70,7 +70,7 @@ Error envelope (every non-2xx incl. 404/405/panic): `{ "error": { "code": "db_un
 
 - Routing (stdlib mux emits plain-text 404/405): register `GET /api/v1/health`, method-less `/api/v1/health` (enveloped 405), catch-all `/` (enveloped 404); the routing test covers `POST /api/v1/health`. Middleware outermost first: request-id -> access-log -> CORS -> recover -> mux; recover re-panics `http.ErrAbortHandler`. CORS sets headers before `next`, so ACAO is present on 404/405/500/503 too; the log sees the final status.
 - CORS: local is same-origin via nginx, none needed. On Azure (different origins) the API sends `Access-Control-Allow-Origin: <origin>` + `Vary: Origin` only when `Origin` exactly matches `CORS_ALLOWED_ORIGINS` (comma list, no wildcard, no credentials); empty = no headers; compose default `http://localhost:3000`. No `OPTIONS` handling in v1.
-- Accepted trade-off (user): probes now depend on the DB, so a DB outage makes the API unhealthy; on Azure that can mean liveness restart loops and an opaque ingress 503 instead of the envelope, without CORS headers, so the cross-origin SPA shows "Backend unreachable" instead of "Database unavailable" (compose has no restart policy: it only shows unhealthy). If it hurts, split liveness later: a DB-free liveness path, this endpoint stays as readiness.
+- Accepted trade-off (user): probes now depend on the DB, so a DB outage makes the API unhealthy; on Azure that can mean liveness restart loops and an opaque ingress 503 instead of the envelope, without CORS headers, so the cross-origin SPA shows "Backend unreachable" instead of "Database unavailable" (locally nothing probes it). If it hurts, split liveness later: a DB-free liveness path, this endpoint stays as readiness.
 
 ## Database
 
@@ -93,8 +93,8 @@ Docker with Compose v2 only; no Node, az or make. Host Go is for the fast loop, 
 | Service | Image / build | Host port | Notes |
 |---|---|---|---|
 | `db` | `postgres:17-bookworm`, volume `halufka-pgdata` | `127.0.0.1:${DB_HOST_PORT:-5432}` | healthcheck `pg_isready -h 127.0.0.1 -U halufka -d halufka` (TCP, since the init server is socket-only); `interval: 2s, timeout: 3s, retries: 30, start_period: 10s` (cold initdb fits the 120 s budget) |
-| `migrate` / `api` | `./backend`: `migrate` (one-shot, exits 0) / `serve` | `${API_PORT:-8080}` (api) | `api` waits for `migrate`; healthcheck `halufka healthcheck` (the health endpoint, so it includes the DB), `interval: 2s, timeout: 5s, retries: 15, start_period: 5s` (the 30 s default interval would eat the 120 s budget); `stop_grace_period: 15s` |
-| `web` | `./frontend` runtime | `${WEB_PORT:-3000}` -> 8080 | waits for `api` healthy; healthcheck `wget -q --spider http://127.0.0.1:8080/`, `interval: 2s, timeout: 3s, retries: 15, start_period: 5s` |
+| `migrate` / `api` | `./backend`: `migrate` (one-shot, exits 0) / `serve` | `${API_PORT:-8080}` (api) | healthcheck none; `api` waits for `migrate`; `stop_grace_period: 15s` |
+| `web` | `./frontend` runtime | `${WEB_PORT:-3000}` -> 8080 | healthcheck none; waits for `api` started |
 
 Env (compose defaults, documented in `.env.example`): `DATABASE_URL` (required, no code default; local `postgres://halufka:halufka@db:5432/halufka?sslmode=disable`), `HTTP_ADDR` `:8080`, `CORS_ALLOWED_ORIGINS` (compose `http://localhost:3000`, code default empty), `DB_MAX_CONNS` 5 (validated >= 2), `DB_MIN_CONNS` 0, `LOG_LEVEL` info, `VITE_API_BASE_URL` (build arg, empty), `POSTGRES_USER/PASSWORD/DB` (`halufka`), port overrides.
 
@@ -142,9 +142,9 @@ From repo root. Every command is a single plain command, identical in PowerShell
 | 4 | Go tests + coverage | `docker compose up -d --wait db`; then `go -C backend run ./tools/gatecheck` (needs `TEST_DATABASE_URL`) | `gatecheck` runs `go test -tags=integration -covermode=atomic -coverpkg=./internal/... -coverprofile=coverage.out -json ./internal/...` then `go tool cover -func=coverage.out`; exit 1 (message printed) if any test has action `skip`, any test fails, or `total:` < 80.0%; exit 0 otherwise. Includes the migration and health integration tests. Only `./internal/...` measured; no per-package gate. |
 | 5 | Frontend check | `docker build --target check ./frontend` | strict tsc clean, eslint 0 warnings, vitest thresholds |
 | 6 | Frontend build | `docker build --target runtime ./frontend` | succeeds |
-| 7 | Compose smoke | `docker compose build`; `docker compose up -d --wait`; `go -C backend test -tags=smoke -count=1 ./smoke/...` (needs `SMOKE_BASE_URL`, `SMOKE_API_URL`); `docker compose down -v` (cleanup, run even on failure) | `--wait` plus assertions finish within 120 s after images are built (pulls and builds excluded) |
+| 7 | Compose smoke | `docker compose build`; `docker compose up -d --wait`; `go -C backend test -tags=smoke -count=1 ./smoke/...` (needs `SMOKE_BASE_URL`, `SMOKE_API_URL`); `docker compose down -v` (cleanup, run even on failure) | `up --wait` (containers running, `migrate` finished) plus the smoke test's own readiness poll and assertions finish within 120 s after images are built (pulls and builds excluded) |
 
-Smoke assertions: `GET {web}/` 200 HTML; `GET {web}/api/v1/health` (the frontend's route, through the nginx proxy) 200 with `status` and `db` ok; `GET {web}/api/v1/nope` -> 404 envelope; `GET {api}/api/v1/health` with `Origin: http://localhost:3000` returns that ACAO, with `Origin: http://evil.test` none; `GET {api}/api/v1/nope` with the allowed origin returns the 404 envelope plus ACAO. `up --wait` with a one-shot service needs checking on the installed Compose **[VERIFY]**; fallback `up -d` and poll the health endpoint.
+Smoke assertions: `GET {web}/` 200 HTML; `GET {web}/api/v1/health` (the frontend's route, through the nginx proxy) 200 with `status` and `db` ok; `GET {web}/api/v1/nope` -> 404 envelope; `GET {api}/api/v1/health` with `Origin: http://localhost:3000` returns that ACAO, with `Origin: http://evil.test` none; `GET {api}/api/v1/nope` with the allowed origin returns the 404 envelope plus ACAO. Before any assertion the smoke test polls `GET {api}/api/v1/health` and `GET {web}/` itself (until 200, 500 ms interval, 60 s, FAIL with a clear message on timeout); `up -d --wait` only waits for running containers and one-shot completion.
 
 Build order: (1) golang-developer: config, db (incl. `0001_baseline.sql`), httpapi, app, main, tests, Dockerfile, lint, `tools/gatecheck`; (2) react-developer: scaffold, App, client, tests, Dockerfile, default.conf, lockfile; (3) integrator: compose, `.env.example`, git files, smoke, README, gate 7. Contract frozen once reviewers agree; later changes go through the objection log.
 
@@ -156,10 +156,12 @@ Build order: (1) golang-developer: config, db (incl. `0001_baseline.sql`), httpa
 | 2 | `/api/v1` prefix (incl. the health endpoint), JSON error envelope with stable `code` | unversioned; RFC 9457 | Public paths and error shape are hard to change once clients exist. |
 | 3 | One-shot forward-only migrations (goose, session lock), expand/contract; no-op baseline `0001` | migrate on start; prod down migrations; runner that tolerates zero migrations | No replica races or revision-overlap breakage; exercises the real runner now. |
 | 4 | SPA on SWA + API on Container Apps | single container with `go:embed`; App Service F1 | Edge-served page, independent deploys. Fallback: run the `web` image as a second Container App. |
-| 5 | One health endpoint `GET /api/v1/health` that includes a DB check (user decision) | separate liveness `/healthz` + readiness | One check, one path for compose, probes and SPA. Price: DB outage = unhealthy API (API contract). |
+| 5 | One health endpoint `GET /api/v1/health` that includes a DB check (user decision) | separate liveness `/healthz` + readiness | One check, one path for the SPA and later Azure probes. Price: DB outage = unhealthy API (API contract). |
+| 6 | No local healthcheck machinery: no `halufka healthcheck` subcommand, no `api`/`web` compose healthchecks (user decision 2026-11-22) | healthcheck subcommand + compose healthchecks | Not needed on a dev machine; the HTTP endpoint stays for the SPA and later Azure probes. `db` keeps `pg_isready` so `migrate` waits for Postgres. |
 
 ### Deferred / later
 
+- Liveness/readiness endpoints and probes are for the Azure phase; the existing `GET /api/v1/health` is the single check meanwhile.
 - First real feature: its table(s), write endpoint and `internal/<feature>` package; database-designer returns then, and a blocking lock test (the test holds the advisory lock, `up` must wait) is added with that first real migration. The removed ping material (counter/CTE design etc.) is deliberately not kept in this spec. Liveness/readiness split (DB-free liveness path) if the DB-dependent probe hurts.
 - Rate limiting (never on probes), DB role split (`halufka_owner`/`halufka_app`, `MIGRATE_DATABASE_URL`; with the first real table), CORS preflight and a `web-cors` compose profile, runtime-injected SPA config.
 - govulncheck, `-race`, per-package coverage, full CI/deploy YAML, `infra/main.bicep`, cold-start measurement, custom domain.
@@ -183,7 +185,7 @@ Build order: (1) golang-developer: config, db (incl. `0001_baseline.sql`), httpa
 | 1 | react-developer | R6: tsconfig/scripts/coverage thresholds in vitest.config | Accept. Specified in Frontend. | resolved |
 | 1 | golang-developer | G1 BLOCKER: per-package gate not computable; `cmd/` at 0% breaks total | Accept. Per-package gate dropped (Deferred); one total >= 80% over `./internal/...` with `-coverpkg`. | resolved |
 | 1 | golang-developer | G2: plain-text 404/405; middleware order | Accept. Method-less route + catch-all; order request-id, access-log, CORS, recover, mux. | resolved |
-| 1 | golang-developer | G3: no home for lifecycle/timeouts/healthcheck | Accept. `internal/app.Run`, server timeouts, `halufka healthcheck`. | resolved |
+| 1 | golang-developer | G3: no home for lifecycle/timeouts/healthcheck | Accept. `internal/app.Run`, server timeouts, `halufka healthcheck`. | resolved; healthcheck subcommand superseded by amendment 2 |
 | 1 | golang-developer | G4: goose locker; Provider API, >= v3.21, direct 5432 | Accept. As specified in Database. | resolved |
 | 1 | golang-developer | G5: limiter scope (POST only, X-Forwarded-For) | Accept, moot: limiter deferred; POST-only scope recorded in Deferred. Abuse bound noted in Scalability. | deferred; superseded by round 4 |
 | 1 | golang-developer | G6: `/readyz` opaque 503; use `/healthz` | Accept. Probes use `/healthz`; `/readyz` deferred. | superseded by round 4 |
@@ -204,7 +206,7 @@ Build order: (1) golang-developer: config, db (incl. `0001_baseline.sql`), httpa
 | 3 | golang-developer | 3-G1 IMPORTANT (N1): mixed shell dialects, `${PWD}`, `-w /app` | Accept. Resolved by U1/U2/U4; no gate command uses env prefixes, `${PWD}`, `-w`, `&&` or pipes. | resolved |
 | 3 | golang-developer | 3-G2 IMPORTANT (N2): gate 4 not self-contained; unnamed threshold/skip commands; ordering vs gate 7 | Accept. Gate 4 lists `up -d --wait db`, env var, `gatecheck`; order stated (4 before 7, not parallel). | resolved |
 | 3 | golang-developer | 3-G3 (N3): `context.Canceled`; 57P02/57P03; define connect failures | Accept. Canceled is logged at info, not a server error; classes added; `*pgconn.ConnectError` or `net.Error`. | resolved; classes part superseded by round 4 (Canceled stands) |
-| 3 | golang-developer | 3-G4 (N4): `app.Run` testability; healthcheck must not call `config.Load` | Accept. `Run(ctx, cfg, ln net.Listener)`; healthcheck reads only `HTTP_ADDR`. | resolved |
+| 3 | golang-developer | 3-G4 (N4): `app.Run` testability; healthcheck must not call `config.Load` | Accept. `Run(ctx, cfg, ln net.Listener)`; healthcheck reads only `HTTP_ADDR`. | resolved; healthcheck part superseded by amendment 2 |
 | 3 | golang-developer | 3-G5 (N5): `POST /healthz` gives 404; recover and `ErrAbortHandler` | Accept. Method-less `/healthz` (enveloped 405, `Allow: GET`), routing test, recover re-panics `http.ErrAbortHandler`. | superseded by round 4 (route is now `/api/v1/health`) |
 | 3 | golang-developer | 3-G6 (N6): Shutdown 10 s vs compose 10 s grace | Accept. Shutdown 8 s, `stop_grace_period: 15s`, pool closed after Shutdown. | resolved |
 | 3 | golang-developer | 3-G7 (N7): gosec G201/G202 on `CREATE DATABASE` | Accept. `pgx.Identifier{}.Sanitize()` plus one documented `//nolint:gosec`. | resolved |
@@ -245,9 +247,10 @@ Build order: (1) golang-developer: config, db (incl. `0001_baseline.sql`), httpa
 | 4 | database-designer | 4-D8 (H8): baseline immutable once applied | Accept. One clause in the baseline paragraph. | resolved |
 | 4 | golang-developer | 4-G1 (H1): pgx `ConnectTimeout` default is 2 min | Accept. `ConnConfig.ConnectTimeout` 3 s set in code (not left to the DSN). | resolved |
 | 4 | golang-developer | 4-G2 (H2): client-cancel detection; contract for cancelled requests | Accept. `r.Context().Err()` checked first; no body; fixed 499 in the log (API contract). | resolved |
-| 4 | golang-developer | 4-G3 (H3): compose healthcheck timings for `api` and `web` | Accept. api `interval 2s, timeout 5s, retries 15, start_period 5s`; web `interval 2s, timeout 3s, retries 15, start_period 5s`. | resolved |
+| 4 | golang-developer | 4-G3 (H3): compose healthcheck timings for `api` and `web` | Accept. api `interval 2s, timeout 5s, retries 15, start_period 5s`; web `interval 2s, timeout 3s, retries 15, start_period 5s`. | superseded by amendment 2 (api/web healthchecks removed) |
 | 4 | golang-developer | 4-G4 (H4): `+goose` text only on the real `-- +goose Up` line | Accept. See 4-D7. | resolved |
 | 4 | golang-developer | 4-G5 (H5): table set exactly `{goose_db_version}`; `status` also locks | Accept. In migration test and runner sentence. | resolved |
 | 4 | golang-developer | 4-G6 (H6): superseded list | Accept. See 4-D6. | resolved |
 | 4 | golang-developer | 4-G7 (H7): slow threshold 3 s, not 2 s | Accept. Slow state is >3 s so it does not flash on the server's 2 s DB deadline. | resolved |
 | 4 | user | M1: migrations run in the deploy pipeline, never on API startup | Accept (user decision, 2026-11-21). Matches decision 3: `serve` never migrates, `halufka migrate` is a separate one-shot (compose `migrate` locally, a pipeline step on Azure). Azure wording changed from "Container Apps Job" to "pipeline step"; how the step reaches the DB (one-off Job or runner) is left to the infra phase. | resolved |
+| 5 | user | A2-1: "there is no need to add some additional code for healthness/readiness for local machine. Leave endpoints for healthness or readiness for later azure use but there is no need to do sth special on local machine." | Accept (user decision, 2026-11-22). Removed the `halufka healthcheck` subcommand and the `api`/`web` compose healthchecks; `web` waits for `api` started. Kept: `GET /api/v1/health` (unchanged), the `db` healthcheck. Smoke test polls readiness itself. Probes and any liveness/readiness split wait for the Azure phase. | resolved |

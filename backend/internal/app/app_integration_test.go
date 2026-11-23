@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/AGranosik/halufka/backend/internal/dbtest"
+	"github.com/AGranosik/halufka/backend/internal/testutil/dbtest"
 )
 
 func TestRunIntegrationHealthOK(t *testing.T) {

@@ -28,20 +28,14 @@ type Config struct {
 	LogLevel           slog.Level
 }
 
-// HTTPAddrFromEnv returns HTTP_ADDR or its default. It needs no other
-// variable, so the healthcheck can run without DATABASE_URL.
-func HTTPAddrFromEnv(getenv func(string) string) string {
-	if v := getenv("HTTP_ADDR"); v != "" {
-		return v
-	}
-	return defaultHTTPAddr
-}
-
 // Load reads the configuration through getenv and reports every problem at
 // once. Error text never contains the value of DATABASE_URL.
 func Load(getenv func(string) string) (Config, error) {
 	var errs []error
-	cfg := Config{HTTPAddr: HTTPAddrFromEnv(getenv)}
+	cfg := Config{HTTPAddr: defaultHTTPAddr}
+	if v := getenv("HTTP_ADDR"); v != "" {
+		cfg.HTTPAddr = v
+	}
 
 	cfg.DatabaseURL = getenv("DATABASE_URL")
 	if cfg.DatabaseURL == "" {
