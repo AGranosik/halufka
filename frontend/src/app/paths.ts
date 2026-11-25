@@ -1,0 +1,10 @@
+/** Route paths of the SPA. The reset token is never part of a path: it lives in the URL fragment. */
+export const PATHS = {
+  root: '/',
+  login: '/login',
+  register: '/register',
+  welcome: '/welcome',
+  reset: '/reset',
+  admin: '/admin',
+  adminUser: '/admin/users/:userId',
+} as const;
