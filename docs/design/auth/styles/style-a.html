@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka auth - Style A (Plain) - login screen</title>
+<style>
+/* Style A - "Plain". Standalone direction file. Tokens live here only for this exploration;
+   E2 moves them into docs/design/auth/tokens.css. Labels are placeholder copy (final copy: E2). */
+:root {
+  --color-page: #F4F6F9;
+  --color-surface: #FFFFFF;
+  --color-text: #1B2430;
+  --color-text-muted: #4A5566;
+  --color-border: #6B7685;          /* control boundary: 4.61:1 on surface */
+  --color-divider: #D5DBE3;
+  --color-hover: #EEF2F7;
+  --color-primary: #1F5FBF;         /* 6.09:1 with primary text */
+  --color-primary-hover: #184EA3;
+  --color-primary-active: #123C80;
+  --color-primary-text: #FFFFFF;
+  --color-link: #1F5FBF;            /* 6.09:1 on surface */
+  --color-focus: #0B3D91;           /* 10.04:1 on surface */
+  --color-error: #B42318;           /* 6.57:1 on surface */
+  --color-error-bg: #FDECEA;        /* 5.75:1 with text */
+  --color-error-on: #FFFFFF;
+  --color-success: #05603A;
+  --color-warning: #7A4A00;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-2xl: 1.625rem;
+  --leading: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 10px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
+  --control-min: 2.75rem;           /* 44px minimum hit area */
+  --focus-width: 3px;
+  --motion: 150ms ease-out;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #0F1720;
+    --color-surface: #17212C;
+    --color-text: #E8EEF5;
+    --color-text-muted: #AEBACA;
+    --color-border: #8A96A6;        /* 5.42:1 on surface */
+    --color-divider: #2B3846;
+    --color-hover: #1F2B38;
+    --color-primary: #7AA8FF;
+    --color-primary-hover: #9DBEFF;
+    --color-primary-active: #6E95E6;
+    --color-primary-text: #0B1220;  /* 7.91:1 */
+    --color-link: #9DBEFF;
+    --color-focus: #BBD0FF;         /* 11.67:1 on page */
+    --color-error: #FF9B92;         /* 8.03:1 on surface */
+    --color-error-bg: #3A1F22;
+    --color-error-on: #0B1220;
+    --color-success: #6FD69A;
+    --color-warning: #F2C36B;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading);
+}
+
+/* ---- Direction notes (presentation only, not product UI) ---- */
+.intro { max-width: 70rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-4); }
+.intro h1 { font-size: var(--text-2xl); margin: 0 0 var(--space-3); }
+.intro dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
+.intro dt { font-weight: 700; }
+.intro dd { margin: 0; color: var(--color-text-muted); }
+
+.stage { max-width: 70rem; margin: 0 auto; padding: 0 var(--space-5) var(--space-7); display: grid; gap: var(--space-6); }
+.caption { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 700; color: var(--color-text-muted); }
+.preview {
+  container-type: inline-size;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-page);
+}
+.preview--desktop { width: min(100%, 70rem); }
+.preview--phone { width: 24.375rem; max-width: 100%; }   /* 390px phone width */
+
+/* ---- Login screen (same markup in both frames) ---- */
+.screen { min-height: 40rem; display: flex; flex-direction: column; }
+.app-header {
+  display: flex; align-items: center;
+  min-height: 3.5rem; padding: 0 var(--space-5);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+}
+.brand {
+  display: inline-flex; align-items: center; min-height: var(--control-min);
+  font-weight: 700; font-size: var(--text-lg); color: var(--color-text); text-decoration: none;
+}
+.main { flex: 1; display: grid; justify-items: center; align-content: start; padding: var(--space-6) var(--space-4); }
+.card {
+  width: 100%; max-width: 26rem;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+}
+.card h1 { font-size: var(--text-2xl); line-height: 1.25; margin: 0 0 var(--space-5); font-weight: 700; }
+
+.alert {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-5);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius);
+  background: var(--color-error-bg);
+}
+.alert__icon {
+  flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--color-error); color: var(--color-error-on);
+  font-weight: 700; font-size: var(--text-sm);
+}
+.alert__text { margin: 0; }
+
+.form { display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-2); }
+.field label { font-weight: 600; font-size: var(--text-sm); }
+.field input {
+  width: 100%; min-height: var(--control-min);
+  padding: 0 var(--space-3);
+  font: inherit; font-size: var(--text-base);   /* 16px avoids iOS zoom */
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-wrap input { padding-right: 4.5rem; }
+.toggle {
+  position: absolute; right: 0; top: 0; height: var(--control-min); min-width: var(--control-min);
+  padding: 0 var(--space-3); border: 0; background: transparent; cursor: pointer;
+  font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--color-link);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  transition: background var(--motion);
+}
+.toggle:hover { background: var(--color-hover); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--control-min); padding: 0 var(--space-5);
+  font: inherit; font-weight: 600; font-size: var(--text-base);
+  border: 0; border-radius: var(--radius); cursor: pointer;
+  transition: background var(--motion);
+}
+.btn--primary { background: var(--color-primary); color: var(--color-primary-text); }
+.btn--primary:hover { background: var(--color-primary-hover); }
+.btn--primary:active { background: var(--color-primary-active); }
+.btn--block { width: 100%; margin-top: var(--space-2); }
+
+.card__foot { margin: var(--space-5) 0 0; text-align: center; color: var(--color-text-muted); font-size: var(--text-sm); }
+.link {
+  display: inline-flex; align-items: center; min-height: var(--control-min);
+  color: var(--color-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.link:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+
+/* ---- Container-based layout: the same markup works at 390px and 1100px ---- */
+@container (min-width: 40rem) {
+  .main { padding: var(--space-7) var(--space-5); }
+  .card { padding: var(--space-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>Style A - Plain</h1>
+  <dl>
+    <dt>Palette</dt>
+    <dd>Cool neutral greys with one blue primary (#1F5FBF light, #7AA8FF dark). Blue is the only action colour; red, green and amber are reserved for status.</dd>
+    <dt>Type pairing</dt>
+    <dd>One family: the system UI sans stack. No network font, no serif. Hierarchy comes from size and weight.</dd>
+    <dt>Density</dt>
+    <dd>Comfortable. 32 px card padding on desktop, 44 px controls, 16 px body.</dd>
+    <dt>Shape</dt>
+    <dd>Rounded 10 px corners, soft shadow on the card, bordered inputs.</dd>
+    <dt>Notes</dt>
+    <dd>Light and dark follow the operating system setting (prefers-color-scheme). Labels are placeholder copy; final text is decided in E2. The error text is the approved REQ-039 text.</dd>
+  </dl>
+</header>
+
+<div class="stage">
+
+  <section>
+    <p class="caption">Desktop width (about 1100 px)</p>
+    <div class="preview preview--desktop">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a></header>
+        <main class="main">
+          <section class="card" aria-labelledby="d-title">
+            <h1 id="d-title">Log in</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <p class="alert__text">The details you entered do not match.</p>
+            </div>
+            <form class="form" onsubmit="event.preventDefault()">
+              <div class="field">
+                <label for="d-login">Login</label>
+                <input id="d-login" name="login" type="text" value="anna.k" autocomplete="username" autocapitalize="none" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="d-pass">Password</label>
+                <div class="input-wrap">
+                  <input id="d-pass" name="password" type="password" autocomplete="current-password">
+                  <button type="button" class="toggle" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--primary btn--block">Log in</button>
+            </form>
+            <p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="caption">Phone width (390 px)</p>
+    <div class="preview preview--phone">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a></header>
+        <main class="main">
+          <section class="card" aria-labelledby="p-title">
+            <h1 id="p-title">Log in</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <p class="alert__text">The details you entered do not match.</p>
+            </div>
+            <form class="form" onsubmit="event.preventDefault()">
+              <div class="field">
+                <label for="p-login">Login</label>
+                <input id="p-login" name="login" type="text" value="anna.k" autocomplete="username" autocapitalize="none" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="p-pass">Password</label>
+                <div class="input-wrap">
+                  <input id="p-pass" name="password" type="password" autocomplete="current-password">
+                  <button type="button" class="toggle" aria-pressed="false" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--primary btn--block">Log in</button>
+            </form>
+            <p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p>
+          </section>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

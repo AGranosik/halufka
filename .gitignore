@@ -41,3 +41,6 @@ coverage/
 # Local env files: only the example is committed
 .env.*
 !.env.example
+
+# HTTPS certificate and key made by the certgen service (compose). Never commit.
+certs/

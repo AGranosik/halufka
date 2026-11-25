@@ -1,5 +1,6 @@
-# Local stack: db -> migrate (one-shot) -> api -> web.
+# Local stack: db -> migrate (one-shot) -> api -> web, plus certgen (one-shot, makes the HTTPS certificate).
 # Start: docker compose up --build   Open: http://localhost:3000
+# HTTPS for phone testing on the LAN: https://<LAN_IP>:3443 (see README, "HTTPS for phone testing").
 # Reset the database: docker compose down -v
 # Every ${VAR:-default} below is documented in .env.example.
 name: halufka
@@ -26,6 +27,8 @@ services:
       - halufka-pgdata:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+    networks:
+      - halufka-net
     # TCP (-h 127.0.0.1): the temporary init server only listens on a socket.
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${POSTGRES_USER:-halufka}", "-d", "${POSTGRES_DB:-halufka}"]
@@ -42,16 +45,40 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - halufka-net
 
   api:
     build: ./backend
-    environment: *backend-env
+    environment:
+      <<: *backend-env
+      # The address of web (nginx). The API trusts X-Real-IP, X-Forwarded-Proto and
+      # X-Forwarded-Host only from this connection source (REQ-052).
+      TRUSTED_PROXY_ADDR: 172.28.0.10
     depends_on:
       migrate:
         condition: service_completed_successfully
     ports:
       - "${API_PORT:-8080}:8080"
     stop_grace_period: 15s
+    networks:
+      - halufka-net
+
+  # One-shot: makes the self-signed certificate for the HTTPS listener of web, in ./certs (REQ-065).
+  # It never overwrites: if certs/tls.crt and certs/tls.key exist, they are kept and it exits 0.
+  # Image: postgres:17-bookworm, because it ships the openssl CLI (OpenSSL 3.0.x) and db already
+  # pulls it, so no extra image is needed. The alpine, debian-slim and nginx images do not ship openssl.
+  # Script: deploy/certgen/certgen.sh. The key is written 0644 on purpose (see the script).
+  certgen:
+    image: postgres:17-bookworm
+    entrypoint: ["/bin/sh", "/scripts/certgen.sh"]
+    environment:
+      LAN_IP: ${LAN_IP:-}
+    volumes:
+      - ./deploy/certgen:/scripts:ro
+      - ./certs:/certs
+    networks:
+      - halufka-net
 
   web:
     build:
@@ -62,9 +89,26 @@ services:
     depends_on:
       api:
         condition: service_started
+      certgen:
+        condition: service_completed_successfully
     ports:
       - "${WEB_PORT:-3000}:8080"
+      - "${WEB_HTTPS_PORT:-3443}:8443"
+    volumes:
+      # The certificate and key that certgen made (REQ-065). nginx reads them at start only.
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      halufka-net:
+        # Fixed address: the API trusts this one as the proxy (TRUSTED_PROXY_ADDR, REQ-052).
+        ipv4_address: 172.28.0.10
 
 volumes:
   halufka-pgdata:
     name: halufka-pgdata
+
+networks:
+  halufka-net:
+    name: halufka-net
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
