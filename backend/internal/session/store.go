@@ -101,7 +101,12 @@ FOR UPDATE OF s`
 	deleteSQL        = `DELETE FROM sessions WHERE token_hash = $1`
 	deleteUserSQL    = `DELETE FROM sessions WHERE user_id = $1`
 	deleteExpiredSQL = `DELETE FROM sessions WHERE created_at <= $1 OR last_seen_at <= $2`
-	loginLookupSQL   = `SELECT id, login, name, surname, is_admin, status = 'active', password_hash FROM users WHERE login = $1`
+	// An account with an open admin-started reset is not active for login: the
+	// old password stops working until the reset is completed or cancelled
+	// (REQ-059). The caller refuses it like a deleted account (REQ-044).
+	loginLookupSQL = `SELECT id, login, name, surname, is_admin,
+	status = 'active' AND NOT EXISTS (SELECT 1 FROM password_resets WHERE password_resets.user_id = users.id),
+	password_hash FROM users WHERE login = $1`
 )
 
 // Create starts a session for userID and returns its token. Only the digest

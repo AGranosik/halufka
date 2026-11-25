@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka auth - E2 screens (style A)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Gallery only (presentation, not product UI). Product styles are in tokens.css. */
+.intro { max-width: 70rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-4); }
+.intro h1 { font-size: var(--text-2xl); margin: 0 0 var(--space-3); }
+.intro p { margin: 0 0 var(--space-2); color: var(--color-text-muted); max-width: 60rem; }
+.stage { max-width: 70rem; margin: 0 auto; padding: 0 var(--space-5) var(--space-7); display: grid; gap: var(--space-6); }
+.screen-group { display: grid; gap: var(--space-3); border-top: 1px solid var(--color-divider); padding-top: var(--space-5); }
+.caption { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--color-text-muted); }
+.caption--title { font-size: var(--text-lg); color: var(--color-text); }
+.frames { display: grid; gap: var(--space-5); }
+.preview {
+  container-type: inline-size;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-page);
+}
+/* Review widths can be changed with ?phone=360&desk=1280 (see the script). Defaults: 390 px and about 1100 px. */
+.preview--desktop { width: min(100%, var(--desk-w, 70rem)); }
+.preview--phone { width: var(--phone-w, 24.375rem); max-width: 100%; }
+.stage { max-width: var(--stage-w, 70rem); }
+.preview.is-overflowing { outline: 3px solid var(--color-error); outline-offset: -3px; }
+.preview .screen { min-height: 0; }
+.preview .main { min-height: 28rem; }
+.frame-label { margin: 0 0 var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>halufka auth - E2 screens, style A (Plain)</h1>
+  <p>Every screen (S1 to S13) and state from handoff.md, each shown at desktop width (about 1100 px) and phone width (390 px). Both frames use the same markup and tokens.css; layout responds to the frame width.</p>
+  <p>Copy is final for E2 and follows the recommended answers in handoff.md (D-6). The approved REQ-039 and REQ-027 texts are used verbatim. Colours follow the operating system (light or dark).</p>
+  <p>Mockup only: the screens are built by the script below from the same copy table, so the wording stays consistent. The product frontend is written in step F1-F3.</p>
+  <p id="review" class="caption"></p>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<script>
+/* ---------- helpers ---------- */
+const alertBox = (text) =>
+  `<div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><p class="alert__text">${text}</p></div>`;
+const noticeBox = (text, kind = 'info') =>
+  `<div class="notice${kind === 'success' ? ' notice--success' : ''}" role="status"><span class="notice__icon" aria-hidden="true">${kind === 'success' ? '&#10003;' : 'i'}</span><p>${text}</p></div>`;
+const btn = (label, variant = 'secondary', extra = '') =>
+  `<button class="btn btn--${variant}" type="button"${extra}>${label}</button>`;
+const badge = (text, cls = '') => `<span class="badge ${cls}">${text}</span>`;
+
+function field(s, o) {
+  const id = `${o.name}-${s}`;
+  const desc = [o.hint ? `${id}-hint` : '', o.error ? `${id}-err` : ''].filter(Boolean).join(' ');
+  const input = `<input class="input" id="${id}" name="${o.name}" type="${o.type || 'text'}" value="${o.value || ''}"` +
+    `${o.disabled ? ' disabled' : ''}${desc ? ` aria-describedby="${desc}"` : ''}${o.error ? ' aria-invalid="true"' : ''}${o.attrs ? ' ' + o.attrs : ''}>`;
+  const control = o.toggle
+    ? `<div class="input-wrap">${input}<button type="button" class="toggle" aria-pressed="false" aria-label="Show ${o.label.toLowerCase()}">Show</button></div>`
+    : input;
+  return `<div class="field${o.error ? ' field--invalid' : ''}">` +
+    `<label class="field__label" for="${id}">${o.label}</label>` +
+    (o.hint ? `<span class="field__hint" id="${id}-hint">${o.hint}</span>` : '') +
+    control +
+    (o.error ? `<span class="field__error" id="${id}-err">${o.error}</span>` : '') +
+    `</div>`;
+}
+
+const publicHeader = `<header class="app-header"><a class="brand" href="#">halufka</a></header>`;
+const userHeader = `<header class="app-header"><a class="brand" href="#">halufka</a>` +
+  `<nav class="app-header__nav" aria-label="Main">${btn('Log out')}</nav></header>`;
+const adminHeader = (current = true) => `<header class="app-header"><a class="brand" href="#">halufka</a>` +
+  `<nav class="app-header__nav" aria-label="Main">` +
+  `<a class="link${current ? ' link--current' : ''}" href="#"${current ? ' aria-current="page"' : ''}>Admin</a>` +
+  `${btn('Log out')}</nav></header>`;
+
+const page = (header, body) => `<div class="screen">${header}<main class="main">${body}</main></div>`;
+
+/* ---------- screens ---------- */
+const SCREENS = [
+
+  /* S1 Log in */
+  { id: 'S1', title: 'Log in - default', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, attrs: 'autocomplete="current-password"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Log in</button></form>` +
+    `<p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p></section>`) },
+
+  { id: 'S1', title: 'Log in - wrong details (401)', note: 'Login kept, password cleared. Same message for unknown login, wrong password, deleted user, and old password during an open reset.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1>${alertBox('The details you entered do not match.')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, attrs: 'autocomplete="current-password"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Log in</button></form>` +
+    `<p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p></section>`) },
+
+  { id: 'S1', title: 'Log in - session ended notice (S12)', note: 'Shown after a session ends (REQ-072). No silent redirect.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1>${noticeBox('Your session has ended. Log in again.')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, attrs: 'autocomplete="current-password"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Log in</button></form>` +
+    `<p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p></section>`) },
+
+  { id: 'S1', title: 'Log in - password changed notice', note: 'Shown after a completed reset (REQ-050, REQ-071).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1>${noticeBox('Your password has been changed. Log in with your new password.', 'success')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, attrs: 'autocomplete="current-password"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Log in</button></form>` +
+    `<p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p></section>`) },
+
+  { id: 'S1', title: 'Log in - submitting (loading)', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', disabled: true, attrs: 'autocomplete="username"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', disabled: true, toggle: true }) +
+    `<button class="btn btn--primary btn--block" type="button" disabled aria-busy="true">Logging in&hellip;</button></form>` +
+    `<p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p></section>`) },
+
+  { id: 'S1 / S2 / S4', title: 'Too many attempts (S13, 429)', note: 'Approved text (REQ-027). Submit stays disabled until the window ends. No countdown (REQ-076). Same state on the login, register and reset-check forms.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1>${alertBox('Too many attempts. Try again later.')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', disabled: true, attrs: 'autocomplete="username"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', disabled: true, toggle: true }) +
+    `<button class="btn btn--primary btn--block" type="submit" disabled>Log in</button></form>` +
+    `<p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p></section>`) },
+
+  /* S2 Create account */
+  { id: 'S2', title: 'Create account - default', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Create an account</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', hint: '5 to 30 letters, digits, dot, underscore or hyphen.', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, hint: '8 to 128 characters, no spaces.', attrs: 'autocomplete="new-password"' }) +
+    field(s, { name: 'name', label: 'Name', hint: '2 to 50 characters.', attrs: 'autocomplete="given-name"' }) +
+    field(s, { name: 'surname', label: 'Surname', hint: '2 to 50 characters.', attrs: 'autocomplete="family-name"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Create account</button></form>` +
+    `<p class="card__foot">Already have an account? <a class="link" href="#">Log in</a></p></section>`) },
+
+  { id: 'S2', title: 'Create account - field errors (400)', note: 'Inline per field; the entered values stay. Texts are E2 copy (validation rules REQ-007 to REQ-011, REQ-037).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Create an account</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna', hint: '5 to 30 letters, digits, dot, underscore or hyphen.', error: 'Use 5 to 30 letters, digits, dot, underscore or hyphen.', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, hint: '8 to 128 characters, no spaces.', error: 'Use 8 to 128 characters with no spaces.', attrs: 'autocomplete="new-password"' }) +
+    field(s, { name: 'name', label: 'Name', value: 'A', hint: '2 to 50 characters.', error: 'Use 2 to 50 letters, spaces, hyphens or apostrophes.', attrs: 'autocomplete="given-name"' }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', hint: '2 to 50 characters.', attrs: 'autocomplete="family-name"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Create account</button></form>` +
+    `<p class="card__foot">Already have an account? <a class="link" href="#">Log in</a></p></section>`) },
+
+  { id: 'S2', title: 'Create account - login taken (409)', note: 'Approved text (REQ-012).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Create an account</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', hint: '5 to 30 letters, digits, dot, underscore or hyphen.', error: 'This login is already taken', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, hint: '8 to 128 characters, no spaces.', attrs: 'autocomplete="new-password"' }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', hint: '2 to 50 characters.', attrs: 'autocomplete="given-name"' }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', hint: '2 to 50 characters.', attrs: 'autocomplete="family-name"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Create account</button></form>` +
+    `<p class="card__foot">Already have an account? <a class="link" href="#">Log in</a></p></section>`) },
+
+  { id: 'S2', title: 'Create account - name and surname taken (409)', note: 'Approved text (REQ-012). Shown on the name field; the login is kept.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Create an account</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.new', hint: '5 to 30 letters, digits, dot, underscore or hyphen.', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', toggle: true, hint: '8 to 128 characters, no spaces.', attrs: 'autocomplete="new-password"' }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', hint: '2 to 50 characters.', error: 'This name and surname are already registered', attrs: 'autocomplete="given-name"' }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', hint: '2 to 50 characters.', attrs: 'autocomplete="family-name"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Create account</button></form>` +
+    `<p class="card__foot">Already have an account? <a class="link" href="#">Log in</a></p></section>`) },
+
+  /* S3 Welcome */
+  { id: 'S3', title: 'Welcome - user', note: 'Header has Log out only (REQ-014). The welcome text is REQ-036.', html: (s) => page(userHeader,
+    `<section class="card"><h1>Welcome, Anna Kovacs</h1><p class="lead">You are logged in.</p></section>`) },
+
+  { id: 'S3', title: 'Welcome - admin', note: 'The Admin link shows for the admin account only (REQ-063).', html: (s) => page(adminHeader(false),
+    `<section class="card"><h1>Welcome, Peter Hall</h1><p class="lead">You are logged in.</p></section>`) },
+
+  { id: 'S3', title: 'Welcome - loading', html: (s) => page(userHeader,
+    `<section class="card" aria-busy="true"><h1><span class="skeleton" style="width: 70%; height: 1.5rem"></span></h1></section>`) },
+
+  /* S4 Reset: identity check */
+  { id: 'S4', title: 'Reset - confirm identity', note: 'Public page, reached from the one-time link (REQ-046). Login, name and surname in one window (REQ-022).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Confirm your identity</h1><p class="lead">Enter the login, name and surname of the account. Letter case and accents do not matter.</p><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'name', label: 'Name', attrs: 'autocomplete="given-name"' }) +
+    field(s, { name: 'surname', label: 'Surname', attrs: 'autocomplete="family-name"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Continue</button></form></section>`) },
+
+  { id: 'S4', title: 'Reset - identity does not match (401)', note: 'Approved text (REQ-024). Stays on this screen.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Confirm your identity</h1><p class="lead">Enter the login, name and surname of the account. Letter case and accents do not matter.</p>${alertBox('The details you entered do not match.')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', attrs: 'autocomplete="username" autocapitalize="none" spellcheck="false"' }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', attrs: 'autocomplete="given-name"' }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', attrs: 'autocomplete="family-name"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Continue</button></form></section>`) },
+
+  /* S5 Reset: new password */
+  { id: 'S5', title: 'Reset - choose new password', note: 'One password field; there is no confirm field (assumption A-1).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Choose a new password</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'password', label: 'New password', type: 'password', toggle: true, hint: '8 to 128 characters, no spaces. It must differ from your current password.', attrs: 'autocomplete="new-password"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Save new password</button></form></section>`) },
+
+  { id: 'S5', title: 'Reset - password rule errors', note: 'Inline, with the entered value kept. The same-as-current message is REQ-023.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Choose a new password</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'password', label: 'New password', type: 'password', toggle: true, hint: '8 to 128 characters, no spaces. It must differ from your current password.', error: 'Choose a password different from your current one.', attrs: 'autocomplete="new-password"' }) +
+    `<button class="btn btn--primary btn--block" type="submit">Save new password</button></form></section>`) },
+
+  /* S6 Link not valid */
+  { id: 'S6', title: 'Reset link not valid', note: 'One state for a cancelled, used, replaced or deleted-user link (REQ-047, REQ-048, REQ-060, REQ-070). Same page for all four.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>This link is not valid</h1><p class="lead">The link was used, cancelled or replaced. Ask an administrator for a new link.</p>` +
+    `<a class="btn btn--secondary btn--block" href="#">Go to log in</a></section>`) },
+
+  /* Generic error */
+  { id: 'any', title: 'Generic error (any screen)', note: 'Network failure, timeout or 5xx. Forms keep their values. The retry does not lose input.', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Log in</h1>${alertBox('Something went wrong. Check your connection and try again.')}` +
+    `<div class="btn-row btn-row--start">${btn('Try again', 'primary')}</div></section>`) },
+
+  /* S7 User list */
+  { id: 'S7', title: 'Admin - user list (populated)', note: 'Login, name, surname, status (REQ-042). Own row marked "You" with no delete action here (see S8). No search, sort or paging. Phone: stacked cards.', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><h1>Users</h1><ul class="user-list card__section" aria-label="Users">` +
+    `<li class="user-item"><a class="user-item__link" href="#">anna.k</a><span class="user-item__meta">Anna</span><span class="user-item__meta">Kovacs</span><span class="user-item__status">${badge('Active')}</span></li>` +
+    `<li class="user-item"><a class="user-item__link" href="#">marek.n</a><span class="user-item__meta">Marek</span><span class="user-item__meta">Nowak</span><span class="user-item__status">${badge('Active')}</span></li>` +
+    `<li class="user-item"><a class="user-item__link" href="#">lena.b</a><span class="user-item__meta">Lena</span><span class="user-item__meta">Brandt</span><span class="user-item__status">${badge('Deleted', 'badge--deleted')}</span></li>` +
+    `<li class="user-item"><a class="user-item__link" href="#">peter.h</a><span class="user-item__meta">Peter</span><span class="user-item__meta">Hall</span><span class="user-item__status">${badge('Active')}${badge('You', 'badge--you')}</span></li>` +
+    `</ul></section>`) },
+
+  { id: 'S7', title: 'Admin - user list (loading)', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide" aria-busy="true"><h1>Users</h1><ul class="user-list card__section" aria-label="Loading users">` +
+    `<li class="user-item user-item--skeleton"></li><li class="user-item user-item--skeleton"></li><li class="user-item user-item--skeleton"></li></ul></section>`) },
+
+  { id: 'S7', title: 'Admin - user list (error)', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><h1>Users</h1>${alertBox('Users could not be loaded. Try again.')}<div class="btn-row btn-row--start">${btn('Try again', 'primary')}</div></section>`) },
+
+  /* S8 User view (active) */
+  { id: 'S8', title: 'Admin - user view, active, no reset open', note: 'No password is shown or settable (REQ-043). Delete asks for confirmation (S11).', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `<h1>Anna Kovacs</h1><p class="lead">anna.k</p>` +
+    `<dl class="facts"><dt>Login</dt><dd>anna.k</dd><dt>Name</dt><dd>Anna</dd><dt>Surname</dt><dd>Kovacs</dd><dt>Status</dt><dd>${badge('Active')}</dd><dt>Registered</dt><dd>12 Mar 2026</dd></dl>` +
+    `<div class="card__section btn-row btn-row--start">${btn('Start password reset', 'secondary')}${btn('Delete user', 'danger')}</div></section>`) },
+
+  { id: 'S8', title: 'Admin - user view, reset open', note: 'The link is not shown again (REQ-069). Start new reset replaces the open link (REQ-048).', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `<h1>Anna Kovacs</h1><p class="lead">anna.k</p>` +
+    `<dl class="facts"><dt>Login</dt><dd>anna.k</dd><dt>Name</dt><dd>Anna</dd><dt>Surname</dt><dd>Kovacs</dd><dt>Status</dt><dd>${badge('Active')}</dd><dt>Registered</dt><dd>12 Mar 2026</dd></dl>` +
+    `<div class="card__section">${noticeBox('Reset open. The link was shown when it was started and is not shown again.')}` +
+    `<div class="btn-row btn-row--start">${btn('Start new reset', 'secondary')}${btn('Cancel reset', 'secondary')}${btn('Delete user', 'danger')}</div></div></section>`) },
+
+  { id: 'S8', title: 'Admin - own account (the admin)', note: 'Own row: reset allowed (REQ-021); delete visible but disabled with the reason (recommended answer 8, see OQ-80).', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `<h1>Peter Hall ${badge('You', 'badge--you')}</h1><p class="lead">peter.h</p>` +
+    `<dl class="facts"><dt>Login</dt><dd>peter.h</dd><dt>Name</dt><dd>Peter</dd><dt>Surname</dt><dd>Hall</dd><dt>Status</dt><dd>${badge('Active')}</dd><dt>Registered</dt><dd>3 Jan 2026</dd></dl>` +
+    `<div class="card__section"><div class="btn-row btn-row--start">${btn('Start password reset', 'secondary')}` +
+    `<button class="btn btn--danger" type="button" disabled aria-describedby="own-${s}">Delete user</button></div>` +
+    `<p class="field__hint" id="own-${s}" style="margin-top: var(--space-3)">You cannot delete your own account.</p></div></section>`) },
+
+  /* S9 User view (deleted) */
+  { id: 'S9', title: 'Admin - user view, deleted (read only)', note: 'No reset or delete actions (REQ-042, REQ-045). Same data as an active user.', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `<h1>Lena Brandt</h1><p class="lead">lena.b</p>` +
+    `<dl class="facts"><dt>Login</dt><dd>lena.b</dd><dt>Name</dt><dd>Lena</dd><dt>Surname</dt><dd>Brandt</dd><dt>Status</dt><dd>${badge('Deleted', 'badge--deleted')}</dd><dt>Registered</dt><dd>21 Feb 2026</dd></dl>` +
+    `<div class="card__section">${noticeBox('This account is deleted. It cannot be changed.')}</div></section>`) },
+
+  /* S10 Reset started */
+  { id: 'S10', title: 'Admin - reset link ready', note: 'Shown once. Copy link (REQ-075) and Cancel reset (REQ-021, REQ-047). The example token is not real.', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><h1>Reset link ready</h1>` +
+    `<p class="lead">For Anna Kovacs (anna.k). All of this user's sessions have ended.</p>` +
+    `${noticeBox('Give this link to the user. It is shown once and will not be shown again after you leave this page.')}` +
+    `<div class="link-box" role="textbox" aria-readonly="true" aria-label="Reset link">https://localhost:3443/reset#Q4mZ8vL2kR9sT1wA</div>` +
+    `<div class="card__section btn-row btn-row--start">${btn('Copy link', 'primary')}${btn('Cancel reset', 'secondary')}</div></section>`) },
+
+  { id: 'S10', title: 'Admin - reset link being created (busy)', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide" aria-busy="true"><h1>Creating reset link</h1>` +
+    `<p class="lead">For Anna Kovacs (anna.k).</p>` +
+    `<div class="link-box"><span class="skeleton" style="width: 80%"></span></div>` +
+    `<div class="card__section btn-row btn-row--start"><button class="btn btn--primary" type="button" disabled>Copy link</button>${btn('Cancel reset', 'secondary')}</div></section>`) },
+
+  /* S11 Delete confirmation */
+  { id: 'S11', title: 'Admin - delete confirmation', note: 'Confirmation before the soft delete (REQ-020). Cancel returns to S8 with nothing changed.', html: (s) => page(adminHeader(true),
+    `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-${s}">` +
+    `<h2 id="dlg-${s}">Delete this user?</h2>` +
+    `<p>Anna Kovacs will not be able to log in, and their sessions end now. The account stays in the list as deleted. This cannot be undone.</p>` +
+    `<div class="btn-row">${btn('Cancel', 'secondary')}${btn('Delete user', 'danger')}</div></div></div>`) },
+
+  { id: 'S11', title: 'Admin - delete in progress (busy)', html: (s) => page(adminHeader(true),
+    `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgb-${s}" aria-busy="true">` +
+    `<h2 id="dlgb-${s}">Delete this user?</h2>` +
+    `<p>Anna Kovacs will not be able to log in, and their sessions end now. The account stays in the list as deleted. This cannot be undone.</p>` +
+    `<div class="btn-row">${btn('Cancel', 'secondary', ' disabled')}<button class="btn btn--danger" type="button" disabled>Deleting&hellip;</button></div></div></div>`) },
+
+  /* E3 additions: loading, 429 and error states that were missing in E2 */
+  { id: 'S2', title: 'Create account - submitting (loading)', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Create an account</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', disabled: true, hint: '5 to 30 letters, digits, dot, underscore or hyphen.' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', disabled: true, toggle: true, hint: '8 to 128 characters, no spaces.' }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', disabled: true, hint: '2 to 50 characters.' }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', disabled: true, hint: '2 to 50 characters.' }) +
+    `<button class="btn btn--primary btn--block" type="button" disabled aria-busy="true">Creating account&hellip;</button></form>` +
+    `<p class="card__foot">Already have an account? <a class="link" href="#">Log in</a></p></section>`) },
+
+  { id: 'S2', title: 'Create account - too many attempts (429)', note: 'Approved text (REQ-027). Submit disabled until the window ends (REQ-076).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Create an account</h1>${alertBox('Too many attempts. Try again later.')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', disabled: true, hint: '5 to 30 letters, digits, dot, underscore or hyphen.' }) +
+    field(s, { name: 'password', label: 'Password', type: 'password', disabled: true, toggle: true, hint: '8 to 128 characters, no spaces.' }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', disabled: true, hint: '2 to 50 characters.' }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', disabled: true, hint: '2 to 50 characters.' }) +
+    `<button class="btn btn--primary btn--block" type="submit" disabled>Create account</button></form>` +
+    `<p class="card__foot">Already have an account? <a class="link" href="#">Log in</a></p></section>`) },
+
+  { id: 'S4', title: 'Reset - checking identity (loading)', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Confirm your identity</h1><p class="lead">Enter the login, name and surname of the account. Letter case and accents do not matter.</p><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', disabled: true }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', disabled: true }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', disabled: true }) +
+    `<button class="btn btn--primary btn--block" type="button" disabled aria-busy="true">Checking&hellip;</button></form></section>`) },
+
+  { id: 'S4', title: 'Reset - too many attempts (429)', note: 'Approved text (REQ-027). Submit disabled until the window ends (REQ-076).', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Confirm your identity</h1><p class="lead">Enter the login, name and surname of the account. Letter case and accents do not matter.</p>${alertBox('Too many attempts. Try again later.')}<form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'login', label: 'Login', value: 'anna.k', disabled: true }) +
+    field(s, { name: 'name', label: 'Name', value: 'Anna', disabled: true }) +
+    field(s, { name: 'surname', label: 'Surname', value: 'Kovacs', disabled: true }) +
+    `<button class="btn btn--primary btn--block" type="submit" disabled>Continue</button></form></section>`) },
+
+  { id: 'S5', title: 'Reset - saving new password (loading)', html: (s) => page(publicHeader,
+    `<section class="card"><h1>Choose a new password</h1><form class="form" onsubmit="event.preventDefault()">` +
+    field(s, { name: 'password', label: 'New password', type: 'password', disabled: true, toggle: true, hint: '8 to 128 characters, no spaces. It must differ from your current password.' }) +
+    `<button class="btn btn--primary btn--block" type="button" disabled aria-busy="true">Saving&hellip;</button></form></section>`) },
+
+  { id: 'S8', title: 'Admin - user view (loading)', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide" aria-busy="true"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `<h1><span class="skeleton" style="width: 45%; height: 1.5rem"></span></h1>` +
+    `<div class="card__section"><span class="skeleton" style="width: 80%; margin-bottom: var(--space-2)"></span><span class="skeleton" style="width: 60%"></span></div></section>`) },
+
+  { id: 'S8', title: 'Admin - user view could not be loaded (error)', note: 'Error state with a retry (generic error rule). Nothing is changed.', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `${alertBox('This user could not be loaded. Try again.')}<div class="btn-row btn-row--start">${btn('Try again', 'primary')}</div></section>`) },
+
+  { id: 'S9', title: 'Admin - deleted user view (loading)', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide" aria-busy="true"><p class="card__foot" style="text-align:left;margin:0 0 var(--space-4)"><a class="link" href="#">Back to users</a></p>` +
+    `<h1><span class="skeleton" style="width: 45%; height: 1.5rem"></span></h1>` +
+    `<div class="card__section"><span class="skeleton" style="width: 80%; margin-bottom: var(--space-2)"></span><span class="skeleton" style="width: 60%"></span></div></section>`) },
+
+  { id: 'S10', title: 'Admin - reset link could not be created (error)', note: 'Nothing is changed on the server or in the reset. Retry starts it again.', html: (s) => page(adminHeader(true),
+    `<section class="card card--wide"><h1>Reset link</h1><p class="lead">For Anna Kovacs (anna.k).</p>` +
+    `${alertBox('The reset link could not be created. Nothing was changed. Try again.')}<div class="btn-row btn-row--start">${btn('Try again', 'primary')}${btn('Back to user', 'secondary')}</div></section>`) },
+
+  { id: 'S11', title: 'Admin - delete failed (error)', note: 'The user stays active. Nothing is changed. The dialog stays open with a retry.', html: (s) => page(adminHeader(true),
+    `<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlge-${s}">` +
+    `<h2 id="dlge-${s}">Delete this user?</h2>${alertBox('The user could not be deleted. Nothing was changed. Try again.')}` +
+    `<div class="btn-row">${btn('Cancel', 'secondary')}${btn('Delete user', 'danger')}</div></div></div>`) },
+];
+
+/* ---------- review widths (optional query string) ---------- */
+const params = new URLSearchParams(location.search);
+if (params.get('phone')) document.documentElement.style.setProperty('--phone-w', params.get('phone') + 'px');
+if (params.get('desk')) {
+  document.documentElement.style.setProperty('--desk-w', params.get('desk') + 'px');
+  document.documentElement.style.setProperty('--stage-w', 'none');
+}
+
+/* ---------- render ---------- */
+const FRAMES = [
+  { key: 'd', cls: 'preview--desktop', label: 'Desktop, about 1100 px' },
+  { key: 'p', cls: 'preview--phone', label: 'Phone, 390 px' },
+];
+const stage = document.getElementById('stage');
+let lastId = '';
+SCREENS.forEach((sc, idx) => {
+  const group = document.createElement('section');
+  group.className = 'screen-group';
+  const head = document.createElement('div');
+  head.innerHTML = `<p class="caption">${sc.id}</p><h2 class="caption caption--title">${sc.title}</h2>` +
+    (sc.note ? `<p class="caption">${sc.note}</p>` : '');
+  group.appendChild(head);
+  const frames = document.createElement('div');
+  frames.className = 'frames';
+  for (const f of FRAMES) {
+    const wrap = document.createElement('div');
+    // Unique suffix per screen and frame, so element ids never repeat on the page.
+    wrap.innerHTML = `<p class="frame-label">${f.label}</p><div class="preview ${f.cls}">${sc.html(idx + f.key)}</div>`;
+    frames.appendChild(wrap);
+  }
+  group.appendChild(frames);
+  stage.appendChild(group);
+});
+
+/* ---------- overflow check: any content wider than its frame is flagged ---------- */
+let flagged = [];
+document.querySelectorAll('.preview').forEach((el) => {
+  const over = el.scrollWidth > el.clientWidth + 1;
+  el.classList.toggle('is-overflowing', over);
+  if (over) flagged.push(el.closest('.screen-group').querySelector('.caption--title').textContent + ' [' + (el.classList.contains('preview--phone') ? 'phone' : 'desktop') + ']');
+});
+const widths = `phone ${params.get('phone') || 390} px, desktop ${params.get('desk') || 'about 1100'} px`;
+document.getElementById('review').textContent =
+  `Review widths: ${widths}. Frames: ${document.querySelectorAll('.preview').length}. Overflowing: ${flagged.length}` +
+  (flagged.length ? ' - ' + flagged.join('; ') : '.');
+</script>
+</body>
+</html>

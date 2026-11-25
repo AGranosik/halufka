@@ -14,6 +14,7 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/db"
 	"github.com/AGranosik/halufka/backend/internal/httpapi"
 	"github.com/AGranosik/halufka/backend/internal/ratelimit"
+	"github.com/AGranosik/halufka/backend/internal/reset"
 	"github.com/AGranosik/halufka/backend/internal/session"
 )
 
@@ -61,7 +62,8 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, logger *slog.L
 	sessions := session.NewPostgresStore(pool, time.Now)
 	defer startSweeper(ctx, sessions, logger)()
 
-	registrar := account.NewService(account.NewPostgresStore(pool))
+	accounts := account.NewPostgresStore(pool)
+	registrar := account.NewService(accounts)
 	limiter := ratelimit.New(ratelimit.NewPostgresStore(pool), ratelimit.SystemClock{})
 
 	srv := newServer(httpapi.NewRouter(httpapi.Deps{
@@ -73,6 +75,8 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, logger *slog.L
 		Sessions:           sessions,
 		Credentials:        sessions,
 		Resolver:           sessions,
+		AdminUsers:         accounts,
+		Resets:             reset.NewService(reset.NewPostgresStore(pool)),
 		TrustedProxy:       cfg.TrustedProxy,
 	}), logger)
 

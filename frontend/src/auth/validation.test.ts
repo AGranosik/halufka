@@ -162,6 +162,11 @@ describe('validateName and validateSurname (REQ-037, REQ-034)', () => {
     it('still rejects a typographic opening quote (U+2018) with name.characters', () => {
       expect(validateName('O‘Neil')).toEqual({ ok: false, key: 'name.characters' });
     });
+
+    it('rejects a modifier letter apostrophe (U+02BC) with name.characters (OQ-79 part 2)', () => {
+      expect(validateName('DʼArcy')).toEqual({ ok: false, key: 'name.characters' });
+      expect(validateSurname('DʻArcy')).toEqual({ ok: false, key: 'surname.characters' });
+    });
   });
 
   describe('NFC normalisation before validation', () => {

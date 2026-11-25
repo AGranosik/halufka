@@ -6,6 +6,7 @@ import (
 	"net/netip"
 	"time"
 
+	"github.com/AGranosik/halufka/backend/internal/account"
 	"github.com/AGranosik/halufka/backend/internal/session"
 )
 
@@ -28,6 +29,13 @@ type Deps struct {
 	// Resolver serves GET /api/v1/auth/me, and the logout route behind it,
 	// which is mounted when Resolver is set.
 	Resolver session.Resolver
+	// AdminUsers serves GET /api/v1/admin/users and /api/v1/admin/users/{id},
+	// mounted when Resolver is set too. Both sit behind RequireAdmin.
+	AdminUsers account.AdminReader
+	// Resets serves the password reset routes (check and complete, mounted when
+	// Limiter is set too) and the admin's reset and delete actions (mounted when
+	// Resolver is set too).
+	Resets PasswordResets
 	// TrustedProxy is the one connecting address whose X-Real-IP,
 	// X-Forwarded-Proto and X-Forwarded-Host headers are believed. The zero
 	// value trusts no address.
@@ -61,6 +69,9 @@ func NewRouter(d Deps) http.Handler {
 		mux.HandleFunc(registerPath, methodNotAllowed(http.MethodPost))
 	}
 	mountAuth(mux, d, logger)
+	mountAdmin(mux, d, logger)
+	mountResets(mux, d, logger)
+	mountAdminActions(mux, d, logger)
 	mux.HandleFunc("/", notFound)
 
 	return requestID(accessLog(logger, cors(d.CORSAllowedOrigins, recoverer(logger, mux))))

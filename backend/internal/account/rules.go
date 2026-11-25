@@ -150,7 +150,24 @@ func isPasswordRune(r rune) bool {
 	return !unicode.IsSpace(r)
 }
 
+// apostropheLikeLetters are modifier letters that look like an apostrophe. Unicode
+// counts them as letters, so the letter rule alone would accept them. REQ-037
+// accepts only U+0027 and U+2019 as apostrophes (OQ-79 part 2).
+var apostropheLikeLetters = map[rune]bool{
+	0x02B9: true, // modifier letter prime
+	0x02BB: true, // modifier letter turned comma
+	0x02BC: true, // modifier letter apostrophe
+	0x02BD: true, // modifier letter reversed comma
+	0x02BE: true, // modifier letter right half ring
+	0x02BF: true, // modifier letter left half ring
+	0x02C8: true, // modifier letter vertical line
+	0x02EE: true, // modifier letter double apostrophe
+}
+
 func isPersonNameRune(r rune) bool {
+	if apostropheLikeLetters[r] {
+		return false
+	}
 	return unicode.IsLetter(r) || r == ' ' || r == '-' || r == '\''
 }
 

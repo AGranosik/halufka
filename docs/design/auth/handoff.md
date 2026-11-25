@@ -1,11 +1,16 @@
 # Handoff: auth
-Status: draft
+Status: approved-style (style A, Plain; approved by the user after E3)
 
 Spec: docs/spec/auth.md (READY). Plan: .orchestrator/plan.md, phase E. This file covers step E1 only:
 flows, screen inventory, three style directions. Tokens, components, all screens and copy are E2.
 Style approval is the user's alone. Nothing here is approved yet.
 
 ## Decisions
+
+### D-0 (2026-11-25) Style chosen: A (Plain)
+- The user answered "go with a style" and did not name one, so the orchestrator picked A. Reasons: system fonts only (no network, see D-4), lowest learning cost, comfortable density that reads well at 390 px.
+- This records the direction for E2 only. It is NOT approval: Status stays "draft" until the user approves the rendered E2/E3 screens.
+- The 15 questions below are still open; E2 uses the recommendation for each and marks it.
 
 ### D-1 (2026-11-25) Scope of E1
 - Written: this file, styles/style-a.html, styles/style-b.html, styles/style-c.html. Nothing else.
@@ -221,6 +226,134 @@ Answer "all recommended" to accept every recommendation, or give the numbers you
    (c) not decided
    Note: this is only the list structure. Phone-specific patterns (bottom nav, sheets, thumb zones) are for mobile-designer.
 
+## E2 - tokens, components, screens and copy (style A)
+Status: still "draft". E2 is built; nothing is approved. E3 (review at 360 px and 1280 px, unhappy-state check, approval gate) follows.
+
+Files:
+- docs/design/auth/tokens.css: tokens (light and dark), base, components (buttons, fields, alerts, notices, badges, facts list, user list, dialog, link box, skeleton). Lifted from style A; the frontend step copies it to frontend/src/styles/.
+- docs/design/auth/screens.html: every screen and state (S1 to S11 plus the generic error), each at 1100 px and 390 px. Open the file in a browser.
+
+### D-6 (2026-11-25) Recommended answers applied (E2)
+| # | Applied | Note |
+|---|---|---|
+| Q1 | (a) own row in the admin list, marked "You" | |
+| Q2 | (a) S10 shows the link; next action goes to S1 with the session-ended notice | |
+| Q3 | (a) "reset open" with "Start new reset" and "Cancel reset" | REQ-069 |
+| Q4 | (a) replaced link shows the S6 page | REQ-070; HTTP 404 (OQ-81 decided, round 14) |
+| Q5 | (a) both notices on S1 | wording is the E2 copy (OQ-82 decided, round 14) |
+| Q6 | (a) S1 with a notice | REQ-072 |
+| Q7 | (a) non-admin on /admin sees S1, no spec change | |
+| Q8 | (b) delete visible but disabled, with the reason shown as text (user decision, OQ-80, round 13) | see below |
+| Q9 | withdrawn: no refresh (user decision, OQ-83, round 13); the "deleted" status shows on next load | see below |
+| Q10 | (a) single space: "Welcome, Anna Kovacs" | REQ-036 |
+| Q11 | (a) no forgotten-password text | REQ-074 |
+| Q12 | (a) "Copy link" button | REQ-075 |
+| Q13 | (a) approved message only, submit disabled, no countdown | REQ-076 |
+| Q14 | (a) system fonts only, no network | REQ-077 |
+| Q15 | (a) stacked cards on the phone; one row per user when wide | |
+
+Both former conflicts are now decided by the user (spec round 13):
+- Own row, delete (OQ-80): the delete control is shown disabled, with the reason "You cannot delete your own account." (Q8 (b) as built).
+- Refresh after deletion (OQ-83): no refresh. The view is not updated while open; the status "deleted" shows when the admin next loads it (Q9 (a) is withdrawn). No screen change is needed: S9 already shows the deleted state.
+
+### Copy (E2, final unless you change it)
+| Where | Text |
+|---|---|
+| Log in heading / button | Log in |
+| Log in foot | No account yet? Create an account |
+| Wrong details (REQ-039) | The details you entered do not match. |
+| Too many attempts (REQ-027) | Too many attempts. Try again later. |
+| Session ended notice (REQ-072) | Your session has ended. Log in again. |
+| Password changed notice (REQ-050, REQ-071) | Your password has been changed. Log in with your new password. |
+| Show / Hide toggle | Show (aria: Show password); the toggle changes to Hide while the password is shown |
+| Logging in (busy) | Logging in… |
+| Create account heading / button | Create an account / Create account |
+| Create account foot | Already have an account? Log in |
+| Login hint | 5 to 30 letters, digits, dot, underscore or hyphen. |
+| Login error (400) | Use 5 to 30 letters, digits, dot, underscore or hyphen. |
+| Password hint | 8 to 128 characters, no spaces. |
+| Password error (400) | Use 8 to 128 characters with no spaces. |
+| Name / surname hint | 2 to 50 characters. |
+| Name error (400) | Use 2 to 50 letters, spaces, hyphens or apostrophes. |
+| Login taken (REQ-012) | This login is already taken |
+| Name and surname taken (REQ-012) | This name and surname are already registered |
+| Welcome (REQ-036) | Welcome, <name> <surname>. Body: You are logged in. |
+| Confirm identity heading | Confirm your identity |
+| Confirm identity lead | Enter the login, name and surname of the account. Letter case and accents do not matter. |
+| Confirm identity button | Continue |
+| Identity mismatch (REQ-024) | The details you entered do not match. |
+| New password heading / button | Choose a new password / Save new password |
+| New password hint | 8 to 128 characters, no spaces. It must differ from your current password. |
+| Same as current (REQ-023) | Choose a password different from your current one. |
+| Link not valid (S6) | This link is not valid. The link was used, cancelled or replaced. Ask an administrator for a new link. Button: Go to log in |
+| Generic error | Something went wrong. Check your connection and try again. Button: Try again |
+| User list | Users. Load error: Users could not be loaded. Try again. |
+| Status labels | Active, Deleted, You |
+| User view labels | Login, Name, Surname, Status, Registered |
+| Buttons (admin) | Start password reset, Start new reset, Cancel reset, Delete user, Back to users |
+| Reset open notice | Reset open. The link was shown when it was started and is not shown again. |
+| Own account delete reason | You cannot delete your own account. |
+| Deleted account notice | This account is deleted. It cannot be changed. |
+| Reset link ready (S10) | Reset link ready. Give this link to the user. It is shown once and will not be shown again after you leave this page. Buttons: Copy link, Cancel reset |
+| Delete dialog (S11, REQ-020) | Delete this user? Anna Kovacs will not be able to log in, and their sessions end now. The account stays in the list as deleted. This cannot be undone. Buttons: Cancel, Delete user |
+
+Placeholder texts from the backend (400, 403, logout, me) are replaced by the texts above in the frontend step; the backend codes stay the same.
+
+### Component rules for the build (from E2)
+- Every control has a 44 px minimum hit area; the focus ring is 3 px.
+- Errors: an icon ("!") and text, never colour alone. Badges carry text ("Deleted", "You").
+- Field errors: aria-describedby links the hint and the error to the input; aria-invalid on error.
+- Disabled submit buttons (429, busy) keep their text, so the reason is still visible next to the alert.
+- Dialogs: role="dialog", aria-modal, focus moves into the dialog and returns to the trigger.
+- Reset link box: monospace, wraps long text; the copy button is the only way to copy on a phone.
+- Dark mode and reduced motion follow the OS setting.
+
+## E3 - review and approval gate (2026-11-25)
+Status: approved-style. Approved by the user; style A (Plain) is the design for the frontend.
+
+### What was checked (mockup only)
+- Gallery: 40 screens and states, each at two widths, 80 frames in total. Run with `docs/design/auth/screens.html?phone=360&desk=1280`: 0 frames overflow. The gallery counts overflow itself and prints the result at the top.
+- Default widths (390 px and about 1100 px): checked in dark mode (OS setting) and light mode. Layout matches in both.
+- Contrast: the text and control pairs in tokens.css are at 4.5:1 for text and 3:1 for control boundaries. Measured for E3: danger button 6.57 (light) and 9.23 (dark); success text on success background 6.86 (light) and 7.98 (dark); text on hover 13.92 (light) and 12.31 (dark); muted text 7.55 (light) and 8.27 (dark); control border 4.61 (light) and 5.42 (dark). Disabled text is exempt from the rule; 4.79 (light) and 5.03 (dark) are shown for reference.
+- Unhappy states added in E3: S2 submitting, S2 429, S4 submitting, S4 429, S5 submitting, S8 loading, S8 load error, S9 loading, S10 create error (nothing changed, retry), S11 delete error (user stays active, nothing changed, retry).
+
+### Unhappy-path coverage (from the table above)
+| Case | Covered by |
+|---|---|
+| Empty | not shown: Q1 (a) keeps the admin's own row, so the admin list is never empty |
+| Loading | S1, S2, S3, S4, S5, S7, S8, S9, S10 and S11 (busy state) |
+| Error (5xx, network, timeout) | generic error page; S7, S8, S10, S11 error states. Forms keep their values |
+| 429 | S1, S2, S4 |
+| 404 reset link | S6 |
+| 401 session ended | S1 with the session-ended notice |
+| 403 admin route, non-admin | redirect to S1 (no screen; Q7) |
+| 400 validation | S2, S5 |
+| 409 duplicate | S2 (login field, name field) |
+| 403 Origin refused | generic error (should not happen in normal use) |
+
+### Copy added in E3
+| Where | Text |
+|---|---|
+| S2 busy | Creating account… |
+| S4 busy | Checking… |
+| S5 busy | Saving… |
+| S8 load error | This user could not be loaded. Try again. |
+| S10 create error | The reset link could not be created. Nothing was changed. Try again. Buttons: Try again, Back to user |
+| S11 delete error | The user could not be deleted. Nothing was changed. Try again. |
+
+### Limits of this review
+- Only headless Chrome was used. Edge, Firefox and Safari are not checked; those are manual checks (W11).
+- No real phone was used. The 390 px and 360 px frames are CSS widths, and the 44 px touch targets are set in CSS, not measured on a device.
+- Notice wording (OQ-82) is decided: the E2 copy above is the approved wording.
+- OQ-80 and OQ-83 are decided (spec round 13); the design follows them.
+
+### Approval gate
+Approve the style and the screens, or list the changes. On approval the status line becomes `approved-style`; nothing else changes. Until then the React work (F1-F3) does not start.
+
+### Not yet done
+- No mobile-designer pass yet. It writes its feedback here once it runs.
+- The product frontend has not started (F1-F3 waits for approval).
+
 ## Feedback for ui-ux-designer
 (none yet; mobile-designer writes here)
 
@@ -228,4 +361,4 @@ Answer "all recommended" to accept every recommendation, or give the numbers you
 (none yet)
 
 ## Next step
-Pick style A, B or C, or a mix (for example "A's palette with B's type"). Then answer the questions above, or reply "all recommended". Style approval is yours; the status line stays "draft" until you say so.
+Style A (Plain) is picked (D-0). Next: answer the questions above, or reply "all recommended", then E2 builds tokens, components and all screens in style A. Style approval is yours; the status line stays "draft" until you say so.

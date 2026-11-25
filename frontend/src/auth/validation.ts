@@ -35,8 +35,11 @@ function isPasswordCharacter(ch: string): boolean {
   return !WHITE_SPACE.test(ch);
 }
 
+/** Modifier letters that look like an apostrophe. Unicode counts them as letters, so they are rejected here (REQ-037, OQ-79 part 2). */
+const APOSTROPHE_LIKE_LETTERS = new Set(['ʹ', 'ʻ', 'ʼ', 'ʽ', 'ʾ', 'ʿ', 'ˈ', 'ˮ']);
+
 function isPersonNameCharacter(ch: string): boolean {
-  return PERSON_NAME_CHARACTER.test(ch);
+  return !APOSTROPHE_LIKE_LETTERS.has(ch) && PERSON_NAME_CHARACTER.test(ch);
 }
 
 function codePointLength(value: string): number {
