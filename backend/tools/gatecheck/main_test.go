@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -213,6 +214,18 @@ func TestVerdictThreshold(t *testing.T) {
 	}
 	if r := verdict(summary{passed: 1, problems: []string{"x"}}, 99); len(r) != 1 {
 		t.Errorf("problems must fail: %v", r)
+	}
+}
+
+func TestGateSettings(t *testing.T) {
+	t.Parallel()
+	// Integration packages each open Postgres connections; an unbounded -p
+	// exhausts max_connections (100). The gate must keep -p=2.
+	if args := goTestCmd(context.Background()).Args; !slices.Contains(args, "-p=2") {
+		t.Errorf("go test args %v lack -p=2", args)
+	}
+	if minTotal != 80.0 {
+		t.Errorf("minTotal = %v, want 80.0", minTotal)
 	}
 }
 

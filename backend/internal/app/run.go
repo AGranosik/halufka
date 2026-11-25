@@ -9,13 +9,37 @@ import (
 	"os"
 	"time"
 
+	"github.com/AGranosik/halufka/backend/internal/account"
 	"github.com/AGranosik/halufka/backend/internal/config"
 	"github.com/AGranosik/halufka/backend/internal/db"
 	"github.com/AGranosik/halufka/backend/internal/httpapi"
+	"github.com/AGranosik/halufka/backend/internal/ratelimit"
+	"github.com/AGranosik/halufka/backend/internal/session"
 )
 
 // defaultShutdownTimeout stays under compose's stop_grace_period of 15s.
 const defaultShutdownTimeout = 8 * time.Second
+
+// sessionSweepInterval is how often expired sessions are deleted. An expired
+// session is never accepted, so the sweep only keeps the table small.
+const sessionSweepInterval = time.Hour
+
+// startSweeper runs the session sweeper in its own goroutine and returns the
+// function that stops it. The stop function cancels the sweeper and waits for
+// it to return.
+func startSweeper(ctx context.Context, e session.Expirer, logger *slog.Logger) (stop func()) {
+	sweepCtx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	sweeper := session.NewSweeper(e, sessionSweepInterval, logger)
+	go func() {
+		defer close(done)
+		sweeper.Run(sweepCtx)
+	}()
+	return func() {
+		cancel()
+		<-done
+	}
+}
 
 // Run serves the API on ln until ctx is cancelled, then drains in-flight
 // requests (up to 8 s) and closes the pool. It takes ownership of ln. The
@@ -32,10 +56,24 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, logger *slog.L
 	}
 	defer pool.Close()
 
+	// Deferred after the pool, so it runs first: no sweep is in flight when
+	// the pool closes.
+	sessions := session.NewPostgresStore(pool, time.Now)
+	defer startSweeper(ctx, sessions, logger)()
+
+	registrar := account.NewService(account.NewPostgresStore(pool))
+	limiter := ratelimit.New(ratelimit.NewPostgresStore(pool), ratelimit.SystemClock{})
+
 	srv := newServer(httpapi.NewRouter(httpapi.Deps{
 		Pinger:             pool,
 		Logger:             logger,
 		CORSAllowedOrigins: cfg.CORSAllowedOrigins,
+		Registrar:          registrar,
+		Limiter:            limiter,
+		Sessions:           sessions,
+		Credentials:        sessions,
+		Resolver:           sessions,
+		TrustedProxy:       cfg.TrustedProxy,
 	}), logger)
 
 	serveErr := make(chan error, 1)

@@ -13,6 +13,17 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/testutil/dbtest"
 )
 
+// featureTables are the application tables created by 0003 to 0007, sorted.
+var featureTables = []string{"password_resets", "rate_limit_counters", "sessions", "users"}
+
+func statusNames(st []Status) []string {
+	out := make([]string, 0, len(st))
+	for _, s := range st {
+		out = append(out, s.Name)
+	}
+	return out
+}
+
 const advisoryLockCount = `SELECT count(*) FROM pg_locks
 WHERE locktype = 'advisory'
 AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`
@@ -73,20 +84,29 @@ func TestMigrationBaseline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Status before Up: %v", err)
 	}
-	if len(st) != 1 || st[0].Version != 1 || st[0].Name != "0001_baseline.sql" || st[0].Applied {
-		t.Fatalf("Status before Up = %+v, want baseline pending", st)
+	if got := statusNames(st); !slices.Equal(got, expectedMigrations) {
+		t.Fatalf("Status before Up names = %v, want %v", got, expectedMigrations)
+	}
+	for _, s := range st {
+		if s.Applied {
+			t.Fatalf("Status before Up: %s already applied", s.Name)
+		}
 	}
 	if n := advisoryLocks(ctx, t, url); n != 0 {
 		t.Errorf("advisory locks after Status = %d, want 0", n)
 	}
 
-	// (2) Up applies version 1.
+	// (2) Up applies every migration in order.
 	res, err := m.Up(ctx)
 	if err != nil {
 		t.Fatalf("Up: %v", err)
 	}
-	if len(res) != 1 || res[0].Version != 1 {
-		t.Fatalf("Up results = %+v, want version 1", res)
+	resNames := make([]string, 0, len(res))
+	for _, r := range res {
+		resNames = append(resNames, r.Name)
+	}
+	if !slices.Equal(resNames, expectedMigrations) {
+		t.Fatalf("Up results = %v, want %v", resNames, expectedMigrations)
 	}
 
 	// (3) applied after.
@@ -94,8 +114,13 @@ func TestMigrationBaseline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Status after Up: %v", err)
 	}
-	if len(st) != 1 || !st[0].Applied || st[0].AppliedAt.IsZero() {
-		t.Fatalf("Status after Up = %+v, want baseline applied", st)
+	if got := statusNames(st); !slices.Equal(got, expectedMigrations) {
+		t.Fatalf("Status after Up names = %v, want %v", got, expectedMigrations)
+	}
+	for _, s := range st {
+		if !s.Applied || s.AppliedAt.IsZero() {
+			t.Fatalf("Status after Up: %s not applied: %+v", s.Name, s)
+		}
 	}
 
 	// (4) second Up is a no-op.
@@ -107,9 +132,10 @@ func TestMigrationBaseline(t *testing.T) {
 		t.Fatalf("second Up results = %+v, want none", res)
 	}
 
-	// (5) only goose bookkeeping in public.
-	if got := publicTables(ctx, t, url); !slices.Equal(got, []string{"goose_db_version"}) {
-		t.Fatalf("public tables = %v, want [goose_db_version]", got)
+	// (5) the public tables are goose bookkeeping plus exactly the feature tables.
+	wantTables := append([]string{"goose_db_version"}, featureTables...)
+	if got := publicTables(ctx, t, url); !slices.Equal(got, wantTables) {
+		t.Fatalf("public tables = %v, want %v", got, wantTables)
 	}
 
 	// (6) no advisory lock left, checked from a separate connection to this test's database.

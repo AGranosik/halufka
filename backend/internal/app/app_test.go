@@ -51,20 +51,25 @@ func testConfig(databaseURL string) config.Config {
 	}
 }
 
+// pingDial is how many connections stalledDB must accept before a health
+// request is inside Ping. run's session sweeper dials the database as soon as
+// run starts, before any request, so the first connection is the sweeper's and
+// the second is the request's.
+const pingDial = 2
+
 // stalledDB is a TCP server that accepts connections and never answers, so a
-// Ping against it blocks until its deadline. accepted is closed on the first
-// connection.
-func stalledDB(t *testing.T) (hostport string, accepted <-chan struct{}) {
+// Ping against it blocks until its deadline. inPing is closed once accepts
+// connections have arrived.
+func stalledDB(t *testing.T, accepts int) (hostport string, inPing <-chan struct{}) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("listen: %v", err)
 	}
-	first := make(chan struct{})
+	reached := make(chan struct{})
 	var (
 		mu    sync.Mutex
 		conns []net.Conn
-		once  sync.Once
 	)
 	go func() {
 		for {
@@ -74,8 +79,10 @@ func stalledDB(t *testing.T) (hostport string, accepted <-chan struct{}) {
 			}
 			mu.Lock()
 			conns = append(conns, c)
+			if len(conns) == accepts {
+				close(reached)
+			}
 			mu.Unlock()
-			once.Do(func() { close(first) })
 		}
 	}()
 	t.Cleanup(func() {
@@ -86,7 +93,7 @@ func stalledDB(t *testing.T) (hostport string, accepted <-chan struct{}) {
 			_ = c.Close()
 		}
 	})
-	return ln.Addr().String(), first
+	return ln.Addr().String(), reached
 }
 
 // closedPort returns host:port of a port nothing listens on.
@@ -229,7 +236,7 @@ func TestRunServesDuringDatabaseOutage(t *testing.T) {
 
 func TestRunDrainsInFlightRequests(t *testing.T) {
 	t.Parallel()
-	hostport, accepted := stalledDB(t)
+	hostport, inPing := stalledDB(t, pingDial)
 	r := startRun(t, dsn(hostport), defaultShutdownTimeout)
 
 	type result struct {
@@ -244,7 +251,7 @@ func TestRunDrainsInFlightRequests(t *testing.T) {
 	}()
 
 	select {
-	case <-accepted: // the handler is now inside Ping
+	case <-inPing: // the handler is now inside Ping
 	case <-time.After(10 * time.Second):
 		t.Fatal("request never reached the database")
 	}
@@ -268,7 +275,7 @@ func TestRunDrainsInFlightRequests(t *testing.T) {
 
 func TestRunForcedShutdownWhenDrainTimesOut(t *testing.T) {
 	t.Parallel()
-	hostport, accepted := stalledDB(t)
+	hostport, inPing := stalledDB(t, pingDial)
 	r := startRun(t, dsn(hostport), 100*time.Millisecond)
 
 	clientDone := make(chan error, 1)
@@ -277,7 +284,7 @@ func TestRunForcedShutdownWhenDrainTimesOut(t *testing.T) {
 		clientDone <- err
 	}()
 	select {
-	case <-accepted:
+	case <-inPing:
 	case <-time.After(10 * time.Second):
 		t.Fatal("request never reached the database")
 	}

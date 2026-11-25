@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -26,6 +27,10 @@ type Config struct {
 	DBMaxConns         int32
 	DBMinConns         int32
 	LogLevel           slog.Level
+	// TrustedProxy is the only connecting address whose X-Real-IP,
+	// X-Forwarded-Proto and X-Forwarded-Host headers are believed. The zero
+	// value trusts no address.
+	TrustedProxy netip.Addr
 }
 
 // Load reads the configuration through getenv and reports every problem at
@@ -65,10 +70,30 @@ func Load(getenv func(string) string) (Config, error) {
 		errs = append(errs, err)
 	}
 
+	cfg.TrustedProxy = parseTrustedProxy(getenv("TRUSTED_PROXY_ADDR"), slog.Default())
+
 	if err := errors.Join(errs...); err != nil {
 		return Config{}, fmt.Errorf("invalid configuration: %w", err)
 	}
 	return cfg, nil
+}
+
+// parseTrustedProxy returns the proxy address to trust. An unset value trusts
+// no address. An invalid value also trusts no address, and is logged as a
+// warning instead of stopping the API (REQ-052). The address is normalised so
+// that IPv4-mapped IPv6 and zoned forms compare equal to the plain address.
+func parseTrustedProxy(raw string, logger *slog.Logger) netip.Addr {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return netip.Addr{}
+	}
+	addr, err := netip.ParseAddr(raw)
+	if err != nil {
+		logger.Warn("TRUSTED_PROXY_ADDR is not a valid IP address; trusting no proxy",
+			slog.String("value", raw), slog.String("error", err.Error()))
+		return netip.Addr{}
+	}
+	return addr.Unmap().WithZone("")
 }
 
 func intVar(getenv func(string) string, name string, def int32) (int32, error) {

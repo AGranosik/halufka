@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"io/fs"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -22,8 +23,12 @@ func TestEmbeddedBaseline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadDir: %v", err)
 	}
-	if len(entries) != 1 || entries[0].Name() != "0001_baseline.sql" {
-		t.Fatalf("embedded migrations = %v, want exactly 0001_baseline.sql", entries)
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	if !slices.Equal(names, expectedMigrations) {
+		t.Fatalf("embedded migrations = %v, want %v", names, expectedMigrations)
 	}
 
 	raw, err := fs.ReadFile(embeddedFS, "migrations/0001_baseline.sql")
@@ -106,8 +111,12 @@ func TestMigratorListsBaseline(t *testing.T) {
 		t.Fatalf("NewMigrator must not connect: %v", err)
 	}
 	sources := m.provider.ListSources()
-	if len(sources) != 1 || sources[0].Version != 1 {
-		t.Fatalf("sources = %+v, want one with version 1", sources)
+	got := make([]string, 0, len(sources))
+	for _, s := range sources {
+		got = append(got, s.Path)
+	}
+	if !slices.Equal(got, expectedMigrations) {
+		t.Fatalf("sources = %v, want %v", got, expectedMigrations)
 	}
 	if err := m.Close(); err != nil {
 		t.Fatalf("Close: %v", err)

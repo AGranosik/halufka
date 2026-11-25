@@ -511,7 +511,7 @@ func TestAccessLog(t *testing.T) {
 		t.Fatalf("got %d log records, want 1: %s", len(recs), buf.String())
 	}
 	r := recs[0]
-	for _, k := range []string{"time", "level", "msg", "request_id", "method", "path", "status", "duration_ms"} {
+	for _, k := range []string{"time", "level", "msg", "request_id", "method", "path", "route", "status", "duration_ms"} {
 		if _, ok := r[k]; !ok {
 			t.Errorf("missing key %q in %v", k, r)
 		}
@@ -519,8 +519,43 @@ func TestAccessLog(t *testing.T) {
 	if r["request_id"] != "rid-1" || r["method"] != "GET" || r["path"] != "/api/v1/health" || r["status"] != float64(200) || r["level"] != "INFO" {
 		t.Errorf("record = %v", r)
 	}
+	if r["route"] != "GET /api/v1/health" {
+		t.Errorf("route = %v, want the mux pattern", r["route"])
+	}
 	if strings.Contains(buf.String(), "secret") {
 		t.Error("query string logged")
+	}
+}
+
+func TestAccessLogRoute(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		method string
+		target string
+		route  string
+	}{
+		{"matched route is its pattern", http.MethodGet, "/api/v1/health", "GET /api/v1/health"},
+		{"HEAD matches the GET pattern", http.MethodHead, "/api/v1/health", "GET /api/v1/health"},
+		{"method mismatch logs the path pattern", http.MethodPost, "/api/v1/health", "/api/v1/health"},
+		{"unknown path is unmatched", http.MethodGet, "/api/v1/nope", "unmatched"},
+		{"catch-all is unmatched", http.MethodGet, "/", "unmatched"},
+		{"non-clean path redirect keys the pattern it leads to", http.MethodGet, "//api/v1/health", "GET /api/v1/health"},
+		{"non-clean path to an unknown route is unmatched", http.MethodGet, "//api/v1/nope", "unmatched"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			logger, buf := newLogger()
+			do(NewRouter(Deps{Pinger: okPinger(), Logger: logger}), tt.method, tt.target, nil)
+			recs := buf.records(t)
+			if len(recs) != 1 {
+				t.Fatalf("got %d log records, want 1: %s", len(recs), buf.String())
+			}
+			if got := recs[0]["route"]; got != tt.route {
+				t.Fatalf("route = %v, want %q", got, tt.route)
+			}
+		})
 	}
 }
 

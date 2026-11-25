@@ -1,7 +1,9 @@
 package config
 
 import (
+	"bytes"
 	"log/slog"
+	"net/netip"
 	"reflect"
 	"strings"
 	"testing"
@@ -69,6 +71,35 @@ func TestLoad(t *testing.T) {
 			env:  map[string]string{"DATABASE_URL": testDSN, "LOG_LEVEL": "error"},
 			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelError},
 		},
+		{
+			name: "trusted proxy IPv4",
+			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": "172.28.0.10"},
+			want: Config{
+				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				TrustedProxy: netip.MustParseAddr("172.28.0.10"),
+			},
+		},
+		{
+			name: "trusted proxy IPv4-mapped IPv6 is normalised",
+			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": "::ffff:172.28.0.10"},
+			want: Config{
+				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				TrustedProxy: netip.MustParseAddr("172.28.0.10"),
+			},
+		},
+		{
+			name: "trusted proxy surrounding spaces are trimmed",
+			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": " 172.28.0.10 "},
+			want: Config{
+				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				TrustedProxy: netip.MustParseAddr("172.28.0.10"),
+			},
+		},
+		{
+			name: "blank trusted proxy trusts none",
+			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": "   "},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -131,6 +162,59 @@ func TestLoadReportsAllProblems(t *testing.T) {
 		if !strings.Contains(err.Error(), name) {
 			t.Errorf("error %q does not mention %s", err, name)
 		}
+	}
+}
+
+func TestLoadInvalidTrustedProxyDoesNotStop(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		value string
+	}{
+		{"hostname", "localhost"},
+		{"cidr", "172.28.0.0/16"},
+		{"out of range octet", "172.28.0.300"},
+		{"host and port", "172.28.0.10:80"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			cfg, err := Load(env(map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": tt.value}))
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			if cfg.TrustedProxy.IsValid() {
+				t.Fatalf("TrustedProxy = %v, want none", cfg.TrustedProxy)
+			}
+		})
+	}
+}
+
+func TestParseTrustedProxyLogsWarning(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		value    string
+		want     netip.Addr
+		wantWarn bool
+	}{
+		{"unset trusts none silently", "", netip.Addr{}, false},
+		{"valid is silent", "172.28.0.10", netip.MustParseAddr("172.28.0.10"), false},
+		{"invalid warns and trusts none", "not-an-ip", netip.Addr{}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var buf bytes.Buffer
+			logger := slog.New(slog.NewTextHandler(&buf, nil))
+			if got := parseTrustedProxy(tt.value, logger); got != tt.want {
+				t.Fatalf("parseTrustedProxy = %v, want %v", got, tt.want)
+			}
+			hasWarn := strings.Contains(buf.String(), "level=WARN") && strings.Contains(buf.String(), "TRUSTED_PROXY_ADDR")
+			if hasWarn != tt.wantWarn {
+				t.Fatalf("warning logged = %v, want %v; log: %q", hasWarn, tt.wantWarn, buf.String())
+			}
+		})
 	}
 }
 

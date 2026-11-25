@@ -25,6 +25,10 @@ import (
 const (
 	minTotal    = 80.0
 	profileFile = "coverage.out"
+	// testPackageParallelism caps how many test packages `go test` runs at
+	// once (-p). Each integration package opens its own PostgreSQL connections;
+	// running them all together exhausts the database's max_connections (100).
+	testPackageParallelism = "2"
 )
 
 func main() {
@@ -168,12 +172,17 @@ type runner interface {
 
 type execRunner struct{}
 
-func (execRunner) goTest(ctx context.Context, stdout, stderr io.Writer) error {
-	args := []string{
+// goTestCmd is the `go test` run the gate performs.
+func goTestCmd(ctx context.Context) *exec.Cmd {
+	return exec.CommandContext(ctx, "go",
 		"test", "-tags=integration", "-count=1", "-covermode=atomic",
-		"-coverpkg=./internal/...", "-coverprofile=" + profileFile, "-json", "./internal/...",
-	}
-	cmd := exec.CommandContext(ctx, "go", args...)
+		"-coverpkg=./internal/...", "-coverprofile="+profileFile, "-json",
+		"-p="+testPackageParallelism, "./internal/...",
+	)
+}
+
+func (execRunner) goTest(ctx context.Context, stdout, stderr io.Writer) error {
+	cmd := goTestCmd(ctx)
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
 	return cmd.Run()

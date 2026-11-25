@@ -3,7 +3,10 @@ package httpapi
 import (
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"time"
+
+	"github.com/AGranosik/halufka/backend/internal/session"
 )
 
 // Deps are the router's collaborators.
@@ -13,6 +16,22 @@ type Deps struct {
 	CORSAllowedOrigins []string
 	// HealthTimeout bounds the database check; zero means two seconds.
 	HealthTimeout time.Duration
+	// Registrar, Limiter and Sessions serve POST /api/v1/auth/register. The
+	// route is mounted only when all three are set.
+	Registrar Registrar
+	Limiter   RateLimiter
+	// Sessions creates and ends sessions. Login, register and logout use it.
+	Sessions Sessions
+	// Credentials serves POST /api/v1/auth/login, which is mounted when
+	// Limiter, Sessions and Credentials are set.
+	Credentials Credentials
+	// Resolver serves GET /api/v1/auth/me, and the logout route behind it,
+	// which is mounted when Resolver is set.
+	Resolver session.Resolver
+	// TrustedProxy is the one connecting address whose X-Real-IP,
+	// X-Forwarded-Proto and X-Forwarded-Host headers are believed. The zero
+	// value trusts no address.
+	TrustedProxy netip.Addr
 }
 
 // NewRouter builds the handler. Middleware, outermost first: request id,
@@ -30,7 +49,47 @@ func NewRouter(d Deps) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /api/v1/health", healthHandler(d.Pinger, timeout, logger))
 	mux.HandleFunc("/api/v1/health", methodNotAllowed(http.MethodGet))
+	if d.Registrar != nil && d.Limiter != nil && d.Sessions != nil {
+		register := registerHandler{
+			registrar: d.Registrar,
+			limiter:   d.Limiter,
+			sessions:  d.Sessions,
+			trusted:   d.TrustedProxy,
+			logger:    logger,
+		}
+		mux.Handle("POST "+registerPath, register)
+		mux.HandleFunc(registerPath, methodNotAllowed(http.MethodPost))
+	}
+	mountAuth(mux, d, logger)
 	mux.HandleFunc("/", notFound)
 
 	return requestID(accessLog(logger, cors(d.CORSAllowedOrigins, recoverer(logger, mux))))
+}
+
+// mountAuth registers the login, logout and me routes. Login and logout pass
+// the Origin check first (REQ-056). Logout and me sit behind the session guard
+// (REQ-062).
+func mountAuth(mux *http.ServeMux, d Deps, logger *slog.Logger) {
+	if d.Limiter != nil && d.Sessions != nil && d.Credentials != nil {
+		login := loginHandler{
+			credentials: d.Credentials,
+			sessions:    d.Sessions,
+			limiter:     d.Limiter,
+			trusted:     d.TrustedProxy,
+			logger:      logger,
+		}
+		mux.Handle("POST "+loginPath, requireSameOrigin(d.TrustedProxy, login))
+		mux.HandleFunc(loginPath, methodNotAllowed(http.MethodPost))
+	}
+	if d.Resolver == nil {
+		return
+	}
+	guard := session.NewGuard(d.Resolver, authRefuser{logger: logger})
+	mux.Handle("GET "+mePath, guard.RequireUser(meHandler{logger: logger}))
+	mux.HandleFunc(mePath, methodNotAllowed(http.MethodGet))
+	if d.Sessions != nil {
+		logout := logoutHandler{sessions: d.Sessions, logger: logger}
+		mux.Handle("POST "+logoutPath, requireSameOrigin(d.TrustedProxy, guard.RequireUser(logout)))
+		mux.HandleFunc(logoutPath, methodNotAllowed(http.MethodPost))
+	}
 }

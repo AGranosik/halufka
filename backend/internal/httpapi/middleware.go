@@ -84,6 +84,22 @@ func (s *statusRecorder) Write(b []byte) (int, error) {
 // Unwrap lets http.ResponseController reach the real writer.
 func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
+// routeUnmatched is the route value for a request that no route pattern served.
+const routeUnmatched = "unmatched"
+
+// routeName returns the mux pattern that served the request. ServeMux sets
+// Pattern on the request it dispatches, so it is read after the handler runs.
+// The pattern never holds request data: reset-link tokens travel in the body,
+// so per-endpoint metrics cannot get a key per token (REQ-055). The catch-all
+// "/" and a request that no pattern matches are unmatched. A non-clean path
+// is keyed to the pattern it redirects to.
+func routeName(r *http.Request) string {
+	if r.Pattern == "" || r.Pattern == "/" {
+		return routeUnmatched
+	}
+	return r.Pattern
+}
+
 // accessLog writes one JSON line per request with the final status.
 func accessLog(logger *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -103,6 +119,7 @@ func accessLog(logger *slog.Logger, next http.Handler) http.Handler {
 			slog.String("request_id", requestIDFrom(r.Context())),
 			slog.String("method", r.Method),
 			slog.String("path", r.URL.Path),
+			slog.String("route", routeName(r)),
 			slog.Int("status", status),
 			slog.Int64("duration_ms", time.Since(start).Milliseconds()),
 		)
