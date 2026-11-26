@@ -52,6 +52,16 @@ describe('admin API', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/v1/admin/users/42');
   });
 
+  it.each([true, false])('getUser keeps resetOpen %s when the API sends it (REQ-069)', async (resetOpen) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { user: { ...DETAIL, resetOpen } })));
+    await expect(getUser(42)).resolves.toEqual({ ok: true, data: { ...DETAIL, resetOpen } });
+  });
+
+  it('getUser rejects a resetOpen that is not a boolean', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { user: { ...DETAIL, resetOpen: 'yes' } })));
+    await expect(getUser(42)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
+  });
+
   it('getUser rejects a body with a registration date that is not a date', async () => {
     stubFetch(() => Promise.resolve(jsonResponse(200, { user: { ...DETAIL, registeredAt: 'yesterday' } })));
     await expect(getUser(42)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });

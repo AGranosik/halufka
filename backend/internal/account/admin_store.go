@@ -15,9 +15,11 @@ SELECT id, login, name, surname, status, created_at
 FROM users
 ORDER BY id`
 
-// getUserSQL reads one account by id.
+// getUserSQL reads one account by id, and whether it has an open reset. A row
+// in password_resets is an open reset; no column of it is selected.
 const getUserSQL = `
-SELECT id, login, name, surname, status, created_at
+SELECT id, login, name, surname, status, created_at,
+	EXISTS (SELECT 1 FROM password_resets WHERE password_resets.user_id = users.id)
 FROM users
 WHERE id = $1`
 
@@ -48,7 +50,7 @@ func (s *PostgresStore) ListUsers(ctx context.Context) ([]AdminUser, error) {
 func (s *PostgresStore) GetUser(ctx context.Context, id int64) (AdminUser, error) {
 	var u AdminUser
 	err := s.pool.QueryRow(ctx, getUserSQL, id).
-		Scan(&u.ID, &u.Login, &u.Name, &u.Surname, &u.Status, &u.RegisteredAt)
+		Scan(&u.ID, &u.Login, &u.Name, &u.Surname, &u.Status, &u.RegisteredAt, &u.ResetOpen)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return AdminUser{}, ErrUserNotFound
 	}

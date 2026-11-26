@@ -34,7 +34,7 @@ const (
 // in the frontend step; the texts below are the E2 copy.
 const (
 	msgLinkInvalid    = "This link is not valid."
-	msgPasswordRule   = "Use 8 to 128 characters with no spaces."
+	msgCharacterRule  = "Use 8 to 128 characters with no spaces."
 	msgSamePassword   = "Choose a password different from your current one."
 	msgSelfDelete     = "You cannot delete your own account."
 	msgAdminProtected = "This account cannot be deleted."
@@ -137,7 +137,7 @@ func (h resetCompleteHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 	case errors.Is(err, reset.ErrSamePassword):
 		writeError(w, http.StatusBadRequest, "validation_failed", msgSamePassword)
 	case errors.As(err, &verr):
-		writeError(w, http.StatusBadRequest, "validation_failed", msgPasswordRule)
+		writeError(w, http.StatusBadRequest, "validation_failed", msgCharacterRule)
 	case err != nil:
 		failInternal(w, r, h.logger, "reset: completing", err)
 	default:

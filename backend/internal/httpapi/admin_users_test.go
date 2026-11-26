@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -176,6 +178,51 @@ func TestGetUserReturnsDetailWithRegistrationTime(t *testing.T) {
 	}
 	if got.User.RegisteredAt != want.registeredAt {
 		t.Errorf("registeredAt = %q, want %q", got.User.RegisteredAt, want.registeredAt)
+	}
+}
+
+// The view always says whether a reset is open (REQ-069), and carries no token
+// or hash. The list does not carry the field.
+func TestGetUserSaysWhetherAResetIsOpen(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		open bool
+	}{
+		{name: "open reset", open: true},
+		{name: "no open reset", open: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			users := sampleUsers()
+			users[1].ResetOpen = tt.open
+			router := adminRouter(&fakeAdminReader{users: users})
+
+			rec := serve(router, newAdminRequest(listTarget+"/2", adminToken))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("view status = %d, want 200; body %q", rec.Code, rec.Body.String())
+			}
+			var view struct {
+				User map[string]any `json:"user"`
+			}
+			if err := json.NewDecoder(rec.Body).Decode(&view); err != nil {
+				t.Fatalf("decode view: %v", err)
+			}
+			if got, ok := view.User["resetOpen"].(bool); !ok || got != tt.open {
+				t.Errorf("resetOpen = %v, want the boolean %t", view.User["resetOpen"], tt.open)
+			}
+			keys := slices.Sorted(maps.Keys(view.User))
+			want := []string{"id", "login", "name", "registeredAt", "resetOpen", "status", "surname"}
+			if !slices.Equal(keys, want) {
+				t.Errorf("view fields = %v, want exactly %v", keys, want)
+			}
+
+			rec = serve(router, newAdminRequest(listTarget, adminToken))
+			if strings.Contains(rec.Body.String(), "resetOpen") {
+				t.Errorf("list carries resetOpen: %s", rec.Body.String())
+			}
+		})
 	}
 }
 

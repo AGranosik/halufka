@@ -30,11 +30,13 @@ type adminUserSummary struct {
 	Status  string `json:"status"`
 }
 
-// adminUserDetail is the admin view of one user: the summary and the
-// registration time (REQ-042).
+// adminUserDetail is the admin view of one user: the summary, the registration
+// time (REQ-042) and whether a reset is open (REQ-069). resetOpen is always
+// sent; the reset link and its hash never are.
 type adminUserDetail struct {
 	adminUserSummary
 	RegisteredAt string `json:"registeredAt"`
+	ResetOpen    bool   `json:"resetOpen"`
 }
 
 type adminUsersBody struct {
@@ -59,6 +61,7 @@ func detailOf(u account.AdminUser) adminUserDetail {
 	return adminUserDetail{
 		adminUserSummary: summaryOf(u),
 		RegisteredAt:     u.RegisteredAt.UTC().Format(time.RFC3339Nano),
+		ResetOpen:        u.ResetOpen,
 	}
 }
 

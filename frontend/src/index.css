@@ -1,28 +1,64 @@
-:root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+/* App-level additions to styles/tokens.css (a verbatim copy of the approved design file). */
+
+/* The design lays out by container width; in the app the screen is that container. */
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  container-type: inline-size;
 }
 
-main {
-  max-width: 32rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
+/* Names are up to 50 characters and may have no space to break at. */
+.card h1 {
+  overflow-wrap: anywhere;
 }
 
-button {
-  font: inherit;
-  padding: 0.5rem 1rem;
-  cursor: pointer;
+.skeleton--title {
+  width: 70%;
+  height: 1.5rem;
 }
 
-/* Not `disabled` (that would drop keyboard focus): dimmed and inert-looking instead. */
-button[aria-disabled='true'] {
-  opacity: 0.6;
-  cursor: progress;
+/* Names, logins and the dialog text may have no space to break at. */
+.lead,
+.facts dd,
+.user-item__link,
+.user-item__meta,
+.dialog p {
+  overflow-wrap: anywhere;
 }
 
-/* Keep focus visible for keyboard users; never remove outlines. */
-:focus-visible {
-  outline: 3px solid #1a56db;
-  outline-offset: 2px;
+.card__back {
+  margin: 0 0 var(--space-4);
+}
+
+/* A failed logout puts its own card above the page's. */
+.main {
+  row-gap: var(--space-4);
+}
+
+.own-reason,
+.copy-status {
+  margin: var(--space-3) 0 0;
+}
+
+.link-box .skeleton {
+  width: 80%;
+}
+
+.skeleton--wide {
+  width: 80%;
+  margin-bottom: var(--space-2);
+}
+
+.skeleton--narrow {
+  width: 60%;
+}
+
+/* The design draws the scrim inside the page; in the app it covers the window. */
+.scrim--modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  border-radius: 0;
+  align-content: safe center;
+  overflow-y: auto;
 }

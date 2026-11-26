@@ -44,11 +44,13 @@ WHERE r.token_hash = $1 AND u.status = 'active'`
 
 	lockResetSQL = `SELECT user_id FROM password_resets WHERE token_hash = $1 FOR UPDATE`
 
-	setPasswordSQL = `UPDATE users SET password_hash = $2 WHERE id = $1 AND status = 'active'`
+	setHashSQL = `UPDATE users SET password_hash = $2 WHERE id = $1 AND status = 'active'`
 
 	lockUserSQL = `SELECT is_admin, status FROM users WHERE id = $1 FOR UPDATE`
 
 	softDeleteSQL = `UPDATE users SET status = 'deleted', deleted_at = now() WHERE id = $1`
+
+	lockAdminSQL = `SELECT id FROM users WHERE is_admin FOR UPDATE`
 )
 
 // Start replaces the open reset of the user and ends the user's sessions in one
@@ -104,7 +106,7 @@ func (s *PostgresStore) Finish(ctx context.Context, digest []byte, userID int64,
 		if err != nil {
 			return fmt.Errorf("locking reset: %w", err)
 		}
-		tag, err := tx.Exec(ctx, setPasswordSQL, userID, passwordHash)
+		tag, err := tx.Exec(ctx, setHashSQL, userID, passwordHash)
 		if err != nil {
 			return fmt.Errorf("setting password: %w", err)
 		}
@@ -154,6 +156,34 @@ func (s *PostgresStore) Delete(ctx context.Context, userID int64) (bool, error) 
 		return nil
 	})
 	return changed, err
+}
+
+// SetAdminPassword is the write of the admin script's reset (REQ-015). It
+// finds the admin account, sets passwordHash, cancels its open reset and ends
+// all its sessions, in one transaction. It returns account.ErrNoAdmin when
+// there is no admin. The row lock keeps a reset started at the same time from
+// surviving the change.
+func (s *PostgresStore) SetAdminPassword(ctx context.Context, passwordHash string) error {
+	return s.inTx(ctx, "setting the admin password", func(tx pgx.Tx) error {
+		var id int64
+		err := tx.QueryRow(ctx, lockAdminSQL).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return account.ErrNoAdmin
+		}
+		if err != nil {
+			return fmt.Errorf("locking the admin: %w", err)
+		}
+		if _, err := tx.Exec(ctx, setHashSQL, id, passwordHash); err != nil {
+			return fmt.Errorf("setting password: %w", err)
+		}
+		if _, err := tx.Exec(ctx, deleteResetSQL, id); err != nil {
+			return fmt.Errorf("removing reset: %w", err)
+		}
+		if _, err := tx.Exec(ctx, deleteSessionsSQL, id); err != nil {
+			return fmt.Errorf("ending sessions: %w", err)
+		}
+		return nil
+	})
 }
 
 // lockActive locks the user row when the user is active. It returns

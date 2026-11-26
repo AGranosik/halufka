@@ -1,39 +1,14 @@
 import type { ReactElement } from 'react';
+import { Screen } from '../components/Screen';
 
-/** Stand-ins for the screens. The visual design step and the screen steps replace each one. */
-function Placeholder({ title }: { title: string }): ReactElement {
-  return (
-    <main>
-      <h1>{title}</h1>
-      <p>This screen is not built yet.</p>
-    </main>
-  );
-}
-
-export function LoginPage(): ReactElement {
-  return <Placeholder title="Log in" />;
-}
-
-export function RegisterPage(): ReactElement {
-  return <Placeholder title="Create account" />;
-}
-
-export function WelcomePage(): ReactElement {
-  return <Placeholder title="Welcome" />;
-}
-
-export function ResetPage(): ReactElement {
-  return <Placeholder title="Reset password" />;
-}
-
-export function AdminUsersPage(): ReactElement {
-  return <Placeholder title="Users" />;
-}
-
-export function AdminUserPage(): ReactElement {
-  return <Placeholder title="User" />;
-}
-
+/** Stand-in for an unknown path: the design has no screen for it. */
 export function NotFoundPage(): ReactElement {
-  return <Placeholder title="Page not found" />;
+  return (
+    <Screen>
+      <section className="card">
+        <h1>Page not found</h1>
+        <p className="lead">This screen is not built yet.</p>
+      </section>
+    </Screen>
+  );
 }

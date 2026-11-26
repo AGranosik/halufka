@@ -2,6 +2,7 @@
 
 // Package smoke is a black-box test of the running compose stack. It talks to
 // the web container (nginx, same origin as the SPA) and to the API directly.
+// The auth cases are in auth_smoke_test.go and use the HTTPS listener.
 package smoke
 
 import (
@@ -41,7 +42,8 @@ func TestMain(m *testing.M) {
 		if base == "" {
 			continue
 		}
-		if err := waitReady(context.Background(), base+targets[name], readyTimeout, readyInterval); err != nil {
+		client := &http.Client{Timeout: 5 * time.Second}
+		if err := waitReady(context.Background(), client, base+targets[name], readyTimeout, readyInterval); err != nil {
 			fmt.Fprintf(os.Stderr, "FAIL: stack not ready (%s): %v\n", name, err)
 			os.Exit(1)
 		}
@@ -49,11 +51,11 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// waitReady polls GET url every interval until it returns 200 or timeout passes.
-func waitReady(ctx context.Context, url string, timeout, interval time.Duration) error {
+// waitReady polls GET url with client every interval until it returns 200 or
+// timeout passes.
+func waitReady(ctx context.Context, client *http.Client, url string, timeout, interval time.Duration) error {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	client := &http.Client{Timeout: 5 * time.Second}
 	var last string
 	for {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil) //nolint:gosec // G704: the URL is the test operator's own SMOKE_* variable

@@ -1,5 +1,5 @@
 import { requestJson, requestNoContent, type ApiResult } from './client';
-import { isRecord, isString, isTimestamp, isUserId } from './guards';
+import { isBoolean, isRecord, isString, isTimestamp, isUserId } from './guards';
 
 export type UserStatus = 'active' | 'deleted';
 
@@ -13,7 +13,14 @@ export type AdminUserSummary = {
 };
 
 /** The admin view of one user. Never carries a password or a password hash (REQ-043). */
-export type AdminUserDetail = AdminUserSummary & { registeredAt: string };
+export type AdminUserDetail = AdminUserSummary & {
+  registeredAt: string;
+  /**
+   * Whether a reset is open (REQ-069). Optional: GET /api/v1/admin/users/{id} does not send
+   * it yet, and an absent value reads as "none open".
+   */
+  resetOpen?: boolean;
+};
 
 /** The one-time reset link, returned once when a reset is started (REQ-021). */
 export type ResetLinkResult = { resetLink: string };
@@ -35,9 +42,10 @@ function decodeSummary(value: unknown): AdminUserSummary | undefined {
 function decodeDetail(value: unknown): AdminUserDetail | undefined {
   if (!isRecord(value)) return undefined;
   const summary = decodeSummary(value);
-  const { registeredAt } = value;
+  const { registeredAt, resetOpen } = value;
   if (summary === undefined || !isTimestamp(registeredAt)) return undefined;
-  return { ...summary, registeredAt };
+  if (resetOpen === undefined) return { ...summary, registeredAt };
+  return isBoolean(resetOpen) ? { ...summary, registeredAt, resetOpen } : undefined;
 }
 
 function decodeUserList(value: unknown): AdminUserSummary[] | undefined {

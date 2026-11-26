@@ -74,6 +74,63 @@ renewal and a changed LAN_IP both mean making a new one:
 If the stack was started without LAN_IP, the certificate covers `localhost` and `127.0.0.1`
 only. Setting LAN_IP later needs the same steps. The script is `deploy/certgen/certgen.sh`.
 
+## Admin account (admin script)
+
+The app has one admin account. It is created from the command line, not in the browser.
+Both commands run in a one-off `api` container against the compose database:
+
+```
+docker compose build
+docker compose run --rm api admin create
+docker compose run --rm api admin reset
+```
+
+`run` uses the image that is already built, so run `docker compose build` first after a code
+change. It starts `db` and applies migrations when needed, and leaves `db` running.
+
+- `admin create` asks for name, surname, login and password. The rules are those of
+  registration: name and surname 2 to 50 letters, spaces, hyphens or apostrophes; login 5 to
+  30 letters (A to Z), digits, dot, underscore or hyphen; password 8 to 128 characters with
+  no spaces. The login, and the name and surname pair, must not belong to any account,
+  deleted accounts included. If an admin already exists, it says so and changes nothing.
+- `admin reset` is for a forgotten password. It finds the admin itself and asks only for a
+  new password. It ends all of the admin's sessions and cancels any open password reset of
+  the admin account.
+
+The first refused value ends the command and nothing is changed; run it again. Exit codes:
+0 done, 1 refused or failed, 2 wrong command line.
+
+### Typing the values
+
+Run the commands above in PowerShell, cmd or Windows Terminal, without `-T`. The password is
+not shown while you type. It is asked once, so after a typing mistake run `admin reset`.
+
+If the command prints `(input is not a terminal: it is not hidden if you type it)` while you
+are about to type, press Ctrl+C: your password would be visible. This is what `-T` does. Git
+Bash's own window (mintty) may need `winpty` in front of the command.
+
+### Piped input
+
+To feed the values from another program, add `-T` and send one value per line: name,
+surname, login, password for `create`; the password alone for `reset`. Do not put a password
+on a command line, where the shell history keeps it. These examples read the values from a
+file that you delete afterwards.
+
+Git Bash (`admin.txt` holds the four lines, in UTF-8):
+
+```
+docker compose run --rm -T api admin create < admin.txt
+```
+
+PowerShell (it has no `<`). Set both encodings first: Windows PowerShell 5.1 otherwise
+replaces letters outside ASCII with `?`, and a password changed that way is accepted without
+an error.
+
+```
+$OutputEncoding = [System.Text.Encoding]::UTF8
+Get-Content -Encoding UTF8 admin.txt | docker compose run --rm -T api admin create
+```
+
 ## One-time setup for tests and smoke (Windows)
 
 The Go tests read their configuration from user-level environment variables. There are
@@ -86,9 +143,23 @@ setx SMOKE_BASE_URL "http://localhost:3000"
 setx SMOKE_API_URL "http://localhost:8080"
 ```
 
-The auth smoke cases (a later step) also need `SMOKE_HTTPS_BASE_URL` (for example
+The auth smoke cases also need `SMOKE_HTTPS_BASE_URL` (the HTTPS address,
 `https://localhost:3443`) and `SMOKE_CA_CERT`, the absolute path to `certs\tls.crt` in this
-repo. Set them with `setx` the same way, once the stack has created `certs/`.
+repo. The test client trusts that certificate; certificate verification is never switched
+off. `certs/` appears the first time the stack starts. From the repository root, in
+PowerShell:
+
+```
+setx SMOKE_HTTPS_BASE_URL "https://localhost:3443"
+setx SMOKE_CA_CERT "$PWD\certs\tls.crt"
+```
+
+To set them for one shell only, in Git Bash:
+
+```
+export SMOKE_HTTPS_BASE_URL=https://localhost:3443
+export SMOKE_CA_CERT="$(pwd -W)/certs/tls.crt"
+```
 
 `setx` only affects processes started afterwards: restart all terminals and the IDE.
 If you override `DB_HOST_PORT`, `API_PORT`, `WEB_PORT` or `WEB_HTTPS_PORT`, update the
@@ -112,17 +183,37 @@ Notes:
 
 - Gate 4 needs `TEST_DATABASE_URL`. `gatecheck` runs the unit and integration tests with
   coverage and fails on any skipped test, any failure, or total coverage below 80%.
-- Gate 7 needs `SMOKE_BASE_URL` and `SMOKE_API_URL`; from the auth smoke step on it also
-  needs `SMOKE_HTTPS_BASE_URL` and `SMOKE_CA_CERT`. `up -d --wait` only waits for the
-  containers to run (and the one-shot `migrate` and `certgen` to finish); the smoke test itself polls the health
-  endpoint and the page for up to 60 s before it asserts anything. Run `down -v` even
-  when the smoke test fails.
+- Gate 7 needs `SMOKE_BASE_URL`, `SMOKE_API_URL`, `SMOKE_HTTPS_BASE_URL` and
+  `SMOKE_CA_CERT`. A missing one fails the test with its name. `up -d --wait` only waits for
+  the containers to run (and the one-shot `migrate` and `certgen` to finish); the smoke test
+  itself polls the health endpoint and the page for up to 60 s before it asserts anything.
+  Run `down -v` even when the smoke test fails.
+- Gate 7 needs a fresh database (see "Auth smoke cases" below). If your local database holds
+  accounts you want to keep, do not run it: the final `down -v` deletes them.
 - Run gate 4 before gate 7, never in parallel: both use the host database port, and
   gate 7 ends with `down -v`.
 - Plain unit tests (no database): `go -C backend test ./...`.
-- Nothing in the gates runs a browser. The smoke test checks HTTP only (page served,
-  health through the nginx proxy, error envelope, CORS headers). The page itself is
-  checked by eye (below) and by the frontend unit tests.
+- Nothing in the gates runs a browser. The smoke test checks HTTP and HTTPS only (page
+  served, health through the nginx proxy, error envelope, CORS headers, auth flows through
+  the API). The screens are checked by eye and by the frontend unit tests.
+
+### Auth smoke cases
+
+`backend/smoke/auth_smoke_test.go` runs over `SMOKE_HTTPS_BASE_URL` and covers
+registration, login, failed login, logout, the admin list, an admin-started reset, the
+completion of a reset with its link, and the admin's delete. It creates the admin with
+`docker compose run --rm -T api admin create`, with the values piped in, so the machine that
+runs the test needs Docker and the address must be the local compose stack.
+
+- It leaves its accounts behind, the admin included, with random passwords that are not
+  saved. `docker compose down -v` removes them.
+- A second run on the same database fails at once: the admin script refuses to create a
+  second admin, and the test never changes an existing one. The tests that need no
+  account still run. Run `docker compose down -v`, then `docker compose up -d --wait`.
+- The rate limit applies: 5 failed attempts per 15 minutes per client address and endpoint.
+  One run uses 4 on login, 2 on registration and 1 on the reset check. If you have tried
+  wrong details by hand shortly before, the run can get HTTP 429; the counts are in the
+  database, so `down -v` clears them.
 
 ## Manual check: database down
 

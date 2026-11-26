@@ -1,5 +1,5 @@
 // Package app wires configuration, database and HTTP into the commands the
-// binary offers: serve and migrate.
+// binary offers: serve, migrate and admin.
 package app
 
 import (

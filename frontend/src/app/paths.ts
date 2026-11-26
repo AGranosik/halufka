@@ -8,3 +8,7 @@ export const PATHS = {
   admin: '/admin',
   adminUser: '/admin/users/:userId',
 } as const;
+
+export function adminUserPath(userId: number): string {
+  return PATHS.adminUser.replace(':userId', String(userId));
+}

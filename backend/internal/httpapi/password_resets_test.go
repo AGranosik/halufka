@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-
+	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -20,7 +20,7 @@ import (
 
 const (
 	testOriginURL = "http://" + testHost
-	testToken     = "Qz8vT1mX0bR4kN7pL2wE9sA6dF3gH5jK1cV0uY8iO4P"
+	testResetKey  = "Qz8vT1mX0bR4kN7pL2wE9sA6dF3gH5jK1cV0uY8iO4P"
 )
 
 // fakeResets is an in-memory PasswordResets. Each field sets what its method returns.
@@ -43,7 +43,7 @@ func (f *fakeResets) StartReset(_ context.Context, userID int64) (string, error)
 	if f.startErr != nil {
 		return "", f.startErr
 	}
-	return testToken, nil
+	return testResetKey, nil
 }
 
 func (f *fakeResets) CancelReset(_ context.Context, userID int64) error {
@@ -97,7 +97,7 @@ func resetRequest(method, target, cookie, body string, withOrigin bool) *http.Re
 	return req
 }
 
-const checkBody = `{"token":"` + testToken + `","login":"anna_k","name":"Jose","surname":"Nunez"}`
+const checkBody = `{"token":"` + testResetKey + `","login":"anna_k","name":"Jose","surname":"Nunez"}`
 
 func TestResetCheckStatuses(t *testing.T) {
 	t.Parallel()
@@ -131,7 +131,7 @@ func TestResetCheckStatuses(t *testing.T) {
 			if tt.limited && rec.Header().Get("Retry-After") != "90" {
 				t.Errorf("Retry-After = %q, want 90", rec.Header().Get("Retry-After"))
 			}
-			if tt.err == reset.ErrIdentityMismatch && (limiter.failures != 1 || limiter.endpoint != ratelimit.ResetCheck) {
+			if errors.Is(tt.err, reset.ErrIdentityMismatch) && (limiter.failures != 1 || limiter.endpoint != ratelimit.ResetCheck) {
 				t.Errorf("failures = %d on %q, want one failure on reset_check", limiter.failures, limiter.endpoint)
 			}
 		})
@@ -140,7 +140,7 @@ func TestResetCheckStatuses(t *testing.T) {
 
 func TestResetCompleteStatuses(t *testing.T) {
 	t.Parallel()
-	body := `{"token":"` + testToken + `","login":"anna_k","name":"Jose","surname":"Nunez","password":"fresh-pass-2"}`
+	body := `{"token":"` + testResetKey + `","login":"anna_k","name":"Jose","surname":"Nunez","password":"fresh-pass-2"}`
 	tests := []struct {
 		name   string
 		err    error
@@ -173,7 +173,7 @@ func TestResetCompleteStatuses(t *testing.T) {
 					t.Errorf("error code = %q (err %v), want %q", got.Error.Code, err, tt.code)
 				}
 			}
-			if tt.err == reset.ErrIdentityMismatch && (limiter.failures != 1 || limiter.endpoint != ratelimit.ResetComplete) {
+			if errors.Is(tt.err, reset.ErrIdentityMismatch) && (limiter.failures != 1 || limiter.endpoint != ratelimit.ResetComplete) {
 				t.Errorf("failures = %d on %q, want one failure on reset_complete", limiter.failures, limiter.endpoint)
 			}
 		})
@@ -217,7 +217,7 @@ func TestAdminStartReturnsTheLinkWithTokenAfterTheFragment(t *testing.T) {
 	if err := json.NewDecoder(rec.Body).Decode(&got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	want := testOriginURL + "/reset#" + testToken
+	want := testOriginURL + "/reset#" + testResetKey
 	if got.ResetLink != want {
 		t.Errorf("resetLink = %q, want %q", got.ResetLink, want)
 	}
@@ -318,7 +318,7 @@ func TestAdminActionsWriteOneLogLineWithoutTheToken(t *testing.T) {
 			t.Errorf("no log line for %s in %s", action, out)
 		}
 	}
-	if strings.Contains(out, testToken) {
+	if strings.Contains(out, testResetKey) {
 		t.Errorf("the reset token reached the log (REQ-031): %s", out)
 	}
 	if n := strings.Count(out, `"msg":"admin action"`); n != 3 {

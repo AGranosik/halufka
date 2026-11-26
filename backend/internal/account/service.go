@@ -63,33 +63,38 @@ func NewService(store Store) *Service {
 // store is not called when validation fails. A validation failure is returned
 // as a ValidationError; a duplicate as ErrLoginTaken or ErrNameTaken.
 func (s *Service) Register(ctx context.Context, in Registration) (User, error) {
-	if err := ValidateLogin(in.Login); err != nil {
-		return User{}, fmt.Errorf("registration: %w", err)
-	}
-	if err := ValidatePassword(in.Password); err != nil {
-		return User{}, fmt.Errorf("registration: %w", err)
-	}
-	name, err := ValidateName(in.Name)
+	a, err := prepare(in)
 	if err != nil {
 		return User{}, fmt.Errorf("registration: %w", err)
 	}
-	surname, err := ValidateSurname(in.Surname)
-	if err != nil {
-		return User{}, fmt.Errorf("registration: %w", err)
-	}
-
-	hash, err := password.Hash(in.Password)
-	if err != nil {
-		return User{}, fmt.Errorf("hashing password: %w", err)
-	}
-	user, err := s.store.Insert(ctx, NewAccount{
-		Login:        in.Login,
-		Name:         name,
-		Surname:      surname,
-		PasswordHash: hash,
-	})
+	user, err := s.store.Insert(ctx, a)
 	if err != nil {
 		return User{}, fmt.Errorf("storing account: %w", err)
 	}
 	return user, nil
+}
+
+// prepare applies the account rules to in and returns what a store writes:
+// the normalised names and the hash of the password. Registration and the
+// admin script share it, so their rules cannot drift apart.
+func prepare(in Registration) (NewAccount, error) {
+	if err := ValidateLogin(in.Login); err != nil {
+		return NewAccount{}, err
+	}
+	if err := ValidatePassword(in.Password); err != nil {
+		return NewAccount{}, err
+	}
+	name, err := ValidateName(in.Name)
+	if err != nil {
+		return NewAccount{}, err
+	}
+	surname, err := ValidateSurname(in.Surname)
+	if err != nil {
+		return NewAccount{}, err
+	}
+	hash, err := password.Hash(in.Password)
+	if err != nil {
+		return NewAccount{}, fmt.Errorf("hashing password: %w", err)
+	}
+	return NewAccount{Login: in.Login, Name: name, Surname: surname, PasswordHash: hash}, nil
 }

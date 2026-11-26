@@ -15,8 +15,9 @@ const (
 	StatusDeleted = "deleted"
 )
 
-// AdminUser is the admin's view of an account: the summary and the registration
-// time. It never carries the password hash (REQ-043).
+// AdminUser is the admin's view of an account: the summary, the registration
+// time and whether a reset is open. It never carries the password hash
+// (REQ-043) or anything of the reset link.
 type AdminUser struct {
 	ID           int64
 	Login        string
@@ -24,6 +25,9 @@ type AdminUser struct {
 	Surname      string
 	Status       string
 	RegisteredAt time.Time
+	// ResetOpen reports an open password reset (REQ-069). Only GetUser reads
+	// it; ListUsers leaves it false.
+	ResetOpen bool
 }
 
 // AdminReader reads accounts for the admin panel, deleted accounts included
