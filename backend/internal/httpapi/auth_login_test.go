@@ -54,6 +54,10 @@ func (f *fakeSessions) Create(_ context.Context, userID int64) (string, error) {
 	return f.token, f.createErr
 }
 
+func (f *fakeSessions) CreateForLogin(ctx context.Context, userID int64, _ string) (string, error) {
+	return f.Create(ctx, userID)
+}
+
 func (f *fakeSessions) Delete(_ context.Context, token string) error {
 	f.deleted = append(f.deleted, token)
 	return f.deleteErr

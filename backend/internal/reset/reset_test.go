@@ -48,6 +48,10 @@ func (f *fakeStore) Lookup(_ context.Context, digest []byte) (reset.Target, erro
 	return f.target, nil
 }
 
+func (f *fakeStore) NamesMatch(_ context.Context, _ int64, name, surname string) (bool, error) {
+	return account.PairKey(name, surname) == account.PairKey(f.target.Name, f.target.Surname), nil
+}
+
 func (f *fakeStore) Finish(_ context.Context, _ []byte, _ int64, passwordHash string) error {
 	f.finishCalled = true
 	f.finishHash = passwordHash

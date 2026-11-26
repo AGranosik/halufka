@@ -42,6 +42,10 @@ FROM password_resets r
 JOIN users u ON u.id = r.user_id
 WHERE r.token_hash = $1 AND u.status = 'active'`
 
+	// namesMatchSQL compares with the collation of the name and surname
+	// columns, the one their unique constraint uses.
+	namesMatchSQL = `SELECT EXISTS (SELECT 1 FROM users WHERE id = $1 AND name = $2 AND surname = $3)`
+
 	lockResetSQL = `SELECT user_id FROM password_resets WHERE token_hash = $1 FOR UPDATE`
 
 	setHashSQL = `UPDATE users SET password_hash = $2 WHERE id = $1 AND status = 'active'`
@@ -91,6 +95,16 @@ func (s *PostgresStore) Lookup(ctx context.Context, digest []byte) (Target, erro
 		return Target{}, fmt.Errorf("reading reset: %w", err)
 	}
 	return t, nil
+}
+
+// NamesMatch reports whether name and surname equal those of userID under the
+// column collation (REQ-010). Pass validated, normalised values.
+func (s *PostgresStore) NamesMatch(ctx context.Context, userID int64, name, surname string) (bool, error) {
+	var match bool
+	if err := s.pool.QueryRow(ctx, namesMatchSQL, userID, name, surname).Scan(&match); err != nil {
+		return false, fmt.Errorf("comparing name of user %d: %w", userID, err)
+	}
+	return match, nil
 }
 
 // Finish sets the password and removes the reset and every session of the user,

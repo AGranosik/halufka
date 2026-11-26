@@ -35,6 +35,10 @@ var ErrNoSession = errors.New("session: no valid session")
 // ErrUnknownLogin is returned by CredentialByLogin when no account has the login.
 var ErrUnknownLogin = errors.New("session: unknown login")
 
+// ErrCredentialChanged is returned by CreateForLogin when the verified password
+// no longer logs the account in.
+var ErrCredentialChanged = errors.New("session: credential no longer valid")
+
 // User is the account behind a session, without the password hash.
 type User struct {
 	ID      int64
@@ -86,6 +90,19 @@ const (
 INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at)
 VALUES ($1, $2, $3, $3)`
 
+	// lockCredentialSQL makes a login wait for a reset, password change or
+	// delete of the same user, and makes those wait for the login.
+	lockCredentialSQL = `SELECT 1 FROM users WHERE id = $1 FOR SHARE`
+
+	// createForLoginSQL must run as its own statement after lockCredentialSQL:
+	// only then does its snapshot include what the lock waited for.
+	createForLoginSQL = `
+INSERT INTO sessions (token_hash, user_id, created_at, last_seen_at)
+SELECT $1, u.id, $3, $3
+FROM users AS u
+WHERE u.id = $2 AND u.status = 'active' AND u.password_hash = $4
+  AND NOT EXISTS (SELECT 1 FROM password_resets AS r WHERE r.user_id = u.id)`
+
 	// lockSQL reads the session and its user under a row lock, so a concurrent
 	// logout, sweep or user deletion waits for the decision to be recorded.
 	lockSQL = `
@@ -110,7 +127,8 @@ FOR UPDATE OF s`
 )
 
 // Create starts a session for userID and returns its token. Only the digest
-// of the token is stored.
+// of the token is stored. It does not check the account; a login uses
+// CreateForLogin.
 func (s *PostgresStore) Create(ctx context.Context, userID int64) (string, error) {
 	token, raw, err := newToken()
 	if err != nil {
@@ -119,6 +137,41 @@ func (s *PostgresStore) Create(ctx context.Context, userID int64) (string, error
 	digest := sha256.Sum256(raw)
 	if _, err := s.pool.Exec(ctx, createSQL, digest[:], userID, s.now()); err != nil {
 		return "", fmt.Errorf("inserting session: %w", err)
+	}
+	return token, nil
+}
+
+// CreateForLogin is Create for a login that verified a password against
+// verifiedHash. It returns ErrCredentialChanged, and stores nothing, unless the
+// user is still active, still has that hash and has no open reset (REQ-026,
+// REQ-044, REQ-059). The check and the insert are one transaction.
+func (s *PostgresStore) CreateForLogin(ctx context.Context, userID int64, verifiedHash string) (string, error) {
+	token, raw, err := newToken()
+	if err != nil {
+		return "", err
+	}
+	digest := sha256.Sum256(raw)
+
+	// Read committed, whatever the server default is: the insert needs a
+	// snapshot taken after the lock was granted.
+	tx, err := s.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
+	if err != nil {
+		return "", fmt.Errorf("beginning login session: %w", err)
+	}
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+
+	if _, err := tx.Exec(ctx, lockCredentialSQL, userID); err != nil {
+		return "", fmt.Errorf("locking user %d: %w", userID, err)
+	}
+	tag, err := tx.Exec(ctx, createForLoginSQL, digest[:], userID, s.now(), verifiedHash)
+	if err != nil {
+		return "", fmt.Errorf("inserting session: %w", err)
+	}
+	if tag.RowsAffected() != 1 {
+		return "", ErrCredentialChanged
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return "", fmt.Errorf("committing login session: %w", err)
 	}
 	return token, nil
 }

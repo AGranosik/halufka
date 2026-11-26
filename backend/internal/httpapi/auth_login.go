@@ -38,12 +38,15 @@ const (
 const dummyHash = "$argon2id$v=19$m=19456,t=2,p=1$U84iW2jnC/qWyBvK9DZI3A$JCo422OeGAy76FBNGSp171v6D7869ClvupWitsxLGzI"
 
 // errBadCredentials is the one outcome of a login that the visitor caused:
-// an unknown login, a wrong password, or a deleted account.
+// an unknown login, a wrong password, a deleted account, or an open reset.
 var errBadCredentials = errors.New("login: details do not match")
 
 // Sessions creates and ends login sessions. *session.PostgresStore satisfies it.
 type Sessions interface {
 	Create(ctx context.Context, userID int64) (string, error)
+	// CreateForLogin starts a session only while verifiedHash still logs the
+	// user in, and returns session.ErrCredentialChanged otherwise.
+	CreateForLogin(ctx context.Context, userID int64, verifiedHash string) (string, error)
 	Delete(ctx context.Context, token string) error
 }
 
@@ -107,7 +110,7 @@ func (h loginHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.refuse(w, r, ip)
 		return
 	}
-	user, err := h.authenticate(r.Context(), in)
+	c, err := h.authenticate(r.Context(), in)
 	switch {
 	case errors.Is(err, errBadCredentials):
 		h.refuse(w, r, ip)
@@ -117,36 +120,41 @@ func (h loginHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := h.sessions.Create(r.Context(), user.ID)
-	if err != nil {
+	// A reset or a delete may have committed while the password was verified.
+	token, err := h.sessions.CreateForLogin(r.Context(), c.User.ID, c.PasswordHash)
+	switch {
+	case errors.Is(err, session.ErrCredentialChanged):
+		h.refuse(w, r, ip)
+		return
+	case err != nil:
 		failInternal(w, r, h.logger, "login: creating session", err)
 		return
 	}
 	session.SetCookie(w, token)
-	writeJSON(w, http.StatusOK, authResponse{User: authUserBody(user)})
+	writeJSON(w, http.StatusOK, authResponse{User: authUserBody(c.User)})
 }
 
-// authenticate returns the active account that in names, with the password in
-// in. Every mismatch, including a deleted account, is errBadCredentials. Any
+// authenticate returns the credential of the active account that in names, with
+// the password in in. Every mismatch, including a deleted account, is errBadCredentials. Any
 // other error is a server fault.
-func (h loginHandler) authenticate(ctx context.Context, in loginRequest) (session.User, error) {
+func (h loginHandler) authenticate(ctx context.Context, in loginRequest) (session.Credential, error) {
 	c, err := h.credentials.CredentialByLogin(ctx, in.Login)
 	if errors.Is(err, session.ErrUnknownLogin) {
 		// The result is ignored on purpose: the work is what hides the login.
 		_, _ = password.Verify(in.Password, dummyHash)
-		return session.User{}, errBadCredentials
+		return session.Credential{}, errBadCredentials
 	}
 	if err != nil {
-		return session.User{}, fmt.Errorf("looking up login: %w", err)
+		return session.Credential{}, fmt.Errorf("looking up login: %w", err)
 	}
 	ok, err := password.Verify(in.Password, c.PasswordHash)
 	if err != nil {
-		return session.User{}, fmt.Errorf("verifying password: %w", err)
+		return session.Credential{}, fmt.Errorf("verifying password: %w", err)
 	}
 	if !ok || !c.Active {
-		return session.User{}, errBadCredentials
+		return session.Credential{}, errBadCredentials
 	}
-	return c.User, nil
+	return c, nil
 }
 
 // refuse counts one failed attempt and answers with the one 401 body (REQ-039).

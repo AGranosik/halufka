@@ -171,8 +171,10 @@ func isPersonNameRune(r rune) bool {
 	return unicode.IsLetter(r) || r == ' ' || r == '-' || r == '\''
 }
 
-// ComparisonKey returns the key used to compare logins and names for
-// uniqueness. Two strings that differ only in letter case or accents give the
+// ComparisonKey returns a key that ignores case and accents. It is used for
+// logins, which are ASCII. It does not agree with the database for every letter
+// of a name (the database also treats l with stroke as l), so stored names are
+// compared by the database collation halufka_ci_ai (REQ-010). Two strings that differ only in letter case or accents give the
 // same key: the text is decomposed (NFD), combining marks are removed, the
 // result is case folded, and it is recomposed (NFC). Keys are not for
 // display. Compare keys of validated input.
@@ -189,8 +191,8 @@ func ComparisonKey(s string) string {
 	return norm.NFC.String(folded)
 }
 
-// PairKey returns the key used to check a name and surname pair for
-// uniqueness. Pass validated names. Validated names cannot contain NUL, so
+// PairKey returns the ComparisonKey form of a name and surname pair. It is not
+// the uniqueness rule (see ComparisonKey). Pass validated names. Validated names cannot contain NUL, so
 // the separator keeps the two parts apart.
 func PairKey(name, surname string) string {
 	return ComparisonKey(name) + "\x00" + ComparisonKey(surname)

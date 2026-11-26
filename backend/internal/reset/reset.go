@@ -55,6 +55,9 @@ type Store interface {
 	Cancel(ctx context.Context, userID int64) error
 	// Lookup returns the target of an open reset for digest, or ErrLinkInvalid.
 	Lookup(ctx context.Context, digest []byte) (Target, error)
+	// NamesMatch reports whether name and surname are the pair of userID, as
+	// the uniqueness rule of registration compares them (REQ-010).
+	NamesMatch(ctx context.Context, userID int64, name, surname string) (bool, error)
 	// Finish sets the password of userID, removes the open reset and ends every
 	// session of the user (REQ-026). It returns ErrLinkInvalid when the reset
 	// for digest is no longer open for userID.
@@ -139,8 +142,8 @@ func (s *Service) DeleteUser(ctx context.Context, actorID, targetID int64) (chan
 
 // target looks up the token and compares the identity the visitor typed with
 // the account. Login is compared with account.ComparisonKey (REQ-011); name and
-// surname with account.PairKey after validation (REQ-010). Input that fails
-// validation cannot match any account, so it is ErrIdentityMismatch.
+// surname are validated and then compared by the store (REQ-010). Input that
+// fails validation cannot match any account, so it is ErrIdentityMismatch.
 func (s *Service) target(ctx context.Context, token, login, name, surname string) (Target, error) {
 	if token == "" {
 		return Target{}, ErrLinkInvalid
@@ -160,9 +163,14 @@ func (s *Service) target(ctx context.Context, token, login, name, surname string
 	if err != nil {
 		return Target{}, ErrIdentityMismatch
 	}
-	loginOK := account.ComparisonKey(strings.TrimSpace(login)) == account.ComparisonKey(t.Login)
-	pairOK := account.PairKey(nameIn, surnameIn) == account.PairKey(t.Name, t.Surname)
-	if !loginOK || !pairOK {
+	if account.ComparisonKey(strings.TrimSpace(login)) != account.ComparisonKey(t.Login) {
+		return Target{}, ErrIdentityMismatch
+	}
+	pairOK, err := s.store.NamesMatch(ctx, t.UserID, nameIn, surnameIn)
+	if err != nil {
+		return Target{}, fmt.Errorf("reset: comparing the name: %w", err)
+	}
+	if !pairOK {
 		return Target{}, ErrIdentityMismatch
 	}
 	return t, nil
