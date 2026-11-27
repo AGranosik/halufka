@@ -43,7 +43,8 @@ func TestResetCheckComparesNamesLikeRegistration(t *testing.T) {
 	for _, part := range []string{"name", "surname"} {
 		for i, tt := range tests {
 			t.Run(part+"/"+tt.name, func(t *testing.T) {
-				suffix := string(rune('a' + i))
+				// One distinct letter per row: names allow no digits.
+				suffix := "abcdefghijklmnopqrstuvwxyz"[i : i+1]
 				login := part + "_user_" + suffix
 				pair := func(value string) (name, surname string) {
 					if part == "name" {

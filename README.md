@@ -11,7 +11,7 @@ yet; the migration runner is in place and ships a no-op baseline.
 browser -> web (nginx, :3000 HTTP and :3443 HTTPS, serves the SPA, proxies /api/) -> api (Go, :8080) -> db (PostgreSQL 17)
 ```
 
-The design is in `docs/plans/structure-agreement.md`.
+The design is in `docs/spec/auth.md`.
 
 ## Prerequisites
 
