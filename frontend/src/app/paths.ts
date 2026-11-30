@@ -7,6 +7,9 @@ export const PATHS = {
   reset: '/reset',
   admin: '/admin',
   adminUser: '/admin/users/:userId',
+  rooms: '/rooms',
+  roomNew: '/rooms/new',
+  room: '/rooms/:roomId',
 } as const;
 
 export function adminUserPath(userId: number): string {

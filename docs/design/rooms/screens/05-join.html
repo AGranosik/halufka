@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - 05 Join by invitation link (/ with the token in the fragment)</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>05 Join by invitation link (route / with the token after #)</h1>
+    <p>The invitation link is <code>https://localhost:3443#&lt;token&gt;</code>. The page is the root path, and the token is read from the fragment (REQ-R050, ACCEPT-F1). A visitor who is not signed in sees the login screen first, with one context line and nothing about the room (REQ-R008). After login the page checks the link and joins at once, with no button (REQ-R017).</p>
+    <p>States: checking, joining, room full, room limit, rate limited, network error, login opened from an invitation. A valid link goes straight to the room page (screen 04, joined notice). A dead link goes to screen 06 (link not valid). Copy: DRAFT until the U2 gate; section 5.9 of handoff.md.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 7: checking the link</p>
+    <p class="specimen__note">Nothing about the room is shown yet, not even the room name (REQ-R008). The progress indicator is a spinner with the heading as its text. Reduced motion shows a static ring.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="progress"><span class="spinner" aria-hidden="true"></span><h1 class="result__title" role="status">Checking the invitation link...</h1></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 7: joining</p>
+    <p class="specimen__note">Shown while the join request is pending. There is no button to press (REQ-R017). The room page opens when the join is done (screen 04).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="progress"><span class="spinner" aria-hidden="true"></span><h1 class="result__title" role="status">Joining the room...</h1></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 7: room full (409 room_full)</p>
+    <p class="specimen__note">The given text is the heading (REQ-R025). The body says what to do. Go to your rooms is the one action (primary).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h1 class="result__title">This room is full.</h1>
+              <p>The room already has 50 members. Ask the creator to remove a member, then open the link again.</p>
+              <a class="btn btn--primary" href="#">Go to your rooms</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 7: room limit reached (409 room_limit_reached)</p>
+    <p class="specimen__note">The given limit text is the heading (REQ-R026). The way out is to leave a room, then open the link again.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h1 class="result__title">You have reached the limit of 20 rooms.</h1>
+              <p>Leave a room to make space, then open the link again.</p>
+              <a class="btn btn--primary" href="#">Go to your rooms</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 7: rate limited (429 rate_limited)</p>
+    <p class="specimen__note">Reused text from the auth design (Q-U6). No retry button and no countdown: the wait is the user's, so the page only says what to do next (auth Q13).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h1 class="result__title">Too many attempts. Try again later.</h1>
+              <p>Wait a few minutes, then open the link again.</p>
+              <a class="btn btn--primary" href="#">Go to your rooms</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 7: network or server error</p>
+    <p class="specimen__note">Retries the check, not the join. The link is kept in the address, so the user does not need to open it again from the start.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h1 class="result__title">We could not reach the server.</h1>
+              <p>Check your connection, then try again.</p>
+              <button class="btn btn--primary" type="button">Try again</button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 7: login opened from an invitation link (RM-13)</p>
+    <p class="specimen__note">The auth login screen with one extra line (question 4). The line does not name the room and does not say whether the link is valid (REQ-R008). Create an account keeps the link, so the check runs after registration too (ANSWER-R78).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Log in</h1>
+            <p class="lead">Log in to open this invitation.</p>
+            <form class="form">
+              <div class="field">
+                <label class="field__label" for="lg-login">Login</label>
+                <input class="input" id="lg-login" name="login" type="text" autocomplete="username">
+              </div>
+              <div class="field">
+                <label class="field__label" for="lg-pass">Password</label>
+                <div class="input-wrap">
+                  <input class="input" id="lg-pass" name="password" type="password" autocomplete="current-password">
+                  <button class="toggle" type="button" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--block" type="submit">Log in</button>
+            </form>
+            <p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

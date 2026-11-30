@@ -1,8 +1,8 @@
 # Handoff: rooms
-Status: draft (U1 text only: flows, screen and state inventory, copy list. Awaiting the user's approval of U1. Nothing is approved yet.)
+Status: style-chosen (auth style A reused for rooms. U1 approved by the user on 2026-11-30. U2 built: tokens, components, screens 01 to 07, index. Look and copy are NOT approved yet: they wait for the user's answer at the U2 gate.)
 
-Spec: docs/spec/rooms.md (READY; OQ-R1 the only open item, left open by the user). Plan: .orchestrator/plan-rooms.md, phase U. Decisions: .orchestrator/state.md (checkpoint 2, 2026-11-29).
-This file covers U1 only. No tokens, components or screens exist yet; they are U2. Copy in section 5 is DRAFT until the user approves it.
+Spec: docs/spec/rooms.md (READY; OQ-R1 the only open item, left open by the user). Plan: .orchestrator/plan-rooms.md, phase U. Decisions: .orchestrator/state.md (checkpoint 2, 2026-11-29; "approve and proceed", 2026-11-30).
+Section 1 to 7 below are U1 (inventory and copy list). The U2 build is recorded in the decisions D-4 to D-6 and the files are listed in D-5. Copy in section 5 is DRAFT until the user approves it at the U2 gate.
 
 Notation used below:
 - RM-nn = a screen or dialog in section 3 (rooms IDs; they do not clash with the auth screens S1 to S13).
@@ -25,6 +25,39 @@ Notation used below:
 
 ### D-3 (2026-11-29) Status of this file
 - Status: draft. The user approves U1 in the reply to this step. Until then no design step after U1 starts.
+
+### D-4 (2026-11-30) U1 approved by the user
+- The user said "approve and proceed" on 2026-11-30. U1 (flows, screen and state inventory, section 5 copy list) is approved as the basis of U2. This is approval of the inventory only: the style and the copy are not approved (see D-6 and the U2 gate).
+- Recorded in .orchestrator/state.md the same day. The U1 answers to section 7 that the user did not change are the recommendations. They are applied in U2 and listed in D-6 so the user can confirm or change each one.
+
+### D-5 (2026-11-30) U2 build: what was made (for review, not approved)
+- Look: auth style A (Plain), reused as approved for the auth module (Q-U1, Q-U2, Q-U3). Values copied from docs/design/auth/tokens.css. Rooms-only additions are marked "rooms" in tokens.css: --color-danger-hover, --color-danger-active, --color-pressed, --color-readonly-bg, --color-border-strong, --color-scrim, --measure-form, --measure-page, --measure-dialog. No new font, radius, shadow or type size.
+- Modal dialogs for every confirmation and for rename and the invitation link (Q-U4).
+- Phone-width patterns (bottom bars, sheets, thumb zones) are NOT in U2. They are the U3 review (Q-U5). U2 only makes the layout fluid, with 44 px targets and wrapping navigation.
+- Widths: every screen was checked at 360 px and 1280 px (Q-U8). The check was made in headless Chrome with a 360 px frame, light and dark (OS setting). The formal review is U3.
+- Files written (docs/design/rooms/ only): tokens.css; components.html (every component in every state); screens/01-rooms-list.html (4 states), 02-create-room.html (8), 03-room-creator.html (8), 04-room-member.html (4), 05-join.html (7), 06-unavailable-and-login.html (3), 07-dialogs.html (12 dialogs and states); index.html (gallery, device frames at 360 px and 1280 px, status badges); handoff.md.
+- Each screen links only tokens.css. No script in a screen. index.html has a small script that scales the 1280 px frames for the gallery only.
+- Dates in the mockup: "Expires on 7 December 2026, 14:30 CET" (example). Format is question U2-4.
+- Contrast: every text and control pair used in tokens.css was measured. Text pairs are 4.5:1 or more; control boundaries are 3:1 or more; the new pairs are: danger hover 9.07 (light) and 10.72 (dark); danger active 11.82 and 7.71; read-only box border 4.37 (light) and 5.79 (dark); input hover border 7.55 and 8.27; creator badge text 6.09 (light) and 6.88 (dark).
+
+### D-6 (2026-11-30) U1 recommendations applied in U2 (confirm or change at the U2 gate)
+| Q (U1 section 7) | Applied | Where |
+|---|---|---|
+| Q2 Rename | dialog on the room page (RM-05) | screen 07 |
+| Q3 Notices after an action | one short success or info notice above the content | screens 03, 04 |
+| Q4 Login from invitation | "Log in to open this invitation." added to the login screen | screen 05, state 7 |
+| Q5 Member who opens own room's link | no message | screen 04 (no notice in state 1) |
+| Q6 Successful join | "You joined "Book club"." on the room page | screen 04, state 2 |
+| Q7 Room not available | separate result page (RM-10) with the wording of section 5.10 | screen 06, state 2 |
+| Q8 Invitation link dialog | link always in a read-only text box next to Copy link; the note appears when there is no clipboard | screen 07, dialogs lk1 to lk3 |
+| Q9 Revoke wording | "Turn off link" | screens 03, 07 |
+| Q10 Delete wording | no "This cannot be undone." sentence | screen 07, C3 |
+| Q11 Dates | "Expires on 7 December 2026, 14:30 CET" (local time with the zone shown) | all screens; question U2-4 |
+| Q12 After session ends | normal landing page (not applied to a link; see screen 06, state 3) | screen 06 |
+| Q13 Rate limit | one action "Go to your rooms", no retry, no countdown | screen 05, state 5 |
+| Q14 Admin | Rooms entry shown; admin sees own rooms | components (header) |
+
+- Q1 (flows) and Q15 (copy as a whole) are for the user at the U2 gate.
 
 ## 1. Users and what they need from the UI
 - Signed-in user (member of 0 to 20 rooms): finds a room, opens it, creates a room, joins by link, leaves a room.
@@ -369,8 +402,34 @@ Each key has one wording. Status tags: GIVEN (spec), REUSED (auth design), DRAFT
 
 Next step after your approval: U2 (tokens.css, components.html, screens/01 to 07, index.html) built from the auth style A. Then your approval of the look and copy at GATE 2 of the plan. Then U3.
 
+### U2 gate: what the user approves (not yet answered)
+1. Look: the rooms screens in auth style A with the rooms-only tokens listed in D-5. Approve, or name the change.
+2. Copy: the DRAFT keys of section 5 as a whole, or the keys to change (Q15).
+3. New copy added in U2 (not in section 5 before): "Room settings" (heading of the creator's actions); "Membership" (heading of the leave action); "The room was not created." with the network text (create form, network error); "Log out" (header, as in the auth header). Approve or change each.
+4. Date format in "Expires on ...": "7 December 2026, 14:30 CET" (local time with the zone, Q11), or another format.
+5. Two rooms with the same name look identical in the list (REQ-R024). The list response has no date or ID to tell them apart. Accept as is (recommended, no spec change), or ask for a spec change.
+6. Actions and their styles: one primary per screen (Create invitation link when there is no link; Create room on the list; Go to your rooms on the result pages). Turn off link and Leave room are secondary; Delete room is danger. Approve, or name the change.
+7. Error alerts use a secondary "Try again" button, and the screen's primary action stays where it is. Approve, or name the change.
+
 ## Feedback for ui-ux-designer
 (None yet. mobile-designer writes here in U3 or later.)
 
 ## Responses
 (None yet.)
+
+## Explorations E-1 room list
+Status: exploration-only (not approved). Written by ui-ux-designer on 2026-11-30 at the user's request. Screens 01 to 07, tokens.css, components.html and index.html are unchanged. Nothing here is approved, and the U2 gate still stands.
+
+Files (all link ../../tokens.css; no new tokens):
+- explore/room-list/A-tiles.html: rooms as compact tiles in a grid (two per row at 360 px, four per row at 1280 px). Role is a filled pill for Creator and an outlined pill for Member, both with text.
+- explore/room-list/B-index.html: an index. Rooms are ruled lines with no box, under letter headings (the first letter after accent folding, so "Éclair club" sits under E). A row of letter chips at 360 px; a sticky letter rail at 1280 px. Role is text with a dot symbol. Most unexpected: the spec's own sort (REQ-R061) becomes the layout.
+- explore/room-list/C-split.html: master and detail. At 1280 px the sorted list is on the left and the selected room (role, member count) is in a panel on the right. At 360 px the panel is hidden and the list is the page.
+
+Spec check: all three keep the single REQ-R061 order. A list grouped by role (creator first) was not drawn, because REQ-R061 gives one sorted list.
+Copy: DRAFT keys of section 5 and GIVEN rooms.given.empty. NEW copy only in B ("Jump to letter") and C ("Your role", "Open room"). "Log out" is the U2 gate item 3 copy.
+Questions for the user to choose a direction:
+1. Which direction: A, B or C, or a mix (for example B's letters with A's tiles)?
+2. B letter rule: first letter after accent folding, names that start with a digit or symbol under "#" (NEW rule). Approve or change?
+3. Role grouping conflicts with REQ-R061 (one sorted order). Keep one order (as drawn), change the spec to group by role, or add a filter (All, Created by me, Joined) that keeps the order?
+4. C on a desktop: does a click select the room into the panel (as drawn), or open the room page as on a phone?
+5. Two rooms with the same name look alike in A and B (same as U2 gate item 5). Accept, or ask for a spec change?

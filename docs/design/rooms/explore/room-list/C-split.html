@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-1 room list, direction C: Split (exploration, not approved)</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  /* E-1 direction C: Split (master and detail). Exploration only, not approved.
+     Wide: the sorted rooms on the left, a detail panel for the selected room on the right.
+     Narrow: the detail panel is hidden and the list is the whole page; a tap opens the room page.
+     Built from tokens.css only. The frame widths below are review frames, not product widths. */
+  .frame--360 { width: min(360px, 100%); justify-self: start; }
+  .frame--1280 { width: min(1280px, 100%); justify-self: start; }
+  .doc { max-width: 84rem; } /* gallery only: lets the 1280 px review frame reach 1280 px */
+
+  .c-page { width: 100%; max-width: var(--measure-page); display: grid; gap: var(--space-5); align-content: start; }
+  .c-page h1 { font-size: var(--text-2xl); }
+
+  .c-split { display: grid; gap: var(--space-4); min-width: 0; align-items: start; }
+  .c-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-divider); min-width: 0; }
+  .c-list li { border-bottom: 1px solid var(--color-divider); }
+  .c-item {
+    display: grid; gap: var(--space-1); align-content: center;
+    min-height: var(--control-min); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+    color: var(--color-text); text-decoration: none; border-radius: 0;
+  }
+  .c-item:hover { background: var(--color-hover); }
+  .c-item__name { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .c-item:hover .c-item__name { text-decoration-thickness: 2px; }
+  /* The selected room: a thick left bar and bold text, not only a tint. */
+  .c-item[aria-current="true"] { background: var(--color-hover); border-left: 4px solid var(--color-text); padding-left: calc(var(--space-3) - 3px); }
+  .c-item__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  .c-role { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--color-text); }
+  .c-glyph { font-size: 0.75em; line-height: 1; }
+
+  .c-detail {
+    display: none; gap: var(--space-4); align-content: start;
+    padding: var(--space-5); background: var(--color-surface);
+    border: 1px solid var(--color-divider); border-radius: var(--radius);
+  }
+  .c-detail__name { font-size: var(--text-lg); overflow-wrap: anywhere; }
+  .c-facts { margin: 0; display: grid; gap: var(--space-3); }
+  .c-facts div { display: grid; gap: var(--space-1); }
+  .c-facts dt { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 600; }
+  .c-facts dd { margin: 0; }
+  .c-detail .btn { justify-self: start; }
+
+  .c-empty { display: grid; gap: var(--space-3); justify-items: start; padding: var(--space-5); border: 1px dashed var(--color-border); border-radius: var(--radius); color: var(--color-text-muted); }
+
+  @container (min-width: 40rem) {
+    .c-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-6); }
+    .c-detail { display: grid; position: sticky; top: var(--space-4); }
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>E-1 room list, direction C: Split</h1>
+    <p>Exploration only, not approved. A master and detail layout. On a desktop the rooms are a list on the left (same REQ-R061 order) and the selected room is summarised on the right. On a phone the detail panel is not shown: the list is the page and a tap goes to the room page.</p>
+    <p>Why this is not a role split: the list keeps one order. The selected room is marked with a thick bar and bold text (a shape), not only a tint. The role is text with a symbol in both the list and the panel.</p>
+    <p>Open question for the user: on a desktop, does a click select a room into the panel (as shown) or go straight to the room page (as on a phone)? Selecting in place needs a rule the spec does not have yet (see the questions in handoff.md, section E-1).</p>
+    <p>Copy: DRAFT keys rooms.list.title, rooms.list.create, common.role.creator, common.role.member, rooms.list.members.one, rooms.list.members.many, room.members.heading ("Members"), header.rooms.label; GIVEN rooms.given.empty. NEW: "Your role" (panel label), "Open room" (panel button). Log out is the U2 gate item 3 copy.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="pop360">
+    <p class="specimen__label" id="pop360">Populated, 360 px</p>
+    <p class="specimen__note">List only. Five rooms, two named "Book club" (REQ-R024). The role and the count are on the second line of each row.</p>
+    <div class="specimen__frame frame--360">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="c-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="c-split">
+              <ul class="c-list" aria-label="Your rooms">
+                <li><a class="c-item" href="#" aria-current="true"><span class="c-item__name">Book club</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">Book club</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">&Eacute;clair club</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9675;</span>Member</span><span>2 members</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">Flat 4B chores</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">Weekend hiking</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></span></a></li>
+              </ul>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="pop1280">
+    <p class="specimen__label" id="pop1280">Populated, 1280 px</p>
+    <p class="specimen__note">List on the left, the selected "Book club" (the creator's room) in the panel on the right. The panel is what tells the two same-named rooms apart: role and count.</p>
+    <div class="specimen__frame frame--1280">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="c-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="c-split">
+              <ul class="c-list" aria-label="Your rooms">
+                <li><a class="c-item" href="#" aria-current="true"><span class="c-item__name">Book club</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">Book club</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">&Eacute;clair club</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9675;</span>Member</span><span>2 members</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">Flat 4B chores</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></span></a></li>
+                <li><a class="c-item" href="#"><span class="c-item__name">Weekend hiking</span><span class="c-item__meta"><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></span></a></li>
+              </ul>
+              <aside class="c-detail" aria-labelledby="pop1280-detail">
+                <h2 class="c-detail__name" id="pop1280-detail">Book club</h2>
+                <dl class="c-facts">
+                  <div><dt>Your role</dt><dd><span class="c-role"><span class="c-glyph" aria-hidden="true">&#9679;</span>Creator</span></dd></div>
+                  <div><dt>Members</dt><dd>12 members</dd></div>
+                </dl>
+                <a class="btn btn--secondary" href="#">Open room</a>
+              </aside>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="emp360">
+    <p class="specimen__label" id="emp360">Empty, 360 px</p>
+    <p class="specimen__note">No rooms, so no list and no panel. The GIVEN text (REQ-R062) and Create room.</p>
+    <div class="specimen__frame frame--360">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="c-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="emp1280">
+    <p class="specimen__label" id="emp1280">Empty, 1280 px</p>
+    <p class="specimen__note">The same empty state on a wide frame.</p>
+    <div class="specimen__frame frame--1280">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="c-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

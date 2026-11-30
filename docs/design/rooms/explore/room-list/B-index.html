@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-1 room list, direction B: Index (exploration, not approved)</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  /* E-1 direction B: Index. Exploration only, not approved.
+     No boxes: rooms are ruled lines under letter headings, like the index of a book.
+     The letter groups follow the REQ-R061 sort (the first letter after accent folding).
+     Built from tokens.css only. The frame widths below are review frames, not product widths. */
+  .frame--360 { width: min(360px, 100%); justify-self: start; }
+  .frame--1280 { width: min(1280px, 100%); justify-self: start; }
+  .doc { max-width: 84rem; } /* gallery only: lets the 1280 px review frame reach 1280 px */
+
+  .b-page { width: 100%; max-width: var(--measure-page); display: grid; gap: var(--space-5); align-content: start; }
+  .b-page h1 { font-size: var(--text-2xl); }
+
+  .b-layout { display: grid; gap: var(--space-4); min-width: 0; align-items: start; }
+
+  /* Letter jump. On a phone it is a row of 44 px chips above the list. */
+  .b-jump { display: grid; gap: var(--space-2); }
+  .b-jump__label { font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
+  .b-jump ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .b-jump a {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: var(--control-min); min-height: var(--control-min); padding: 0 var(--space-2);
+    font-weight: 700; color: var(--color-link); text-decoration: underline; text-underline-offset: 3px;
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
+  }
+  .b-jump a:hover { background: var(--color-hover); text-decoration-thickness: 2px; }
+  .b-jump a:active { background: var(--color-pressed); }
+
+  .b-groups { display: grid; gap: var(--space-5); min-width: 0; }
+  .b-group { display: grid; min-width: 0; }
+  .b-group__letter {
+    font-size: var(--text-lg); padding-bottom: var(--space-1);
+    border-bottom: 2px solid var(--color-text);
+  }
+
+  /* A room is one ruled line, not a box. The whole line is the link (stretched link). */
+  .b-row {
+    position: relative; display: grid; gap: var(--space-1); align-content: center;
+    min-height: var(--control-min); padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .b-row:hover { background: var(--color-hover); }
+  .b-row:has(.b-row__name:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: -3px; }
+  .b-row__name {
+    font-weight: 700; color: var(--color-text);
+    text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+    border-radius: var(--radius);
+  }
+  .b-row__name::after { content: ""; position: absolute; inset: 0; }
+  .b-row__meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4);
+    color: var(--color-text-muted); font-size: var(--text-sm);
+  }
+  .b-role { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--color-text); }
+  .b-glyph { font-size: 0.75em; line-height: 1; }
+
+  /* Wide: rail with the letters on the left, the rooms on the right, one line per room. */
+  @container (min-width: 40rem) {
+    .b-layout { grid-template-columns: 5rem minmax(0, 1fr); gap: var(--space-6); }
+    .b-jump { position: sticky; top: var(--space-4); }
+    .b-jump ul { flex-direction: column; }
+    .b-jump__label { line-height: 1.3; }
+    .b-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--space-3) var(--space-3); }
+    .b-row__meta { justify-content: flex-end; flex-wrap: nowrap; }
+  }
+
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>E-1 room list, direction B: Index</h1>
+    <p>Exploration only, not approved. The list reads like the index of a book. Rooms are grouped under the first letter of the name, which is the same letter the REQ-R061 sort uses after accents are folded (&Eacute;clair sits under E). Each room is one ruled line with no box. On a phone a row of letter chips jumps to a group; on a desktop the letters sit in a rail on the left.</p>
+    <p>Why not role groups: REQ-R061 gives one order (name, then created_at, then room ID). A list with the creator's rooms first would break that order, so the role is a field on each line, not a group. Role is text with a symbol: a filled dot for Creator, an open dot for Member.</p>
+    <p>Copy: DRAFT keys rooms.list.title, rooms.list.create, common.role.creator, common.role.member, rooms.list.members.one, rooms.list.members.many, header.rooms.label; GIVEN rooms.given.empty. NEW: "Jump to letter" (rail label). The letter headings are data, not copy. Log out is the U2 gate item 3 copy.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="pop360">
+    <p class="specimen__label" id="pop360">Populated, 360 px</p>
+    <p class="specimen__note">Five rooms under four letters. Two "Book club" lines sit under B (REQ-R024). The chips jump to each letter.</p>
+    <div class="specimen__frame frame--360">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="b-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="b-layout">
+              <nav class="b-jump" aria-label="Jump to letter">
+                <p class="b-jump__label">Jump to letter</p>
+                <ul>
+                  <li><a href="#pop360-b">B</a></li>
+                  <li><a href="#pop360-e">E</a></li>
+                  <li><a href="#pop360-f">F</a></li>
+                  <li><a href="#pop360-w">W</a></li>
+                </ul>
+              </nav>
+              <div class="b-groups">
+                <section class="b-group" id="pop360-b" aria-labelledby="pop360-b-h">
+                  <h2 class="b-group__letter" id="pop360-b-h">B</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Book club</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></div>
+                  </div>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Book club</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></div>
+                  </div>
+                </section>
+                <section class="b-group" id="pop360-e" aria-labelledby="pop360-e-h">
+                  <h2 class="b-group__letter" id="pop360-e-h">E</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">&Eacute;clair club</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9675;</span>Member</span><span>2 members</span></div>
+                  </div>
+                </section>
+                <section class="b-group" id="pop360-f" aria-labelledby="pop360-f-h">
+                  <h2 class="b-group__letter" id="pop360-f-h">F</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Flat 4B chores</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></div>
+                  </div>
+                </section>
+                <section class="b-group" id="pop360-w" aria-labelledby="pop360-w-h">
+                  <h2 class="b-group__letter" id="pop360-w-h">W</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Weekend hiking</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="pop1280">
+    <p class="specimen__label" id="pop1280">Populated, 1280 px</p>
+    <p class="specimen__note">The same index. The letter rail sits on the left and sticks while the list scrolls. Each room is one line: name, then role and count on the right.</p>
+    <div class="specimen__frame frame--1280">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="b-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="b-layout">
+              <nav class="b-jump" aria-label="Jump to letter">
+                <p class="b-jump__label">Jump to letter</p>
+                <ul>
+                  <li><a href="#pop1280-b">B</a></li>
+                  <li><a href="#pop1280-e">E</a></li>
+                  <li><a href="#pop1280-f">F</a></li>
+                  <li><a href="#pop1280-w">W</a></li>
+                </ul>
+              </nav>
+              <div class="b-groups">
+                <section class="b-group" id="pop1280-b" aria-labelledby="pop1280-b-h">
+                  <h2 class="b-group__letter" id="pop1280-b-h">B</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Book club</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></div>
+                  </div>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Book club</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></div>
+                  </div>
+                </section>
+                <section class="b-group" id="pop1280-e" aria-labelledby="pop1280-e-h">
+                  <h2 class="b-group__letter" id="pop1280-e-h">E</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">&Eacute;clair club</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9675;</span>Member</span><span>2 members</span></div>
+                  </div>
+                </section>
+                <section class="b-group" id="pop1280-f" aria-labelledby="pop1280-f-h">
+                  <h2 class="b-group__letter" id="pop1280-f-h">F</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Flat 4B chores</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></div>
+                  </div>
+                </section>
+                <section class="b-group" id="pop1280-w" aria-labelledby="pop1280-w-h">
+                  <h2 class="b-group__letter" id="pop1280-w-h">W</h2>
+                  <div class="b-row">
+                    <a class="b-row__name" href="#">Weekend hiking</a>
+                    <div class="b-row__meta"><span class="b-role"><span class="b-glyph" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="emp360">
+    <p class="specimen__label" id="emp360">Empty, 360 px</p>
+    <p class="specimen__note">No letters and no rail: nothing to index. The GIVEN text (REQ-R062) and Create room.</p>
+    <div class="specimen__frame frame--360">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="b-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="emp1280">
+    <p class="specimen__label" id="emp1280">Empty, 1280 px</p>
+    <p class="specimen__note">The same empty state on a wide frame.</p>
+    <div class="specimen__frame frame--1280">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="b-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

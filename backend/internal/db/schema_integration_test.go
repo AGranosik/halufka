@@ -512,7 +512,7 @@ ORDER BY 1`)
 		if err := rows.Err(); err != nil {
 			t.Fatalf("rows: %v", err)
 		}
-		want := []string{"password_resets_user_id_fkey", "sessions_user_id_fkey"}
+		want := []string{"password_resets_user_id_fkey", "room_invitations_room_id_fkey", "room_memberships_room_id_fkey", "room_memberships_user_id_fkey", "rooms_creator_user_id_fkey", "sessions_user_id_fkey"}
 		if !slices.Equal(names, want) {
 			t.Fatalf("foreign keys = %v, want %v", names, want)
 		}

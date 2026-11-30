@@ -22,7 +22,7 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError 
 /** Returns the typed value, or undefined when the JSON does not match. */
 export type Decoder<T> = (value: unknown) => T | undefined;
 
-export type HttpMethod = 'GET' | 'POST' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Thrown only by `unwrap`, for callers that want an exception (for example TanStack Query). */
 export class ApiRequestError extends Error {

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-1 room list, direction A: Tiles (exploration, not approved)</title>
+<link rel="stylesheet" href="../../tokens.css">
+<style>
+  /* E-1 direction A: Tiles. Exploration only, not approved.
+     Compact tiles in a grid: two per row on a phone, four per row on desktop.
+     Built from tokens.css only. The frame widths below are review frames, not product widths. */
+  .frame--360 { width: min(360px, 100%); justify-self: start; }
+  .frame--1280 { width: min(1280px, 100%); justify-self: start; }
+  .doc { max-width: 84rem; } /* gallery only: lets the 1280 px review frame reach 1280 px */
+
+  .a-page { width: 100%; max-width: var(--measure-page); display: grid; gap: var(--space-5); align-content: start; }
+  .a-page h1 { font-size: var(--text-2xl); }
+
+  .a-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .a-tile {
+    position: relative; display: grid; gap: var(--space-2); align-content: start;
+    min-height: 7.5rem; padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider); border-radius: var(--radius);
+    transition: background var(--motion);
+  }
+  .a-tile:hover { background: var(--color-hover); }
+  .a-tile:has(.a-tile__name:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+  .a-tile__name {
+    font-weight: 700; color: var(--color-text);
+    text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+    border-radius: var(--radius);
+  }
+  .a-tile__name:hover { text-decoration-thickness: 2px; }
+  .a-tile__name::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+  .a-tile__meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+    margin-top: auto; color: var(--color-text-muted); font-size: var(--text-sm);
+  }
+
+  /* Role: a text label and a shape (filled pill for the creator, outlined pill for a member). Colour is not needed to read it. */
+  .a-role {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    min-height: 1.5rem; padding: 0 var(--space-2);
+    border: 1px solid var(--color-border); border-radius: 999px;
+    font-size: var(--text-xs); font-weight: 600; color: var(--color-text); white-space: nowrap;
+  }
+  .a-role--creator { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
+  .a-glyph { font-size: 0.75em; line-height: 1; }
+
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>E-1 room list, direction A: Tiles</h1>
+    <p>Exploration only, not approved. Each room is a compact tile in a grid. Two tiles fit a 360 px phone; four fit a 1280 px desktop. Order is the single sorted order of REQ-R061 (name, then created_at, then room ID), read left to right, top to bottom. No role grouping, because REQ-R061 gives one sorted list.</p>
+    <p>Role is shown as a text label with a shape: a filled pill for Creator, an outlined pill with the same text for Member. Count is text. The whole tile is the link to the room page.</p>
+    <p>Copy: the DRAFT keys of handoff.md section 5 (rooms.list.title, rooms.list.create, common.role.creator, common.role.member, rooms.list.members.one, rooms.list.members.many, header.rooms.label). The empty text is GIVEN (rooms.given.empty). Log out is the header copy added at the U2 gate (item 3). No NEW copy on this direction.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="pop360">
+    <p class="specimen__label" id="pop360">Populated, 360 px</p>
+    <p class="specimen__note">Five rooms, two of them named "Book club" (REQ-R024). Two tiles per row.</p>
+    <div class="specimen__frame frame--360">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="a-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <ul class="a-grid" aria-label="Your rooms">
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Book club</a>
+                <div class="a-tile__meta"><span class="a-role a-role--creator"><span class="a-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Book club</a>
+                <div class="a-tile__meta"><span class="a-role"><span class="a-glyph" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">&Eacute;clair club</a>
+                <div class="a-tile__meta"><span class="a-role"><span class="a-glyph" aria-hidden="true">&#9675;</span>Member</span><span>2 members</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Flat 4B chores</a>
+                <div class="a-tile__meta"><span class="a-role a-role--creator"><span class="a-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Weekend hiking</a>
+                <div class="a-tile__meta"><span class="a-role"><span class="a-glyph" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></div>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="pop1280">
+    <p class="specimen__label" id="pop1280">Populated, 1280 px</p>
+    <p class="specimen__note">The same five rooms. Four tiles per row, no column stretched beyond the page measure.</p>
+    <div class="specimen__frame frame--1280">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="a-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <ul class="a-grid" aria-label="Your rooms">
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Book club</a>
+                <div class="a-tile__meta"><span class="a-role a-role--creator"><span class="a-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Book club</a>
+                <div class="a-tile__meta"><span class="a-role"><span class="a-glyph" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">&Eacute;clair club</a>
+                <div class="a-tile__meta"><span class="a-role"><span class="a-glyph" aria-hidden="true">&#9675;</span>Member</span><span>2 members</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Flat 4B chores</a>
+                <div class="a-tile__meta"><span class="a-role a-role--creator"><span class="a-glyph" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></div>
+              </li>
+              <li class="a-tile">
+                <a class="a-tile__name" href="#">Weekend hiking</a>
+                <div class="a-tile__meta"><span class="a-role"><span class="a-glyph" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></div>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="emp360">
+    <p class="specimen__label" id="emp360">Empty, 360 px</p>
+    <p class="specimen__note">No rooms. The GIVEN text (REQ-R062). Create room stays the primary action.</p>
+    <div class="specimen__frame frame--360">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="a-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="emp1280">
+    <p class="specimen__label" id="emp1280">Empty, 1280 px</p>
+    <p class="specimen__note">The same empty state on a wide frame.</p>
+    <div class="specimen__frame frame--1280">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="a-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

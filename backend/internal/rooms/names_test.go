@@ -2,8 +2,10 @@ package rooms_test
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
+	"unicode"
 
 	"github.com/AGranosik/halufka/backend/internal/rooms"
 )
@@ -22,12 +24,35 @@ func TestValidateName(t *testing.T) {
 		{name: "leading and trailing spaces are removed", in: "  Trip  ", want: "Trip"},
 		{name: "repeated inner spaces collapse to one", in: "Trip   to  Rome", want: "Trip to Rome"},
 		{name: "single inner space is kept", in: "Trip to Rome", want: "Trip to Rome"},
-		{name: "tab and newline count as spaces", in: "Trip\t\nRome", want: "Trip Rome"},
+		{name: "tab and newline between words are refused, not collapsed", in: "Trip\t\nRome", wantErr: rooms.ErrNameCharacters},
+
+		// Other white space is refused, never trimmed or collapsed (REQ-R021, REQ-R023).
+		{name: "tab inside is refused", in: "Trip\tRome", wantErr: rooms.ErrNameCharacters},
+		{name: "tab leading is refused", in: "\tTrip", wantErr: rooms.ErrNameCharacters},
+		{name: "tab trailing is refused", in: "Trip\t", wantErr: rooms.ErrNameCharacters},
+		{name: "line feed inside is refused", in: "Trip\nRome", wantErr: rooms.ErrNameCharacters},
+		{name: "carriage return leading is refused", in: "\rTrip", wantErr: rooms.ErrNameCharacters},
+		{name: "vertical tab trailing is refused", in: "Trip\v", wantErr: rooms.ErrNameCharacters},
+		{name: "form feed inside is refused", in: "Trip\fRome", wantErr: rooms.ErrNameCharacters},
+		{name: "U+0085 inside is refused", in: "Trip\u0085Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "no-break space inside is refused", in: "Trip Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "no-break space leading is refused", in: " Trip", wantErr: rooms.ErrNameCharacters},
+		{name: "no-break space trailing is refused", in: "Trip ", wantErr: rooms.ErrNameCharacters},
+		{name: "en quad inside is refused", in: "Trip Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "narrow no-break space inside is refused", in: "Trip Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "medium mathematical space inside is refused", in: "Trip Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "line separator inside is refused", in: "Trip Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "ideographic space leading is refused", in: "　Trip", wantErr: rooms.ErrNameCharacters},
+		{name: "ideographic space trailing is refused", in: "Trip　", wantErr: rooms.ErrNameCharacters},
+		{name: "ASCII space next to tab is refused, not trimmed", in: " \tTrip", wantErr: rooms.ErrNameCharacters},
+		{name: "ASCII space next to no-break space is refused", in: "Trip  Rome", wantErr: rooms.ErrNameCharacters},
+		{name: "only tabs is refused, not empty", in: "\t\t", wantErr: rooms.ErrNameCharacters},
+		{name: "only no-break spaces is refused, not empty", in: "  ", wantErr: rooms.ErrNameCharacters},
 
 		// Empty names (REQ-R022).
 		{name: "empty", in: "", wantErr: rooms.ErrNameEmpty},
 		{name: "only spaces", in: "   ", wantErr: rooms.ErrNameEmpty},
-		{name: "only white space", in: " \t\n ", wantErr: rooms.ErrNameEmpty},
+		{name: "only white space other than space is refused, not empty", in: " \t\n ", wantErr: rooms.ErrNameCharacters},
 
 		// Length in characters, after normalisation (REQ-R020, REQ-R075).
 		{name: "one character", in: "a", want: "a"},
@@ -41,6 +66,8 @@ func TestValidateName(t *testing.T) {
 		{name: "fifty decomposed accents are fifty characters after NFC", in: strings.Repeat("é", 50), want: strings.Repeat("é", 50)},
 		{name: "spaces around fifty characters are not counted", in: "  " + strings.Repeat("a", 50) + "  ", want: strings.Repeat("a", 50)},
 		{name: "repeated spaces inside do not count after collapsing", in: "a" + strings.Repeat(" ", 10) + "b", want: "a b"},
+		{name: "fifty characters with a tab inside are refused by the character rule", in: strings.Repeat("a", 25) + "\t" + strings.Repeat("a", 24), wantErr: rooms.ErrNameCharacters},
+		{name: "fifty-one characters with a tab inside are too long first", in: strings.Repeat("a", 25) + "\t" + strings.Repeat("a", 25), wantErr: rooms.ErrNameTooLong},
 
 		// Unicode normalisation to NFC (REQ-R075; AC-R034).
 		{name: "decomposed e acute is stored as one character", in: "Café", want: "Café"},
@@ -50,6 +77,8 @@ func TestValidateName(t *testing.T) {
 		{name: "typographic apostrophe is stored as straight", in: "Ola’s", want: "Ola's"},
 		{name: "straight apostrophe is kept", in: "Ola's", want: "Ola's"},
 		{name: "apostrophe at the start", in: "'Tis", want: "'Tis"},
+		{name: "typographic apostrophe next to ASCII spaces is stored as straight", in: "  Ola’s  ", want: "Ola's"},
+		{name: "typographic apostrophe next to a tab is refused", in: "Ola’s\tRome", wantErr: rooms.ErrNameCharacters},
 		{name: "U+2018 left single quotation mark is refused", in: "Ola‘s", wantErr: rooms.ErrNameCharacters},
 		{name: "U+02BC modifier letter apostrophe is refused", in: "Olaʼs", wantErr: rooms.ErrNameCharacters},
 		{name: "backtick is refused", in: "Ola`s", wantErr: rooms.ErrNameCharacters},
@@ -95,6 +124,44 @@ func TestValidateName(t *testing.T) {
 				t.Fatalf("ValidateName(%q) = %q, want %q", tt.in, got, tt.want)
 			}
 		})
+	}
+}
+
+// TestValidateNameRefusesEveryWhiteSpaceExceptSpace checks every character
+// with the Unicode White_Space property, other than U+0020, in the inner,
+// leading and trailing positions (REQ-R021, REQ-R023).
+func TestValidateNameRefusesEveryWhiteSpaceExceptSpace(t *testing.T) {
+	t.Parallel()
+
+	type position struct {
+		name  string
+		build func(ws string) string
+	}
+	positions := []position{
+		{name: "inner", build: func(ws string) string { return "Trip" + ws + "Rome" }},
+		{name: "leading", build: func(ws string) string { return ws + "Trip" }},
+		{name: "trailing", build: func(ws string) string { return "Trip" + ws }},
+	}
+
+	found := 0
+	for r := rune(0); r <= unicode.MaxRune; r++ {
+		if r == ' ' || !unicode.Is(unicode.White_Space, r) {
+			continue
+		}
+		found++
+		for _, pos := range positions {
+			t.Run(fmt.Sprintf("U+%04X %s", r, pos.name), func(t *testing.T) {
+				t.Parallel()
+				in := pos.build(string(r))
+				if _, err := rooms.ValidateName(in); !errors.Is(err, rooms.ErrNameCharacters) {
+					t.Fatalf("ValidateName(%q) error = %v, want %v", in, err, rooms.ErrNameCharacters)
+				}
+			})
+		}
+	}
+	// Guard against a vacuous loop: Unicode has more than twenty such characters.
+	if found < 20 {
+		t.Fatalf("found %d White_Space characters other than U+0020, want at least 20", found)
 	}
 }
 

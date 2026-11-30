@@ -25,8 +25,9 @@ var (
 
 // ValidateName normalises a room name and checks it against REQ-R020 to
 // REQ-R023 and REQ-R075. It returns the name to store: NFC, with leading and
-// trailing spaces removed, inner runs of white space collapsed to one space,
-// and the apostrophe U+2019 replaced by U+0027.
+// trailing ASCII spaces removed, repeated inner ASCII spaces collapsed to one,
+// and the apostrophe U+2019 replaced by U+0027. Any other white space (tab,
+// no-break space and so on) is refused, never trimmed or collapsed.
 func ValidateName(name string) (string, error) {
 	if !utf8.ValidString(name) {
 		return "", ErrNameCharacters
@@ -47,20 +48,36 @@ func ValidateName(name string) (string, error) {
 }
 
 // normaliseName puts the name in NFC, stores the typographic apostrophe as
-// U+0027, and collapses every run of white space to one U+0020, which also
-// removes the spaces at both ends. The input must be valid UTF-8.
+// U+0027, and then collapses the ASCII spaces. Other white space is left as it
+// is, so that isNameRune refuses it. The input must be valid UTF-8.
 func normaliseName(s string) string {
 	s = norm.NFC.String(s)
 	s = strings.ReplaceAll(s, "’", "'")
-	return strings.Join(strings.Fields(s), " ")
+	return collapseSpaces(s)
+}
+
+// collapseSpaces removes the ASCII spaces (U+0020) at both ends of s and
+// reduces every run of them to one. It splits on U+0020 only, so no other
+// white space is trimmed, collapsed or replaced (REQ-R021).
+func collapseSpaces(s string) string {
+	var words []string
+	for _, w := range strings.Split(s, " ") {
+		if w != "" {
+			words = append(words, w)
+		}
+	}
+	return strings.Join(words, " ")
 }
 
 // isNameRune reports whether r may appear in a room name (REQ-R023): letters
-// and digits of any script, the space, and the punctuation of the spec.
+// and digits of any script, the ASCII space, and the punctuation of the spec.
+// Every other white space character is refused.
 func isNameRune(r rune) bool {
 	switch {
 	case r == ' ', r == '\'':
 		return true
+	case unicode.Is(unicode.White_Space, r):
+		return false
 	case isApostropheLike(r):
 		return false
 	case unicode.IsLetter(r), unicode.IsDigit(r):

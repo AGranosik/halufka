@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - components and states (U2)</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<main class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>halufka rooms - components and states</h1>
+    <p>Every shared component in every state it can be in: default, hover, focus, active, disabled, busy, error, loading and empty. Hover, focus and active are forced with the <code>is-hover</code>, <code>is-focus</code> and <code>is-active</code> classes so that they can be seen here; the product uses <code>:hover</code>, <code>:focus-visible</code> and <code>:active</code>.</p>
+    <p>Look: auth style A (Plain), reused. Colours follow the operating system (light or dark). Source of all values: <code>tokens.css</code>. Copy: section 5 of <code>handoff.md</code> (DRAFT until the U2 gate).</p>
+    <p>Rules: every control has a 44 by 44 px minimum hit area; focus ring 3 px; errors show an icon and text, never colour alone; buttons are verbs; disabled and busy buttons keep their label.</p>
+  </header>
+
+  <!-- 1. Buttons -->
+  <section class="doc-section" aria-labelledby="c-buttons">
+    <h2 id="c-buttons">1. Buttons</h2>
+    <p class="specimen__note">Primary: one per screen. Secondary: other actions. Danger: the submit of a destructive confirmation (and the Delete room trigger). Quiet: header and inline actions.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Primary: default</p><button class="btn btn--primary" type="button">Create room</button></div>
+      <div class="state-cell"><p class="specimen__label">Primary: hover</p><button class="btn btn--primary is-hover" type="button">Create room</button></div>
+      <div class="state-cell"><p class="specimen__label">Primary: focus</p><button class="btn btn--primary is-focus" type="button">Create room</button></div>
+      <div class="state-cell"><p class="specimen__label">Primary: active</p><button class="btn btn--primary is-active" type="button">Create room</button></div>
+      <div class="state-cell"><p class="specimen__label">Primary: disabled</p><button class="btn btn--primary" type="button" disabled>Create room</button></div>
+      <div class="state-cell"><p class="specimen__label">Primary: busy</p><button class="btn btn--primary" type="button" disabled aria-busy="true">Creating room...</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Secondary: default</p><button class="btn btn--secondary" type="button">Cancel</button></div>
+      <div class="state-cell"><p class="specimen__label">Secondary: hover</p><button class="btn btn--secondary is-hover" type="button">Cancel</button></div>
+      <div class="state-cell"><p class="specimen__label">Secondary: focus</p><button class="btn btn--secondary is-focus" type="button">Cancel</button></div>
+      <div class="state-cell"><p class="specimen__label">Secondary: active</p><button class="btn btn--secondary is-active" type="button">Cancel</button></div>
+      <div class="state-cell"><p class="specimen__label">Secondary: disabled</p><button class="btn btn--secondary" type="button" disabled>Cancel</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Danger: default</p><button class="btn btn--danger" type="button">Delete room</button></div>
+      <div class="state-cell"><p class="specimen__label">Danger: hover</p><button class="btn btn--danger is-hover" type="button">Delete room</button></div>
+      <div class="state-cell"><p class="specimen__label">Danger: focus</p><button class="btn btn--danger is-focus" type="button">Delete room</button></div>
+      <div class="state-cell"><p class="specimen__label">Danger: active</p><button class="btn btn--danger is-active" type="button">Delete room</button></div>
+      <div class="state-cell"><p class="specimen__label">Danger: disabled</p><button class="btn btn--danger" type="button" disabled>Delete room</button></div>
+      <div class="state-cell"><p class="specimen__label">Danger: busy</p><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Quiet: default</p><button class="btn btn--quiet" type="button">Log out</button></div>
+      <div class="state-cell"><p class="specimen__label">Quiet: hover</p><button class="btn btn--quiet is-hover" type="button">Log out</button></div>
+      <div class="state-cell"><p class="specimen__label">Quiet: focus</p><button class="btn btn--quiet is-focus" type="button">Log out</button></div>
+      <div class="state-cell"><p class="specimen__label">Quiet: disabled</p><button class="btn btn--quiet" type="button" disabled>Log out</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Link styled as a button (Cancel on the create form)</p><a class="btn btn--secondary" href="#">Cancel</a></div>
+      <div class="state-cell"><p class="specimen__label">Full width (dialog and small screens)</p><button class="btn btn--primary btn--block" type="button">Go to your rooms</button></div>
+    </div>
+  </section>
+
+  <!-- 2. Text input and fields -->
+  <section class="doc-section" aria-labelledby="c-inputs">
+    <h2 id="c-inputs">2. Text input and field</h2>
+    <p class="specimen__note">The label is always visible. The hint is linked to the input with aria-describedby. An error sets aria-invalid, a 2 px border and an error line with an icon.</p>
+    <div class="state-grid">
+      <div class="state-cell">
+        <p class="specimen__label">Default</p>
+        <div class="field"><label class="field__label" for="i-d">Room name</label>
+          <input class="input" id="i-d" type="text" placeholder="For example Book club"><span class="field__hint" id="i-d-h">1 to 50 characters.</span></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Hover</p>
+        <div class="field"><label class="field__label" for="i-h">Room name</label>
+          <input class="input is-hover" id="i-h" type="text" value="Book club"></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Focus</p>
+        <div class="field"><label class="field__label" for="i-f">Room name</label>
+          <input class="input is-focus" id="i-f" type="text" value="Book club"></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Error</p>
+        <div class="field field--invalid"><label class="field__label" for="i-e">Room name</label>
+          <input class="input" id="i-e" type="text" value="" aria-invalid="true" aria-describedby="i-e-err"><span class="field__error" id="i-e-err">Enter a room name.</span></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Disabled (while saving)</p>
+        <div class="field"><label class="field__label" for="i-x">Room name</label>
+          <input class="input" id="i-x" type="text" value="Book club 2027" disabled></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Read-only (while saving)</p>
+        <div class="field"><label class="field__label" for="i-r">Room name</label>
+          <input class="input" id="i-r" type="text" value="Book club 2027" readonly></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Password with Show toggle: default</p>
+        <div class="field"><label class="field__label" for="p-d">Password</label>
+          <div class="input-wrap"><input class="input" id="p-d" type="password" value="secret-pass"><button class="toggle" type="button" aria-label="Show password">Show</button></div></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Password with Show toggle: toggle hover and focus</p>
+        <div class="field"><label class="field__label" for="p-h">Password</label>
+          <div class="input-wrap"><input class="input" id="p-h" type="password" value="secret-pass"><button class="toggle is-hover is-focus" type="button" aria-label="Show password">Show</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Alerts, notices and status text -->
+  <section class="doc-section" aria-labelledby="c-alerts">
+    <h2 id="c-alerts">3. Alerts, notices and status text</h2>
+    <p class="specimen__note">Alert: a failed request, announced at once (role alert). Notice: the result of an action or a fact, announced politely (role status). Status text: the result of a copy action.</p>
+    <div class="state-grid">
+      <div class="state-cell">
+        <p class="specimen__label">Alert with action</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+          <div class="alert__body"><p class="alert__title">Your rooms could not be loaded.</p>
+          <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+          <button class="btn btn--secondary" type="button">Try again</button></div></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Alert: limit reached (form level)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+          <div class="alert__body"><p class="alert__title">You have reached the limit of 20 rooms.</p>
+          <p class="alert__text">Leave a room you no longer need, then try again.</p></div></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Notice: information</p>
+        <div class="notice" role="status"><span class="notice__icon" aria-hidden="true">i</span><p>This person is no longer in the room.</p></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Notice: success</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Room renamed.</p></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Status text after copy</p>
+        <p class="status-text" role="status">Link copied.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Badges -->
+  <section class="doc-section" aria-labelledby="c-badges">
+    <h2 id="c-badges">4. Role and identity labels</h2>
+    <p class="specimen__note">Badges carry text. The creator is always labelled; the viewer is marked "You".</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Creator</p><span class="badge badge--creator">Creator</span></div>
+      <div class="state-cell"><p class="specimen__label">Member</p><span class="badge">Member</span></div>
+      <div class="state-cell"><p class="specimen__label">You</p><span class="badge badge--you">You</span></div>
+    </div>
+  </section>
+
+  <!-- 5. Navigation -->
+  <section class="doc-section" aria-labelledby="c-nav">
+    <h2 id="c-nav">5. Header navigation and back link</h2>
+    <p class="specimen__note">The Rooms entry is shown to every signed-in user, admin included (question 14 in handoff.md). The current page is marked with aria-current and a thicker underline, not colour alone.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Rooms: default</p><nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a></nav></div>
+      <div class="state-cell"><p class="specimen__label">Rooms: hover</p><nav class="nav" aria-label="Main"><a class="nav-link is-hover" href="#">Rooms</a></nav></div>
+      <div class="state-cell"><p class="specimen__label">Rooms: focus</p><nav class="nav" aria-label="Main"><a class="nav-link is-focus" href="#">Rooms</a></nav></div>
+      <div class="state-cell"><p class="specimen__label">Rooms: current page</p><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a></nav></div>
+      <div class="state-cell"><p class="specimen__label">Back link: default</p><a class="back-link" href="#">Back to your rooms</a></div>
+      <div class="state-cell"><p class="specimen__label">Back link: hover and focus</p><a class="back-link is-hover is-focus" href="#">Back to your rooms</a></div>
+    </div>
+  </section>
+
+  <!-- 6. Lists -->
+  <section class="doc-section" aria-labelledby="c-lists">
+    <h2 id="c-lists">6. Room row and member row</h2>
+    <p class="specimen__note">Room row: the name is the link to the room (44 px tall); meta shows the role and the member count. Member row: a Remove button on every member except the creator.</p>
+    <div class="state-grid">
+      <div class="state-cell">
+        <p class="specimen__label">Room row: default</p>
+        <ul class="list"><li class="list-item"><a class="list-item__name" href="#">Weekend hiking</a>
+          <div class="list-item__meta"><span class="badge badge--creator">Creator</span><span>4 members</span></div></li></ul>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Room row: hover</p>
+        <ul class="list"><li class="list-item is-hover"><a class="list-item__name is-hover" href="#">Weekend hiking</a>
+          <div class="list-item__meta"><span class="badge">Member</span><span>1 member</span></div></li></ul>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Room row: focus</p>
+        <ul class="list"><li class="list-item"><a class="list-item__name is-focus" href="#">Weekend hiking</a>
+          <div class="list-item__meta"><span class="badge">Member</span><span>1 member</span></div></li></ul>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Room row: loading</p>
+        <ul class="list" aria-hidden="true"><li class="list-item list-item--skeleton"></li></ul>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Member row: creator (no action)</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+          <div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li></ul>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Member row: remove, default</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div>
+          <div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li></ul>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Member row: remove, focus</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div>
+          <div class="member-item__action"><button class="btn btn--secondary is-focus" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Panels, empty and loading -->
+  <section class="doc-section" aria-labelledby="c-panels">
+    <h2 id="c-panels">7. Invitation panel, empty and loading</h2>
+    <p class="specimen__note">The invitation panel shows the status and expiry only. The link itself is never shown here (REQ-R055).</p>
+    <div class="state-grid">
+      <div class="state-cell">
+        <p class="specimen__label">Invitation panel: link active</p>
+        <div class="panel"><p class="panel__status">Active. Expires on 7 December 2026, 14:30 CET.</p>
+          <div class="actions"><button class="btn btn--secondary" type="button">Create new link</button><button class="btn btn--secondary" type="button">Turn off link</button></div></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Invitation panel: no link</p>
+        <div class="panel"><p>No invitation link. Create one.</p>
+          <div class="actions"><button class="btn btn--primary" type="button">Create invitation link</button></div></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Empty list (rooms)</p>
+        <div class="empty"><p>You are not in any room yet. Create one.</p></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Loading indicator</p>
+        <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading room...</p>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Loading placeholders</p>
+        <div class="skeleton-stack" aria-hidden="true"><span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Result page: error</p>
+        <div class="result"><span class="result__icon result__icon--error" aria-hidden="true">!</span><h2 class="result__title">This room is not available.</h2><p class="lead">It may have been deleted, or you may no longer be a member. Check your rooms list.</p></div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Result page: information</p>
+        <div class="result"><span class="result__icon" aria-hidden="true">i</span><h2 class="result__title">Checking the invitation link...</h2></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Read-only link box -->
+  <section class="doc-section" aria-labelledby="c-link">
+    <h2 id="c-link">8. Read-only invitation link with copy</h2>
+    <p class="specimen__note">Shown only in the invitation link dialog, right after the link is created. The text box is selectable even when there is no clipboard (ACCEPT-F5).</p>
+    <div class="state-grid">
+      <div class="state-cell">
+        <p class="specimen__label">Default</p>
+        <div class="copy-row">
+          <div class="field"><label class="field__label" for="l-d">Invitation link</label>
+            <textarea class="input input--link" id="l-d" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea></div>
+          <button class="btn btn--primary btn--block" type="button">Copy link</button>
+        </div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Copied</p>
+        <div class="copy-row">
+          <div class="field"><label class="field__label" for="l-c">Invitation link</label>
+            <textarea class="input input--link" id="l-c" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea></div>
+          <button class="btn btn--primary btn--block" type="button">Copy link</button>
+          <p class="status-text" role="status">Link copied.</p>
+        </div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">No clipboard: note under the box</p>
+        <div class="copy-row">
+          <div class="field"><label class="field__label" for="l-n">Invitation link</label>
+            <textarea class="input input--link" id="l-n" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea>
+            <span class="field__hint">Select the link and copy it.</span></div>
+          <button class="btn btn--primary btn--block" type="button">Copy link</button>
+        </div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Link text box: focus</p>
+        <div class="copy-row">
+          <div class="field"><label class="field__label" for="l-f">Invitation link</label>
+            <textarea class="input input--link is-focus" id="l-f" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Dialog -->
+  <section class="doc-section" aria-labelledby="c-dialog">
+    <h2 id="c-dialog">9. Dialog (modal)</h2>
+    <p class="specimen__note">Focus moves into the dialog on open and returns to the trigger on close. Tab stays inside. Escape and Cancel close it without any change; a click outside does nothing. While busy, Escape does not close it. The full set of dialogs (rename, link, five confirmations) is on screens/07-dialogs.html.</p>
+    <div class="state-grid">
+      <div class="state-cell">
+        <p class="specimen__label">Dialog: default</p>
+        <div class="specimen__frame modal-demo">
+          <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+          <div class="modal-demo__scrim"></div>
+          <div class="modal-demo__dialog">
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d1-t">
+              <h3 class="dialog__title" id="d1-t">Remove Ben Carter from the room?</h3>
+              <p class="dialog__body">Ben Carter loses access at once. To join again, they need a link created after this removal.</p>
+              <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Remove member</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Dialog: busy</p>
+        <div class="specimen__frame modal-demo">
+          <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+          <div class="modal-demo__scrim"></div>
+          <div class="modal-demo__dialog">
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d2-t">
+              <h3 class="dialog__title" id="d2-t">Remove Ben Carter from the room?</h3>
+              <p class="dialog__body">Ben Carter loses access at once. To join again, they need a link created after this removal.</p>
+              <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="state-cell">
+        <p class="specimen__label">Dialog: error (nothing changed, stays open)</p>
+        <div class="specimen__frame modal-demo">
+          <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+          <div class="modal-demo__scrim"></div>
+          <div class="modal-demo__dialog">
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d3-t">
+              <h3 class="dialog__title" id="d3-t">Leave "Book club"?</h3>
+              <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+              <p class="dialog__body">You will lose access to this room. The creator can invite you again with a new link.</p>
+              <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Leave room</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

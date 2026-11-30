@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - 01 Your rooms (/rooms)</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  /* Room list view only (screen 01, D-8). Each room is its own full-width box, with no outer card box.
+     Built from tokens only; tokens.css and the shared .card and .list-item rules are not changed. */
+  .rooms-page { width: 100%; min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
+  .rooms-page h1 { font-size: var(--text-2xl); }
+  .rooms-page .list { gap: var(--space-4); }
+  .rooms-page .list-item__name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>01 Your rooms (route /rooms)</h1>
+    <p>Rooms list for any signed-in user, admin included. Shows only the rooms the user is a member of (REQ-R009, REQ-R061). Sorted by name, then by creation time, then by room ID. Two rooms may have the same name (REQ-R024).</p>
+    <p>States: default, loading, empty, error. The session-ended state is screen 06 (the login screen with the notice). Copy: DRAFT until the U2 gate; section 5.4 of handoff.md.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 4: default</p>
+    <p class="specimen__note">Primary action: Create room. Each room name links to the room page. The role and the member count are shown as text.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="rooms-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <ul class="list" aria-label="Your rooms">
+              <li class="list-item">
+                <a class="list-item__name" href="#">Book club</a>
+                <div class="list-item__meta"><span class="badge badge--creator">Creator</span><span>12 members</span></div>
+              </li>
+              <li class="list-item">
+                <a class="list-item__name" href="#">Book club</a>
+                <div class="list-item__meta"><span class="badge">Member</span><span>3 members</span></div>
+              </li>
+              <li class="list-item">
+                <a class="list-item__name" href="#">Flat 4B chores</a>
+                <div class="list-item__meta"><span class="badge badge--creator">Creator</span><span>1 member</span></div>
+              </li>
+              <li class="list-item">
+                <a class="list-item__name" href="#">Weekend hiking</a>
+                <div class="list-item__meta"><span class="badge">Member</span><span>4 members</span></div>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 4: loading</p>
+    <p class="specimen__note">Placeholder rows and a progress indicator while the list loads (REQ-R061). The page is announced as busy. Create room stays available.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="rooms-page" aria-busy="true">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading your rooms...</p>
+            <ul class="list" aria-hidden="true">
+              <li class="list-item list-item--skeleton"></li>
+              <li class="list-item list-item--skeleton"></li>
+              <li class="list-item list-item--skeleton"></li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 4: empty</p>
+    <p class="specimen__note">No rows. The text is the given copy (REQ-R062). "Create one." links to the create form. Create room stays the primary action.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="rooms-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="empty">
+              <p>You are not in any room yet. <a class="link" href="#">Create one.</a></p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 4: error (5xx or no connection)</p>
+    <p class="specimen__note">The alert is announced at once. "Try again" reloads the list. Create room becomes secondary here, so the retry is the clear next step.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="rooms-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--secondary" href="#">Create room</a>
+            </div>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">Your rooms could not be loaded.</p>
+                <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -20,6 +20,9 @@ var expectedMigrations = []string{
 	"0005_create_sessions_table.sql",
 	"0006_create_password_resets_table.sql",
 	"0007_create_rate_limit_counters.sql",
+	"0008_create_rooms_table.sql",
+	"0009_create_room_memberships_table.sql",
+	"0010_create_room_invitations_table.sql",
 }
 
 const baselineName = "0001_baseline.sql"

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - 02 Create a room (/rooms/new)</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>02 Create a room (route /rooms/new)</h1>
+    <p>One field, the room name. The form runs every name check before it is sent (REQ-R020 to REQ-R023, REQ-R075, ANSWER-R77). The server checks again and is the authority (REQ-R020). The button is disabled while the request is pending (REQ-R064). Name rules are shown as a hint before the first error.</p>
+    <p>States: default, four client errors, two server errors, submitting, network error. Copy: DRAFT until the U2 gate; section 5.5 of handoff.md.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 8: default</p>
+    <p class="specimen__note">Cancel goes back to the rooms list without saving anything.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <form class="form">
+              <div class="field">
+                <label class="field__label" for="n1">Room name</label>
+                <input class="input" id="n1" name="name" type="text" autocomplete="off" aria-describedby="n1-hint">
+                <span class="field__hint" id="n1-hint">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 8: client error, empty after trimming</p>
+    <p class="specimen__note">Spaces only count as empty (REQ-R021, REQ-R022). The error is linked to the field and focus moves to it on submit. The hint is replaced by the error.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <form class="form">
+              <div class="field field--invalid">
+                <label class="field__label" for="n2">Room name</label>
+                <input class="input" id="n2" name="name" type="text" value="" autocomplete="off" aria-invalid="true" aria-describedby="n2-err" autofocus>
+                <span class="field__error" id="n2-err">Enter a room name.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 8: client error, longer than 50 characters</p>
+    <p class="specimen__note">The count is shown so the user knows how much to remove. The name is kept as typed; it is not cut for the user.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <form class="form">
+              <div class="field field--invalid">
+                <label class="field__label" for="n3">Room name</label>
+                <input class="input" id="n3" name="name" type="text" value="Weekend hiking and coffee on the coast trip planning 2027 for everyone in the group now" autocomplete="off" aria-invalid="true" aria-describedby="n3-err">
+                <span class="field__error" id="n3-err">Use 50 characters or fewer. This name has 87.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 8: client error, character not allowed</p>
+    <p class="specimen__note">The error names the rule and lists the allowed characters, so the user can fix the name without guessing (REQ-R023).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <form class="form">
+              <div class="field field--invalid">
+                <label class="field__label" for="n4">Room name</label>
+                <input class="input" id="n4" name="name" type="text" value="Flat 4B * chores #1" autocomplete="off" aria-invalid="true" aria-describedby="n4-err">
+                <span class="field__error" id="n4-err">Remove the characters that are not allowed. Use letters, digits, spaces and . , ! ? ' - ( ) &amp; :.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 8: server 409, room limit reached</p>
+    <p class="specimen__note">The limit text is the given copy (REQ-R026). The typed name is kept. Nothing was created. The hint tells the user the way out: leave a room. The form stays usable so the user can retry after leaving a room.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">You have reached the limit of 20 rooms.</p>
+                <p class="alert__text">Leave a room you no longer need, then try again.</p>
+              </div>
+            </div>
+            <form class="form">
+              <div class="field">
+                <label class="field__label" for="n5">Room name</label>
+                <input class="input" id="n5" name="name" type="text" value="Book club 2027" autocomplete="off" aria-describedby="n5-hint">
+                <span class="field__hint" id="n5-hint">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 8: server 400, name not accepted</p>
+    <p class="specimen__note">Shown when the server refuses the name and the client did not catch it (REQ-R048). Same field and placement as the client errors, so there is one error pattern.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <form class="form">
+              <div class="field field--invalid">
+                <label class="field__label" for="n6">Room name</label>
+                <input class="input" id="n6" name="name" type="text" value="Book club 2027" autocomplete="off" aria-invalid="true" aria-describedby="n6-err">
+                <span class="field__error" id="n6-err">The name was not accepted. Check it and try again.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 8: submitting</p>
+    <p class="specimen__note">While the request is pending the field is read-only, the button is disabled and its label changes (REQ-R064). Cancel stays available.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <form class="form" aria-busy="true">
+              <div class="field">
+                <label class="field__label" for="n7">Room name</label>
+                <input class="input" id="n7" name="name" type="text" value="Book club 2027" readonly aria-describedby="n7-hint">
+                <span class="field__hint" id="n7-hint">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit" disabled aria-busy="true">Creating room...</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 8: network error or server error (5xx)</p>
+    <p class="specimen__note">Nothing was created. The typed name is kept, so "Try again" sends the same name. The text is the generic network text; a 5xx uses the server text instead (section 5.11).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Create a room</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">The room was not created.</p>
+                <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
+            </div>
+            <form class="form">
+              <div class="field">
+                <label class="field__label" for="n8">Room name</label>
+                <input class="input" id="n8" name="name" type="text" value="Book club 2027" autocomplete="off" aria-describedby="n8-hint">
+                <span class="field__hint" id="n8-hint">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create room</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

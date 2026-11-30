@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { login } from '../api/auth';
 import { readLoginNotice } from '../app/loginNotice';
 import { PATHS } from '../app/paths';
+import { signInTarget } from '../app/signInTarget';
 import { COPY } from '../auth/copy';
 import { loginFailure } from '../auth/failures';
 import { useSignIn } from '../auth/useSignIn';
@@ -13,12 +14,14 @@ import { Screen } from '../components/Screen';
 import { TextField } from '../components/TextField';
 
 export function LoginPage(): ReactElement {
-  const state: unknown = useLocation().state;
+  const location = useLocation();
+  const { hash } = location;
+  const state: unknown = location.state;
   const [notice, setNotice] = useState(() => readLoginNotice(state));
   const [loginName, setLoginName] = useState('');
   const [password, setPassword] = useState('');
   const passwordRef = useRef<HTMLInputElement>(null);
-  const { submit, error, busy } = useSignIn(login);
+  const { submit, error, busy } = useSignIn(login, signInTarget(hash));
   const failure = loginFailure(error);
   const locked = busy || failure === 'rate_limited';
 
@@ -83,7 +86,7 @@ export function LoginPage(): ReactElement {
         </form>
         <p className="card__foot">
           {COPY.noAccountYet}{' '}
-          <Link className="link" to={PATHS.register}>
+          <Link className="link" to={{ pathname: PATHS.register, hash }}>
             {COPY.createAnAccount}
           </Link>
         </p>

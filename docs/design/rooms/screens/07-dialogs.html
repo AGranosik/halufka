@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - 07 Dialogs (rename, invitation link, confirmations)</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>07 Dialogs over the room page</h1>
+    <p>Modal dialogs (Q-U4). Each one opens over the room page and is shown here over a dimmed copy of it. Focus moves into the dialog on open and returns to the button that opened it on close. Tab stays inside. Escape and Cancel close a dialog without any change. A click outside does nothing. While a request is pending the dialog is busy and Escape does not close it. A failed request shows the error inside the dialog and the dialog stays open with nothing changed (REQ-R056).</p>
+    <p>Rename (RM-05), invitation link (RM-06), and the five confirmations (RM-07, REQ-R060). The destructive submit is styled as danger and its text says the action; colour is not the only cue. Copy: DRAFT until the U2 gate; sections 5.5, 5.7 and 5.8 of handoff.md.</p>
+  </header>
+
+  <!-- RM-05 rename -->
+  <section class="doc-section" aria-labelledby="rn1">
+    <p class="specimen__label" id="rn1">RM-05 Rename room: default</p>
+    <p class="specimen__note">Same name checks as the create form, before submit (REQ-R029, ANSWER-R81). Opened from "Rename room" on the room page.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rn1-t">
+          <h2 class="dialog__title" id="rn1-t">Rename room</h2>
+          <form class="form">
+            <div class="field">
+              <label class="field__label" for="rn1-n">Room name</label>
+              <input class="input" id="rn1-n" name="name" type="text" value="Weekend hiking" autocomplete="off" aria-describedby="rn1-h">
+              <span class="field__hint" id="rn1-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+            </div>
+            <div class="dialog__actions">
+              <button class="btn btn--secondary" type="button">Cancel</button>
+              <button class="btn btn--primary" type="submit">Save name</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rn2">
+    <p class="specimen__label" id="rn2">RM-05 Rename room: saving</p>
+    <p class="specimen__note">The field is read-only and the button says what is happening. The dialog cannot be closed while saving.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rn2-t" aria-busy="true">
+          <h2 class="dialog__title" id="rn2-t">Rename room</h2>
+          <form class="form">
+            <div class="field">
+              <label class="field__label" for="rn2-n">Room name</label>
+              <input class="input" id="rn2-n" name="name" type="text" value="Hiking club" readonly aria-describedby="rn2-h">
+              <span class="field__hint" id="rn2-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+            </div>
+            <div class="dialog__actions">
+              <button class="btn btn--secondary" type="button" disabled>Cancel</button>
+              <button class="btn btn--primary" type="submit" disabled aria-busy="true">Saving...</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rn3">
+    <p class="specimen__label" id="rn3">RM-05 Rename room: network or server error</p>
+    <p class="specimen__note">The error is inside the dialog. The typed name is kept, so the user can press Save name again without retyping. Nothing was changed on the room page (REQ-R056).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rn3-t">
+          <h2 class="dialog__title" id="rn3-t">Rename room</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <form class="form">
+            <div class="field">
+              <label class="field__label" for="rn3-n">Room name</label>
+              <input class="input" id="rn3-n" name="name" type="text" value="Hiking club" autocomplete="off" aria-describedby="rn3-h">
+              <span class="field__hint" id="rn3-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</span>
+            </div>
+            <div class="dialog__actions">
+              <button class="btn btn--secondary" type="button">Cancel</button>
+              <button class="btn btn--primary" type="submit">Save name</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RM-06 invitation link -->
+  <section class="doc-section" aria-labelledby="lk1">
+    <p class="specimen__label" id="lk1">RM-06 Invitation link created: default (clipboard available)</p>
+    <p class="specimen__note">Shown once, right after the link is created (REQ-R055). The link is in a read-only text box next to Copy link, so the creator sees what was copied (question 8). The warning says the link is not shown again. The text box is selectable as a fallback.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lk1-t">
+          <h2 class="dialog__title" id="lk1-t">Invitation link created</h2>
+          <div class="dialog__body">
+            <p>Share this link. Anyone who is signed in and opens it can join the room. It expires on 7 December 2026, 14:30 CET.</p>
+          </div>
+          <div class="notice" role="note"><span class="notice__icon" aria-hidden="true">!</span><p>You cannot see this link again after you close this dialog. To get a new link, create one. The current link then stops working.</p></div>
+          <div class="copy-row">
+            <div class="field">
+              <label class="field__label" for="lk1-link">Invitation link</label>
+              <textarea class="input input--link" id="lk1-link" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea>
+            </div>
+            <button class="btn btn--primary btn--block" type="button">Copy link</button>
+          </div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Close</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="lk2">
+    <p class="specimen__label" id="lk2">RM-06 Invitation link: copied</p>
+    <p class="specimen__note">The status text is announced to screen readers. The dialog stays open until the creator closes it.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lk2-t">
+          <h2 class="dialog__title" id="lk2-t">Invitation link created</h2>
+          <div class="dialog__body">
+            <p>Share this link. Anyone who is signed in and opens it can join the room. It expires on 7 December 2026, 14:30 CET.</p>
+          </div>
+          <div class="notice" role="note"><span class="notice__icon" aria-hidden="true">!</span><p>You cannot see this link again after you close this dialog. To get a new link, create one. The current link then stops working.</p></div>
+          <div class="copy-row">
+            <div class="field">
+              <label class="field__label" for="lk2-link">Invitation link</label>
+              <textarea class="input input--link" id="lk2-link" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea>
+            </div>
+            <button class="btn btn--primary btn--block" type="button">Copy link</button>
+            <p class="status-text" role="status">Link copied.</p>
+          </div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Close</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="lk3">
+    <p class="specimen__label" id="lk3">RM-06 Invitation link: no clipboard (plain HTTP on the LAN)</p>
+    <p class="specimen__note">Without a clipboard the copy button stays, and the text box is selectable. The note says what to do (ACCEPT-F5, section 7.3 item 13). The text box always shows the link, so it can be selected by hand.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lk3-t">
+          <h2 class="dialog__title" id="lk3-t">Invitation link created</h2>
+          <div class="dialog__body">
+            <p>Share this link. Anyone who is signed in and opens it can join the room. It expires on 7 December 2026, 14:30 CET.</p>
+          </div>
+          <div class="notice" role="note"><span class="notice__icon" aria-hidden="true">!</span><p>You cannot see this link again after you close this dialog. To get a new link, create one. The current link then stops working.</p></div>
+          <div class="copy-row">
+            <div class="field">
+              <label class="field__label" for="lk3-link">Invitation link</label>
+              <textarea class="input input--link" id="lk3-link" readonly rows="2">https://localhost:3443#Qm4xP7sKd2VwLr9TnYb0aJfHe5UiGcZ1oXtN8vMlDqA</textarea>
+              <span class="field__hint">Select the link and copy it.</span>
+            </div>
+            <button class="btn btn--primary btn--block" type="button">Copy link</button>
+          </div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Close</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RM-07 confirmations -->
+  <section class="doc-section" aria-labelledby="c1">
+    <p class="specimen__label" id="c1">C1 Leave room: default</p>
+    <p class="specimen__note">Opened from "Leave room" on the member page (screen 04). Leave room goes to the rooms list when it succeeds (REQ-R059).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Book club</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c1-t">
+          <h2 class="dialog__title" id="c1-t">Leave "Book club"?</h2>
+          <div class="dialog__body"><p>You will lose access to this room. The creator can invite you again with a new link.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Leave room</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c1e">
+    <p class="specimen__label" id="c1e">C1 Leave room: error (nothing changed)</p>
+    <p class="specimen__note">The error is inside the dialog; the user can try again or cancel. Creator refusal (409) and "not found" are not shown here: the first shows the generic text, the second goes to the room not available page (screen 06).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Book club</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c1e-t">
+          <h2 class="dialog__title" id="c1e-t">Leave "Book club"?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>You will lose access to this room. The creator can invite you again with a new link.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Leave room</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c2">
+    <p class="specimen__label" id="c2">C2 Remove member: default</p>
+    <p class="specimen__note">Opened from the Remove button on a member row (REQ-R031). The body says what the removal does and how the person can join again (REQ-R052).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c2-t">
+          <h2 class="dialog__title" id="c2-t">Remove Ben Carter from the room?</h2>
+          <div class="dialog__body"><p>Ben Carter loses access at once. To join again, they need a link created after this removal.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Remove member</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c3">
+    <p class="specimen__label" id="c3">C3 Delete room: default</p>
+    <p class="specimen__note">Opened from Delete room in the room settings (creator only). On success the rooms list opens (REQ-R059). The body does not say "This cannot be undone." (question 10).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c3-t">
+          <h2 class="dialog__title" id="c3-t">Delete "Weekend hiking"?</h2>
+          <div class="dialog__body"><p>Every member loses access to this room, and its invitation link stops working.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Delete room</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c4">
+    <p class="specimen__label" id="c4">C4 Turn off link: default</p>
+    <p class="specimen__note">Opened from Turn off link (the spec's "revoke", question 9). On success the room page shows "The invitation link is turned off." and "No invitation link. Create one."</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c4-t">
+          <h2 class="dialog__title" id="c4-t">Turn off this invitation link?</h2>
+          <div class="dialog__body"><p>The link stops working at once. Anyone who opens it will see that the link is not valid.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Turn off link</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c5">
+    <p class="specimen__label" id="c5">C5 Create a new link (a link is active): default</p>
+    <p class="specimen__note">Opened from Create new link when a link is active. The body says the current link stops working (REQ-R060). This is not destructive to the room, so the submit is primary, not danger. On success the link dialog (RM-06) opens with the new link.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c5-t">
+          <h2 class="dialog__title" id="c5-t">Create a new invitation link?</h2>
+          <div class="dialog__body"><p>The current link will stop working. Share the new link instead.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Create new link</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

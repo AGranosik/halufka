@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - 06 Link not valid, room not available, session ended</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>06 Pages that end a path: link not valid, room not available, session ended</h1>
+    <p>Three end states. "Link not valid" is one page for every dead, expired, revoked, replaced or refused link, so it never says why (REQ-R032). "Room not available" is one page for a room that does not exist, is deleted, or where the user is not a member; a non-member must not learn that the room exists (REQ-R048, section 7.2). "Session ended" is the auth login screen with a notice (REQ-R048, auth Q6 and Q-U3).</p>
+    <p>Copy: DRAFT except the session notice (REUSED from auth). Section 5.9, 5.10 and 5.2 of handoff.md. Questions 7 and 12 are open.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 3: link not valid (page title "link not valid")</p>
+    <p class="specimen__note">The browser tab title is "link not valid" (given copy). Shown on the join page for every refused link, after login (REQ-R032, REQ-R076). The page does not say which case it was. The only action goes to the rooms list.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h1 class="result__title">This link is not valid.</h1>
+              <p>It may have expired or been turned off. Ask the person who sent it for a new link.</p>
+              <a class="btn btn--primary" href="#">Go to your rooms</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 3: room not available (404 not_found)</p>
+    <p class="specimen__note">Shown on the room route when the room does not exist, is deleted, or the user is not a member. The text is the same for all three (question 7 asks whether this is a page or the room page's place). The text does not confirm that a room exists.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h1 class="result__title">This room is not available.</h1>
+              <p>It may have been deleted, or you may no longer be a member. Check your rooms list.</p>
+              <a class="btn btn--primary" href="#">Go to your rooms</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 3: session ended, back to the login screen</p>
+    <p class="specimen__note">Any signed-in screen returns here after a 401 (REQ-R048). The notice is the auth text, reused as approved. The login is kept; the password is empty. No data from the old session is shown. The action that failed is not retried.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+        </header>
+        <main class="main">
+          <div class="card">
+            <h1>Log in</h1>
+            <div class="notice" role="status"><span class="notice__icon" aria-hidden="true">i</span><p>Your session has ended. Log in again.</p></div>
+            <form class="form">
+              <div class="field">
+                <label class="field__label" for="se-login">Login</label>
+                <input class="input" id="se-login" name="login" type="text" value="anna.kovacs" autocomplete="username">
+              </div>
+              <div class="field">
+                <label class="field__label" for="se-pass">Password</label>
+                <div class="input-wrap">
+                  <input class="input" id="se-pass" name="password" type="password" autocomplete="current-password">
+                  <button class="toggle" type="button" aria-label="Show password">Show</button>
+                </div>
+              </div>
+              <button class="btn btn--primary btn--block" type="submit">Log in</button>
+            </form>
+            <p class="card__foot">No account yet? <a class="link" href="#">Create an account</a></p>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

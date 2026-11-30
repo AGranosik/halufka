@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka rooms - 04 Room page, member (/rooms/{id})</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>04 Room page, member (route /rooms/{id})</h1>
+    <p>What a member who is not the creator sees. There is no invitation section at all: the member response has no invitation field (REQ-R055, checkpoint 2 ACCEPT-F6). No Remove on any row. The only action is Leave room, which asks first (screen 07, C1).</p>
+    <p>States: default, joined just now (notice), loading, error. Copy: DRAFT until the U2 gate; section 5.6 of handoff.md. Not on this screen: room not available and session ended (screen 06).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 4: default</p>
+    <p class="specimen__note">Member list with the creator labelled Creator and the viewer labelled You (REQ-R010). Leave room is a secondary button in its own section, away from the list, so it is not hit by accident.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge">Member</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="mem1">
+              <h2 class="section__title" id="mem1">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--you">You</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="ms1">
+              <h2 class="section__title" id="ms1">Membership</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Leave room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 4: joined just now</p>
+    <p class="specimen__note">Shown once, after a successful join through a link (REQ-R018; question 6). A join that changed nothing (REQ-R016) shows no notice (question 5).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>You joined "Book club".</p></div>
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge">Member</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="mem2">
+              <h2 class="section__title" id="mem2">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--you">You</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="ms2">
+              <h2 class="section__title" id="ms2">Membership</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Leave room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 4: loading</p>
+    <p class="specimen__note">Same placeholders as the creator page (screen 03, state 7). The role and the actions appear with the response.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide" aria-busy="true">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading room...</p>
+            <div class="skeleton-stack" aria-hidden="true">
+              <span class="skeleton skeleton--title"></span>
+              <span class="skeleton skeleton--short"></span>
+              <span class="skeleton skeleton--block"></span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 4: error</p>
+    <p class="specimen__note">Same pattern as the creator page: alert with Try again. No actions are offered until the page has loaded.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">This room could not be loaded.</p>
+                <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

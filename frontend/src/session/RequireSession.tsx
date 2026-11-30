@@ -11,6 +11,11 @@ import { SessionCheckHoldContext, type SessionCheckHold } from './sessionCheckHo
 type RequireSessionProps = {
   /** `admin` also turns away a signed-in user who is not the admin (REQ-019). */
   access: 'user' | 'admin';
+  /**
+   * The login page gets this address's fragment too, so an invitation token survives the login
+   * (REQ-008, REQ-050). Off for every other page.
+   */
+  keepFragment?: boolean;
 };
 
 /** The checks the browser would start by itself, switched off while held. */
@@ -20,9 +25,10 @@ const NO_UNASKED_CHECKS = { refetchOnWindowFocus: false, refetchOnReconnect: fal
  * Layout route that lets its children render only with a session from GET /auth/me.
  * The session user reaches the pages through the outlet context (useSessionUser).
  */
-export function RequireSession({ access }: RequireSessionProps): ReactElement {
+export function RequireSession({ access, keepFragment = false }: RequireSessionProps): ReactElement {
   const client = useQueryClient();
-  const { key: address } = useLocation();
+  const location = useLocation();
+  const address = location.key;
   // The history entry on which the checks are held (see sessionCheckHold).
   const [heldAt, setHeldAt] = useState<string | null>(null);
   const { data, isFetching, isError, refetch } = useQuery({
@@ -65,5 +71,6 @@ export function RequireSession({ access }: RequireSessionProps): ReactElement {
       </Screen>
     );
   }
-  return <Navigate to={PATHS.login} replace state={data.ended ? loginNoticeState('session-ended') : null} />;
+  const to = { pathname: PATHS.login, hash: keepFragment ? location.hash : '' };
+  return <Navigate to={to} replace state={data.ended ? loginNoticeState('session-ended') : null} />;
 }
