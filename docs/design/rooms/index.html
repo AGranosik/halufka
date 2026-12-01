@@ -51,15 +51,15 @@
 <main class="gallery">
   <header>
     <h1>halufka rooms - design gallery (U2, for review)</h1>
-    <p>Look: auth style A (Plain), reused as approved for the auth module. New tokens only where the rooms screens need them (marked in tokens.css). Copy: DRAFT from handoff.md section 5, final only after your approval at the U2 gate.</p>
+    <p>Look: auth style A (Plain), reused as approved for the auth module. New tokens only where the rooms screens need them (marked in tokens.css). Copy: section 5 of handoff.md, approved at the U2 gate.</p>
   </header>
 
   <div class="status-bar" aria-label="Status">
-    <span class="badge badge--review">Status: for review (U2 gate)</span>
+    <span class="badge badge--review">Status: approved-style, 2026-12-01</span>
     <span class="badge">Look: auth style A (reused)</span>
-    <span class="badge">Copy: DRAFT</span>
+    <span class="badge">Copy: approved (U2)</span>
     <span class="badge">Widths: 360 px and 1280 px</span>
-    <span class="badge">Not approved</span>
+    <span class="badge">Approved 2026-12-01</span>
   </div>
 
   <p>Open any screen in a browser for the full page. Each card shows the default state at phone width (360 px) and desktop width (1280 px), then every state at 360 px. Click a state frame's link to open the screen at that state. Light or dark follows your system setting.</p>
@@ -68,7 +68,7 @@
   <section class="gallery-card" aria-labelledby="g01">
     <div class="gallery-card__head">
       <h2 id="g01">01 Your rooms (/rooms)</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">4 states</span><span class="badge">Copy: DRAFT</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">5 states</span><span class="badge">Copy: approved (U2)</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/01-rooms-list.html">Open screen 01</a><a href="screens/01-rooms-list.html#st1">Default</a></div>
     <div class="pair">
@@ -81,7 +81,8 @@
     <div class="states">
       <div class="states__item"><div class="dev-phone dev-phone--short"><iframe src="screens/01-rooms-list.html#st2" title="01 rooms list, loading" loading="lazy"></iframe></div><a href="screens/01-rooms-list.html#st2">Loading</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--short"><iframe src="screens/01-rooms-list.html#st3" title="01 rooms list, empty" loading="lazy"></iframe></div><a href="screens/01-rooms-list.html#st3">Empty</a></div>
-      <div class="states__item"><div class="dev-phone dev-phone--short"><iframe src="screens/01-rooms-list.html#st4" title="01 rooms list, error" loading="lazy"></iframe></div><a href="screens/01-rooms-list.html#st4">Error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--short"><iframe src="screens/01-rooms-list.html#st4" title="01 rooms list, error (no connection)" loading="lazy"></iframe></div><a href="screens/01-rooms-list.html#st4">Error (no connection)</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--short"><iframe src="screens/01-rooms-list.html#st5" title="01 rooms list, error (server, 5xx)" loading="lazy"></iframe></div><a href="screens/01-rooms-list.html#st5">Error (server, 5xx)</a></div>
     </div>
   </section>
 
@@ -89,7 +90,7 @@
   <section class="gallery-card" aria-labelledby="g02">
     <div class="gallery-card__head">
       <h2 id="g02">02 Create a room (/rooms/new)</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">8 states</span><span class="badge">Copy: DRAFT</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">10 states</span><span class="badge">Copy: approved (U2)</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/02-create-room.html">Open screen 02</a></div>
     <div class="pair">
@@ -106,7 +107,9 @@
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st5" title="02 create room, limit reached" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st5">Limit reached</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st6" title="02 create room, server 400" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st6">Server 400</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st7" title="02 create room, submitting" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st7">Submitting</a></div>
-      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st8" title="02 create room, network error" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st8">Network error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st8" title="02 create room, network error" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st8">Network error or server error (5xx)</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st9" title="02 create room, 5xx" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st9">Server 5xx</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/02-create-room.html#st10" title="02 create room, origin refused" loading="lazy"></iframe></div><a href="screens/02-create-room.html#st10">Origin refused</a></div>
     </div>
   </section>
 
@@ -114,7 +117,7 @@
   <section class="gallery-card" aria-labelledby="g03">
     <div class="gallery-card__head">
       <h2 id="g03">03 Room page, creator (/rooms/{id})</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">8 states</span><span class="badge">Copy: DRAFT</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">9 states</span><span class="badge">Copy: approved (U2)</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/03-room-creator.html">Open screen 03</a></div>
     <div class="pair">
@@ -131,7 +134,8 @@
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/03-room-creator.html#st5" title="03 creator, member gone" loading="lazy"></iframe></div><a href="screens/03-room-creator.html#st5">Member gone</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/03-room-creator.html#st6" title="03 creator, action failed" loading="lazy"></iframe></div><a href="screens/03-room-creator.html#st6">Action failed</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/03-room-creator.html#st7" title="03 creator, loading" loading="lazy"></iframe></div><a href="screens/03-room-creator.html#st7">Loading</a></div>
-      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/03-room-creator.html#st8" title="03 creator, error" loading="lazy"></iframe></div><a href="screens/03-room-creator.html#st8">Error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/03-room-creator.html#st8" title="03 creator, error (no connection)" loading="lazy"></iframe></div><a href="screens/03-room-creator.html#st8">Error (no connection)</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/03-room-creator.html#st9" title="03 creator, error (server, 5xx)" loading="lazy"></iframe></div><a href="screens/03-room-creator.html#st9">Error (server, 5xx)</a></div>
     </div>
   </section>
 
@@ -139,7 +143,7 @@
   <section class="gallery-card" aria-labelledby="g04">
     <div class="gallery-card__head">
       <h2 id="g04">04 Room page, member (/rooms/{id})</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">4 states</span><span class="badge">Copy: DRAFT</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">5 states</span><span class="badge">Copy: approved (U2)</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/04-room-member.html">Open screen 04</a></div>
     <div class="pair">
@@ -152,7 +156,8 @@
     <div class="states">
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/04-room-member.html#st2" title="04 member, joined notice" loading="lazy"></iframe></div><a href="screens/04-room-member.html#st2">Joined notice</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/04-room-member.html#st3" title="04 member, loading" loading="lazy"></iframe></div><a href="screens/04-room-member.html#st3">Loading</a></div>
-      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/04-room-member.html#st4" title="04 member, error" loading="lazy"></iframe></div><a href="screens/04-room-member.html#st4">Error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/04-room-member.html#st4" title="04 member, error (no connection)" loading="lazy"></iframe></div><a href="screens/04-room-member.html#st4">Error (no connection)</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/04-room-member.html#st5" title="04 member, error (server, 5xx)" loading="lazy"></iframe></div><a href="screens/04-room-member.html#st5">Error (server, 5xx)</a></div>
     </div>
   </section>
 
@@ -160,7 +165,7 @@
   <section class="gallery-card" aria-labelledby="g05">
     <div class="gallery-card__head">
       <h2 id="g05">05 Join by invitation link (/ with the token after #)</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">7 states</span><span class="badge">Copy: DRAFT</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">7 states</span><span class="badge">Copy: approved (U2)</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/05-join.html">Open screen 05</a></div>
     <div class="pair">
@@ -184,7 +189,7 @@
   <section class="gallery-card" aria-labelledby="g06">
     <div class="gallery-card__head">
       <h2 id="g06">06 Link not valid, room not available, session ended</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">3 states</span><span class="badge">Copy: DRAFT (notice REUSED)</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">3 states</span><span class="badge">Copy: approved (U2), notice REUSED</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/06-unavailable-and-login.html">Open screen 06</a></div>
     <div class="pair">
@@ -201,7 +206,7 @@
   <section class="gallery-card" aria-labelledby="g07">
     <div class="gallery-card__head">
       <h2 id="g07">07 Dialogs over the room page</h2>
-      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">12 states</span><span class="badge">Copy: DRAFT</span></div>
+      <div class="badges"><span class="badge badge--review">For review</span><span class="badge">23 states</span><span class="badge">Copy: approved (U2)</span></div>
     </div>
     <div class="gallery-card__links"><a href="screens/07-dialogs.html">Open screen 07</a></div>
     <div class="pair">
@@ -213,6 +218,7 @@
     <p class="pair__label">All dialogs, 360 px</p>
     <div class="states">
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#rn1" title="07 rename, default" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#rn1">Rename</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#rn2" title="07 rename, saving" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#rn2">Rename saving</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#rn3" title="07 rename, error" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#rn3">Rename error</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#lk2" title="07 link copied" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#lk2">Link copied</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#lk3" title="07 link, no clipboard" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#lk3">No clipboard</a></div>
@@ -222,6 +228,17 @@
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c3" title="07 delete room" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c3">Delete room</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c4" title="07 turn off link" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c4">Turn off link</a></div>
       <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c5" title="07 create new link" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c5">Create new link</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#rn4" title="07 rename, client error" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#rn4">Rename client error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#rn5" title="07 rename, server 400" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#rn5">Rename server 400</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c1b" title="07 leave room, busy" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c1b">Leave busy</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c2b" title="07 remove member, busy" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c2b">Remove busy</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c2e" title="07 remove member, error" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c2e">Remove error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c3b" title="07 delete room, busy" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c3b">Delete busy</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c3e" title="07 delete room, error" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c3e">Delete error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c4b" title="07 turn off link, busy" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c4b">Turn off busy</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c4e" title="07 turn off link, error" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c4e">Turn off error</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c5b" title="07 create new link, busy" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c5b">New link busy</a></div>
+      <div class="states__item"><div class="dev-phone dev-phone--tall"><iframe src="screens/07-dialogs.html#c5e" title="07 create new link, error" loading="lazy"></iframe></div><a href="screens/07-dialogs.html#c5e">New link error</a></div>
     </div>
   </section>
 

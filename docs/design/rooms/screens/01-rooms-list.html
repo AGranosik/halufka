@@ -6,25 +6,62 @@
 <title>halufka rooms - 01 Your rooms (/rooms)</title>
 <link rel="stylesheet" href="../tokens.css">
 <style>
-  /* Room list view only (screen 01, D-8). Each room is its own full-width box, with no outer card box.
-     Built from tokens only; tokens.css and the shared .card and .list-item rules are not changed. */
-  .rooms-page { width: 100%; min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
+  /* Room list (screen 01), rebuilt on direction C's visual language (handoff D-8, 2026-12-01).
+     Ruled rows, no boxes. The whole row is the click target (D-9): the room name is the one link
+     in each row, stretched over the row. A click opens the room page (/rooms/{id}) at every width.
+     No selection state and no side panel. Built from tokens only; tokens.css is not changed. */
+  .rooms-page { width: 100%; max-width: var(--measure-page); min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
   .rooms-page h1 { font-size: var(--text-2xl); }
-  .rooms-page .list { gap: var(--space-4); }
-  .rooms-page .list-item__name { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+
+  .room-rows { list-style: none; margin: 0; padding: 0; min-width: 0; border-top: 1px solid var(--color-divider); }
+  .room-row {
+    position: relative; /* the link's stretched box is laid over this row */
+    display: grid; gap: var(--space-1); align-content: center; min-width: 0;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .room-row:not(.room-row--skeleton):hover, .room-row.is-hover { background: var(--color-hover); }
+  .room-row__name {
+    justify-self: start; display: inline-flex; align-items: center; max-width: 100%;
+    min-height: var(--control-min); border-radius: var(--radius);
+    color: var(--color-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  /* Stretched link: the name's ::after covers the whole row, so the whole row is one link (one link per row). */
+  .room-row__name::after { content: ""; position: absolute; inset: 0; }
+  .room-row:hover .room-row__name, .room-row.is-hover .room-row__name { text-decoration-thickness: 2px; }
+  /* Focus ring on the row, not on the small name text. Drawn just outside the row, with the global 2 px offset,
+     so it does not cover the row text (the row has no side padding). */
+  .room-row__name:focus-visible { outline: none; }
+  .room-row__name:focus-visible::after { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+  .room-row__meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3);
+    margin: 0; color: var(--color-text-muted); font-size: var(--text-sm);
+  }
+  /* The role is text with a symbol: a filled dot for Creator, an open dot for Member (not colour alone). */
+  .room-role { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--color-text); }
+  .room-role__symbol { font-size: var(--text-xs); line-height: 1; }
+
+  .room-row--skeleton { border-bottom-color: transparent; }
+
+  @container (min-width: 40rem) {
+    .room-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5); }
+    .room-row__meta { justify-content: flex-end; }
+  }
 </style>
 </head>
 <body>
 <div class="doc">
   <header class="doc-section doc-section--top">
     <h1>01 Your rooms (route /rooms)</h1>
-    <p>Rooms list for any signed-in user, admin included. Shows only the rooms the user is a member of (REQ-R009, REQ-R061). Sorted by name, then by creation time, then by room ID. Two rooms may have the same name (REQ-R024).</p>
-    <p>States: default, loading, empty, error. The session-ended state is screen 06 (the login screen with the notice). Copy: DRAFT until the U2 gate; section 5.4 of handoff.md.</p>
+    <p>Rooms list for any signed-in user, admin included. Shows only the rooms the user is a member of (REQ-R009, REQ-R061). One sorted list: by name, then by creation time, then by room ID. Two rooms may have the same name (REQ-R024).</p>
+    <p>Click behaviour (D-8, D-9): the whole row is the click target and opens the room page, on a desktop and on a phone. Each row has one link, the room name. The list is the whole page at every width. There is no selection state and no side panel. The side panel question is still open (D-9); nothing is shown in its place.</p>
+    <p>States: default, loading, empty, error (no connection), error (server, 5xx). The session-ended state is screen 06 (the login screen with the notice). Copy: approved at the U2 gate; section 5.4 of handoff.md.</p>
   </header>
 
   <section class="doc-section" aria-labelledby="st1">
-    <p class="specimen__label" id="st1">State 1 of 4: default</p>
-    <p class="specimen__note">Primary action: Create room. Each room name links to the room page. The role and the member count are shown as text.</p>
+    <p class="specimen__label" id="st1">State 1 of 5: default</p>
+    <p class="specimen__note">Primary action: Create room. The whole row links to the room page; the room name is the one link in each row. The role is text with a symbol (filled dot: Creator; open dot: Member) and the member count is text.</p>
     <div class="specimen__frame">
       <div class="screen">
         <header class="app-header">
@@ -40,22 +77,22 @@
               <h1>Your rooms</h1>
               <a class="btn btn--primary" href="#">Create room</a>
             </div>
-            <ul class="list" aria-label="Your rooms">
-              <li class="list-item">
-                <a class="list-item__name" href="#">Book club</a>
-                <div class="list-item__meta"><span class="badge badge--creator">Creator</span><span>12 members</span></div>
+            <ul class="room-rows" aria-label="Your rooms">
+              <li class="room-row">
+                <a class="room-row__name" href="#">Book club</a>
+                <p class="room-row__meta"><span class="room-role"><span class="room-role__symbol" aria-hidden="true">&#9679;</span>Creator</span><span>12 members</span></p>
               </li>
-              <li class="list-item">
-                <a class="list-item__name" href="#">Book club</a>
-                <div class="list-item__meta"><span class="badge">Member</span><span>3 members</span></div>
+              <li class="room-row">
+                <a class="room-row__name" href="#">Book club</a>
+                <p class="room-row__meta"><span class="room-role"><span class="room-role__symbol" aria-hidden="true">&#9675;</span>Member</span><span>3 members</span></p>
               </li>
-              <li class="list-item">
-                <a class="list-item__name" href="#">Flat 4B chores</a>
-                <div class="list-item__meta"><span class="badge badge--creator">Creator</span><span>1 member</span></div>
+              <li class="room-row">
+                <a class="room-row__name" href="#">Flat 4B chores</a>
+                <p class="room-row__meta"><span class="room-role"><span class="room-role__symbol" aria-hidden="true">&#9679;</span>Creator</span><span>1 member</span></p>
               </li>
-              <li class="list-item">
-                <a class="list-item__name" href="#">Weekend hiking</a>
-                <div class="list-item__meta"><span class="badge">Member</span><span>4 members</span></div>
+              <li class="room-row">
+                <a class="room-row__name" href="#">Weekend hiking</a>
+                <p class="room-row__meta"><span class="room-role"><span class="room-role__symbol" aria-hidden="true">&#9675;</span>Member</span><span>4 members</span></p>
               </li>
             </ul>
           </div>
@@ -65,7 +102,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st2">
-    <p class="specimen__label" id="st2">State 2 of 4: loading</p>
+    <p class="specimen__label" id="st2">State 2 of 5: loading</p>
     <p class="specimen__note">Placeholder rows and a progress indicator while the list loads (REQ-R061). The page is announced as busy. Create room stays available.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -83,10 +120,10 @@
               <a class="btn btn--primary" href="#">Create room</a>
             </div>
             <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading your rooms...</p>
-            <ul class="list" aria-hidden="true">
-              <li class="list-item list-item--skeleton"></li>
-              <li class="list-item list-item--skeleton"></li>
-              <li class="list-item list-item--skeleton"></li>
+            <ul class="room-rows" aria-hidden="true">
+              <li class="room-row room-row--skeleton"><span class="skeleton skeleton--title"></span></li>
+              <li class="room-row room-row--skeleton"><span class="skeleton skeleton--title"></span></li>
+              <li class="room-row room-row--skeleton"><span class="skeleton skeleton--title"></span></li>
             </ul>
           </div>
         </main>
@@ -95,7 +132,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st3">
-    <p class="specimen__label" id="st3">State 3 of 4: empty</p>
+    <p class="specimen__label" id="st3">State 3 of 5: empty</p>
     <p class="specimen__note">No rows. The text is the given copy (REQ-R062). "Create one." links to the create form. Create room stays the primary action.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -122,8 +159,8 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st4">
-    <p class="specimen__label" id="st4">State 4 of 4: error (5xx or no connection)</p>
-    <p class="specimen__note">The alert is announced at once. "Try again" reloads the list. Create room becomes secondary here, so the retry is the clear next step.</p>
+    <p class="specimen__label" id="st4">State 4 of 5: error (no connection)</p>
+    <p class="specimen__note">Network error: the alert is announced at once. "Try again" reloads the list and is the secondary action in the alert. Create room stays the primary action (user answer, D-9). A server error (5xx) is state 5.</p>
     <div class="specimen__frame">
       <div class="screen">
         <header class="app-header">
@@ -137,13 +174,45 @@
           <div class="rooms-page">
             <div class="page-head">
               <h1>Your rooms</h1>
-              <a class="btn btn--secondary" href="#">Create room</a>
+              <a class="btn btn--primary" href="#">Create room</a>
             </div>
             <div class="alert" role="alert">
               <span class="alert__icon" aria-hidden="true">!</span>
               <div class="alert__body">
                 <p class="alert__title">Your rooms could not be loaded.</p>
                 <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 5: error (server, 5xx)</p>
+    <p class="specimen__note">The server failed (5xx). The alert uses the same title as the network error and the server text (section 5.11). "Try again" is the secondary action. Create room stays the primary action in place (D-12, answer 4).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main">
+            <a class="nav-link" href="#" aria-current="page">Rooms</a>
+            <button class="btn btn--quiet" type="button">Log out</button>
+          </nav>
+        </header>
+        <main class="main">
+          <div class="rooms-page">
+            <div class="page-head">
+              <h1>Your rooms</h1>
+              <a class="btn btn--primary" href="#">Create room</a>
+            </div>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">Your rooms could not be loaded.</p>
+                <p class="alert__text">Something went wrong on our side. Try again.</p>
                 <button class="btn btn--secondary" type="button">Try again</button>
               </div>
             </div>

@@ -11,7 +11,7 @@
   <header class="doc-section doc-section--top">
     <h1>05 Join by invitation link (route / with the token after #)</h1>
     <p>The invitation link is <code>https://localhost:3443#&lt;token&gt;</code>. The page is the root path, and the token is read from the fragment (REQ-R050, ACCEPT-F1). A visitor who is not signed in sees the login screen first, with one context line and nothing about the room (REQ-R008). After login the page checks the link and joins at once, with no button (REQ-R017).</p>
-    <p>States: checking, joining, room full, room limit, rate limited, network error, login opened from an invitation. A valid link goes straight to the room page (screen 04, joined notice). A dead link goes to screen 06 (link not valid). Copy: DRAFT until the U2 gate; section 5.9 of handoff.md.</p>
+    <p>States: checking, joining, room full, room limit, rate limited, network error, login opened from an invitation. A valid link goes straight to the room page (screen 04, joined notice). A dead link goes to screen 06 (link not valid). Copy: approved at the U2 gate; section 5.9 of handoff.md.</p>
   </header>
 
   <section class="doc-section" aria-labelledby="st1">
@@ -121,7 +121,7 @@
 
   <section class="doc-section" aria-labelledby="st6">
     <p class="specimen__label" id="st6">State 6 of 7: network or server error</p>
-    <p class="specimen__note">Retries the check, not the join. The link is kept in the address, so the user does not need to open it again from the start.</p>
+    <p class="specimen__note">Retries the check, not the join. The link is kept in the address, so the user does not need to open it again from the start. Error alert with a secondary "Try again"; the primary action stays "Go to your rooms" (U2 gate item 7, approved).</p>
     <div class="specimen__frame">
       <div class="screen">
         <header class="app-header">
@@ -130,12 +130,15 @@
         </header>
         <main class="main">
           <div class="card">
-            <div class="result">
-              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
-              <h1 class="result__title">We could not reach the server.</h1>
-              <p>Check your connection, then try again.</p>
-              <button class="btn btn--primary" type="button">Try again</button>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">We could not reach the server.</p>
+                <p class="alert__text">Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
             </div>
+            <a class="btn btn--primary" href="#">Go to your rooms</a>
           </div>
         </main>
       </div>

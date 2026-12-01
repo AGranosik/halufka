@@ -11,11 +11,11 @@
   <header class="doc-section doc-section--top">
     <h1>04 Room page, member (route /rooms/{id})</h1>
     <p>What a member who is not the creator sees. There is no invitation section at all: the member response has no invitation field (REQ-R055, checkpoint 2 ACCEPT-F6). No Remove on any row. The only action is Leave room, which asks first (screen 07, C1).</p>
-    <p>States: default, joined just now (notice), loading, error. Copy: DRAFT until the U2 gate; section 5.6 of handoff.md. Not on this screen: room not available and session ended (screen 06).</p>
+    <p>States: default, joined just now (notice), loading, error (no connection), error (server, 5xx). Copy: approved at the U2 gate; section 5.6 of handoff.md. Not on this screen: room not available and session ended (screen 06).</p>
   </header>
 
   <section class="doc-section" aria-labelledby="st1">
-    <p class="specimen__label" id="st1">State 1 of 4: default</p>
+    <p class="specimen__label" id="st1">State 1 of 5: default</p>
     <p class="specimen__note">Member list with the creator labelled Creator and the viewer labelled You (REQ-R010). Leave room is a secondary button in its own section, away from the list, so it is not hit by accident.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -62,7 +62,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st2">
-    <p class="specimen__label" id="st2">State 2 of 4: joined just now</p>
+    <p class="specimen__label" id="st2">State 2 of 5: joined just now</p>
     <p class="specimen__note">Shown once, after a successful join through a link (REQ-R018; question 6). A join that changed nothing (REQ-R016) shows no notice (question 5).</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -104,7 +104,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st3">
-    <p class="specimen__label" id="st3">State 3 of 4: loading</p>
+    <p class="specimen__label" id="st3">State 3 of 5: loading</p>
     <p class="specimen__note">Same placeholders as the creator page (screen 03, state 7). The role and the actions appear with the response.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -128,8 +128,8 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st4">
-    <p class="specimen__label" id="st4">State 4 of 4: error</p>
-    <p class="specimen__note">Same pattern as the creator page: alert with Try again. No actions are offered until the page has loaded.</p>
+    <p class="specimen__label" id="st4">State 4 of 5: error (no connection)</p>
+    <p class="specimen__note">Same pattern as the creator page: alert with Try again. No actions are offered until the page has loaded. A server error (5xx) is state 5.</p>
     <div class="specimen__frame">
       <div class="screen">
         <header class="app-header">
@@ -144,6 +144,32 @@
               <div class="alert__body">
                 <p class="alert__title">This room could not be loaded.</p>
                 <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 5: error (server, 5xx)</p>
+    <p class="specimen__note">The server failed (5xx) while the room loaded. The alert uses the same title as state 4 and the server text (section 5.11). "Try again" reloads the page. As in state 4 there is no primary action on this page in this state; the alert and "Back to your rooms" are the only actions (D-12, answer 4).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">This room could not be loaded.</p>
+                <p class="alert__text">Something went wrong on our side. Try again.</p>
                 <button class="btn btn--secondary" type="button">Try again</button>
               </div>
             </div>

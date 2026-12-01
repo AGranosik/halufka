@@ -11,11 +11,11 @@
   <header class="doc-section doc-section--top">
     <h1>03 Room page, creator (route /rooms/{id})</h1>
     <p>What the creator sees: the name, the role, the members, the invitation status and expiry, and the creator actions. The link itself is never on this page (REQ-R055): after a reload only the status and the expiry are shown. The link is created in a dialog (screen 07). No leave action for the creator (REQ-R073).</p>
-    <p>States: default with an active link, no link, only the creator, notice after an action, a member gone, action failed, loading, error. Copy: DRAFT until the U2 gate; section 5.6 of handoff.md. Not on this screen: session ended and room not available (screen 06).</p>
+    <p>States: default with an active link, no link, only the creator, notice after an action, a member gone, action failed, loading, error (no connection), error (server, 5xx). Copy: approved at the U2 gate; section 5.6 of handoff.md. Not on this screen: session ended and room not available (screen 06).</p>
   </header>
 
   <section class="doc-section" aria-labelledby="st1">
-    <p class="specimen__label" id="st1">State 1 of 8: default, invitation link active</p>
+    <p class="specimen__label" id="st1">State 1 of 9: default, invitation link active</p>
     <p class="specimen__note">No primary button on this page: the link and member actions are secondary. Delete room is the only danger action and it always asks first (screen 07).</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -78,7 +78,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st2">
-    <p class="specimen__label" id="st2">State 2 of 8: default, no invitation link</p>
+    <p class="specimen__label" id="st2">State 2 of 9: default, no invitation link</p>
     <p class="specimen__note">Here the one primary action is Create invitation link (REQ-R055). The text says there is no link and offers the way to create one. The link area is a normal state (REQ-R013).</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -138,7 +138,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st3">
-    <p class="specimen__label" id="st3">State 3 of 8: only the creator in the room</p>
+    <p class="specimen__label" id="st3">State 3 of 9: only the creator in the room</p>
     <p class="specimen__note">The room has only the creator. The invitation status is shown with the prompt to share it (REQ-R062). The creator row is labelled Creator and You; there is no Remove on it.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -188,7 +188,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st4">
-    <p class="specimen__label" id="st4">State 4 of 8: notice after an action (room renamed)</p>
+    <p class="specimen__label" id="st4">State 4 of 9: notice after an action (room renamed)</p>
     <p class="specimen__note">One line above the content, in a status region (question 3 in handoff.md). The new name is shown in the heading at once. The same place is used for "The invitation link is turned off." and "{name} was removed from the room."</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -228,7 +228,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st5">
-    <p class="specimen__label" id="st5">State 5 of 8: a member is no longer in the room (404 on removal)</p>
+    <p class="specimen__label" id="st5">State 5 of 9: a member is no longer in the room (404 on removal)</p>
     <p class="specimen__note">The page refreshes and shows this notice. The removed person is no longer in the list. Nothing else changes (question 3, REQ-R072).</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -286,7 +286,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st6">
-    <p class="specimen__label" id="st6">State 6 of 8: action failed (nothing changed)</p>
+    <p class="specimen__label" id="st6">State 6 of 9: action failed (nothing changed)</p>
     <p class="specimen__note">A multi-step action that fails shows this alert, and the page keeps its last good state (REQ-R056). The alert has a Try again action. The same text is used when a removal, a revoke or a delete fails and the error is shown here.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -332,7 +332,7 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st7">
-    <p class="specimen__label" id="st7">State 7 of 8: loading</p>
+    <p class="specimen__label" id="st7">State 7 of 9: loading</p>
     <p class="specimen__note">Placeholder sections and a progress indicator. No content is guessed: the names and the status appear only when the response arrives.</p>
     <div class="specimen__frame">
       <div class="screen">
@@ -357,8 +357,8 @@
   </section>
 
   <section class="doc-section" aria-labelledby="st8">
-    <p class="specimen__label" id="st8">State 8 of 8: error (room could not be loaded)</p>
-    <p class="specimen__note">The room could not be loaded for a reason other than "not available" (screen 06). Try again reloads the page.</p>
+    <p class="specimen__label" id="st8">State 8 of 9: error (no connection, room could not be loaded)</p>
+    <p class="specimen__note">The room could not be loaded for a reason other than "not available" (screen 06). Try again reloads the page. A server error (5xx) is state 9.</p>
     <div class="specimen__frame">
       <div class="screen">
         <header class="app-header">
@@ -373,6 +373,32 @@
               <div class="alert__body">
                 <p class="alert__title">This room could not be loaded.</p>
                 <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                <button class="btn btn--secondary" type="button">Try again</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 9: error (server, 5xx): room could not be loaded</p>
+    <p class="specimen__note">The server failed (5xx) while the room loaded. The alert is the one in state 8, with the server text (section 5.11). "Try again" reloads the page. This state has no primary action, as in state 8: the alert and "Back to your rooms" are the only actions (D-12, answer 4).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body">
+                <p class="alert__title">This room could not be loaded.</p>
+                <p class="alert__text">Something went wrong on our side. Try again.</p>
                 <button class="btn btn--secondary" type="button">Try again</button>
               </div>
             </div>

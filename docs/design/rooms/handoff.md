@@ -1,8 +1,10 @@
 # Handoff: rooms
-Status: style-chosen (auth style A reused for rooms. U1 approved by the user on 2026-11-30. U2 built: tokens, components, screens 01 to 07, index. Look and copy are NOT approved yet: they wait for the user's answer at the U2 gate.)
+Status: approved-style (look, copy, phone patterns P-1 to P-8 and room list direction C approved by the user on 2026-12-01; U3 review of 2026-12-01)
+
+Auth style A (Plain) reused for rooms. U1 approved by the user on 2026-11-30. U2 (look and copy) approved by the user on 2026-12-01 (D-10). U3 (unhappy states, phone patterns, 360 px and 1280 px review) is recorded at the end of this file (section "U3 approval record"). The side panel of direction C is still undecided and is not drawn (D-9, U3 question 1).
 
 Spec: docs/spec/rooms.md (READY; OQ-R1 the only open item, left open by the user). Plan: .orchestrator/plan-rooms.md, phase U. Decisions: .orchestrator/state.md (checkpoint 2, 2026-11-29; "approve and proceed", 2026-11-30).
-Section 1 to 7 below are U1 (inventory and copy list). The U2 build is recorded in the decisions D-4 to D-6 and the files are listed in D-5. Copy in section 5 is DRAFT until the user approves it at the U2 gate.
+Section 1 to 7 below are U1 (inventory and copy list). The U2 build is recorded in the decisions D-4 to D-6 and the files are listed in D-5. Copy in section 5 was approved by the user at the U2 gate on 2026-12-01 (D-10). The "DRAFT" tags below are the U1 history; the wording is approved.
 
 Notation used below:
 - RM-nn = a screen or dialog in section 3 (rooms IDs; they do not clash with the auth screens S1 to S13).
@@ -58,6 +60,87 @@ Notation used below:
 | Q14 Admin | Rooms entry shown; admin sees own rooms | components (header) |
 
 - Q1 (flows) and Q15 (copy as a whole) are for the user at the U2 gate.
+
+### D-8 (2026-12-01) Room list: direction C chosen, click rule set, screen 01 rebuilt
+- The user chose direction C (split) from explore/room-list/C-split.html for the room list. The style is still auth style A (D-5); C's list language is used on screen 01 only.
+- Click rule (user decision, E-1 question 4, option 2): a click on a room name OPENS THE ROOM PAGE (`/rooms/{id}`), on a desktop and on a phone. No select-in-place. The list is the whole page at every width. No selection state and no side panel on click.
+- Screen 01 rebuilt (screens/01-rooms-list.html): ruled rows, no boxes; the role is text with a symbol (filled dot for Creator, open dot for Member); the member count is text; one REQ-R061 order (name, then created_at, then room ID). The four states are kept: default, loading, empty, error. The header ("Rooms", "Log out") and the tokens.css link are kept. No script, no new tokens; the screen's own CSS uses tokens only.
+- The C-split right panel is removed from screen 01. It has no use under the click rule and no replacement was invented (open question O-1).
+- C's copy "Your role" and "Open room" is removed (unused under the click rule). No new copy is added on screen 01. "Log out" is unchanged (U2 gate item 3).
+- The earlier request for full-width boxes on screen 01 (logged as D-8 but never written) is superseded by the choice of C. The boxes are not restored.
+- Not changed: screens 02 to 07, components.html, index.html, tokens.css, the explore files.
+- Checks: headless Chrome with 360 px and 1280 px iframe frames, no horizontal overflow in any screen 01 frame. At 360 px each row is two lines (name, then role and count). At 1280 px each row is one line (name left, role and count right).
+- The U2 gate is NOT passed. The look, the copy (section 5 and Q15) and U2 gate items 1 to 7 are still for the user to answer. Status stays style-chosen. Nothing here is approved.
+- Open questions for the user (D-8):
+  - O-1 Side panel: is the right-hand panel wanted for anything else (for example a summary or a preview)? Built: no; removed.
+  - O-2 Click target: only the room name is the link (as built, the spec's wording). Or should the whole row be the link (a stretched link, as B-index does)?
+  - O-3 Sort collation: REQ-R061 says "by name" but not how accents and letter case compare (for example "Éclair" against "Flat"). The mockup uses no accented names. Ask for a spec note (accent-folded, case-insensitive), or accept the default of the system sort.
+  - O-4 Error state: "Create room" is secondary there (as before). U2 gate item 7 says the screen's primary action stays where it is. Keep the demotion, or keep "Create room" primary?
+  - O-5 Two rooms with the same name: they are now told apart only by role and count (no panel). This is U2 gate item 5 and is still open.
+
+### D-9 (2026-12-01) User answers on screen 01 (answers to O-1 to O-5 of D-8)
+User answers, applied to screens/01-rooms-list.html only. These are user answers, not approval of the U2 gate.
+1. Whole row is the link (O-2). The whole row is one click target (a stretched link). The room name is the link text and the only link in the row, so a screen reader announces one link per room. The focus ring is drawn on the row. A click opens the room page at every width.
+2. Error state (O-4). "Create room" is the PRIMARY action (filled). "Try again" is the secondary action in the error alert. This overrides the D-8 demotion. U2 gate item 7 applies: the screen's primary action stays where it is.
+3. Same-name rooms (O-5; closes U2 gate item 5). Rooms with the same name are shown as they are, with no extra cue. Nothing added.
+4. Sort (O-3). No spec note and no change. The REQ-R061 order stays as built.
+5. Side panel (O-1). Still undecided by the user. The panel stays removed. No replacement is added and nothing is changed for it. OPEN.
+
+Files changed for D-9: docs/design/rooms/screens/01-rooms-list.html only (row link and focus CSS, error button, notes). Not changed: tokens.css, components.html, index.html, screens 02 to 07, the explore files.
+Checks (headless Chrome, screen 01 loaded in a 360 px iframe and a 1280 px iframe): no horizontal overflow in any state; every row has one link; 7 of 7 hit-test points in each row return the room link; focus on the first row draws the 3 px ring on the row (the link itself has no outline); the default and error states show "Create room" as btn--primary and "Try again" as btn--secondary; no script element; no "Your role" or "Open room"; every var() used exists in tokens.css.
+Status stays style-chosen. The U2 gate is NOT passed: look, copy (section 5 and Q15) and U2 gate items 1 to 7 are still for the user. Nothing here is approved.
+Open question for the user: side panel (O-1), still open.
+
+### D-10 (2026-12-01) U2 gate approved by the user
+The user approved the U2 gate. As the user stated it:
+- Look: auth style A with the rooms-only tokens of D-5. No new font, colour family, radius or shadow.
+- Copy: every key of section 5 as written, and the four new strings: "Room settings", "Membership", "The room was not created.", "Log out" (U2 gate items 2 and 3).
+- Date format: "7 December 2026, 14:30 CET" (local time with the zone shown; item 4).
+- Two rooms with the same name: shown as they are, with no extra cue (item 5; closes D-8 O-5).
+- Actions: one primary per screen; "Turn off link" and "Leave room" are secondary; "Delete room" is danger (item 6).
+- Error alerts: a secondary "Try again"; the screen's primary action stays where it is (item 7).
+- Room list: direction C (D-8); the whole row is the link (D-9 item 1); "Create room" is primary in the error state (D-9 item 2).
+- Not covered by this approval: the side panel (D-9 item 5: undecided, not drawn). The status stays style-chosen until the user approves the next step (U3 record).
+- The approval names the items above. It does not name the D-6 items one by one (U3 question 5).
+
+### D-11 (2026-12-01) U3 review: what changed (small fixes, no change of style)
+Changes are listed in the U3 approval record below. In short: screen 05 state 6 uses the approved error-alert pattern; screen 02 gained the 5xx and origin-refused states its inventory row names; screen 07 gained the busy and error states of every dialog and the rename field errors (section 3); the RM-06 link dialogs now fit their frame at 360 px; "DRAFT" tags on the approved copy were replaced; the gallery counts were updated. No token value changed. No approval is implied by these changes.
+
+### D-12 (2026-12-01) User answers to the U3 questions, and the 5xx specimens
+The user answered the U3 questions (section "U3 approval record", open questions 1 to 5). These are the user's own answers, applied as stated. They are not approval of approved-style; the status stays style-chosen.
+1. Side panel (D-9 item 5, U3 question 1): NO. The panel stays removed and nothing is added in its place. This closes the open item of D-9 item 5 and of line 4 above.
+2. Errors inside dialogs (U3 question 2): confirmed. No extra "Try again" button; the submit button retries. The dialogs stay as built (screen 07 not changed).
+3. Phone patterns P-1 to P-8 (U3 question 3): accepted as proposed. No bottom bar, no sticky primary button, no bottom sheets, no swipe gestures.
+4. Server errors (U3 question 4): 5xx specimens added, with the server text of section 5.11 ("Something went wrong on our side. Try again."). Each is an alert in the same pattern as the other error state on its screen, with a secondary "Try again". Only existing copy keys are used; no copy was added.
+   - screens/01-rooms-list.html, state 5 (of 5): the title "Your rooms could not be loaded." (rooms.list.error.title). "Create room" stays the primary action in place, as in state 4.
+   - screens/03-room-creator.html, state 9 (of 9): the title "This room could not be loaded." (room.error.title), the same alert as state 8. This state has no primary action, as state 8 has none; "Back to your rooms" stays.
+   - screens/04-room-member.html, state 5 (of 5): the same alert as state 4 with the server text. This state has no primary action, as state 4 has none.
+   - The network states are kept: 01 state 4, 03 state 8, 04 state 4. Their labels now say "(no connection)" so that they are told apart from the 5xx states. Header notes and state counts were updated (01: 5 states; 03: 9; 04: 5).
+5. D-6 recommendations, including Q7 (room not available as a separate page, screen 06 state 2) and Q12 (the normal landing page after the session ends, screen 06 state 3): they stand. No change.
+
+Files changed for D-12: docs/design/rooms/screens/01-rooms-list.html, screens/03-room-creator.html, screens/04-room-member.html, and handoff.md. Not changed: tokens.css, components.html, index.html, screens 02, 05, 06, 07, the explore files.
+Stale in index.html (not edited: outside this step's files): the state counts (01: 4; 03: 8; 04: 4) and the gallery links do not include the new states. Needs an update before the gallery is reviewed again.
+Checks (headless Chrome, 360 px and 1280 px iframe frames in a wrapper page; scratch file, not in the repository):
+- 360 px: screen 01 has 5 frames, screen 03 has 9, screen 04 has 5. Narrowest frame 312 px. No page or frame horizontal overflow; no element outside its frame; no clipped text. Every interactive element is at least 44 by 44 px. Rows of screen 01: 12 of 12 hit points on the row.
+- 1280 px: the same results. Narrowest frame 1104 px.
+- New controls at 360 px (all 44.0 px high): screen 01 state 5 "Try again" 116.5 px wide and "Create room" 140.2 px wide; screen 03 state 9 "Try again" 116.5 px wide; screen 04 state 5 "Try again" 116.5 px wide. The header and "Back to your rooms" in the new frames are 44.0 px high as well.
+- Text under 13 px inside the screens: 0.
+
+### D-13 (2026-12-01) User approval of the rooms design as a whole: approved-style
+- The user approved the rooms design as a whole on 2026-12-01. The Status line at the top is now "approved-style". This is the user's own approval, recorded here as stated. Nothing was approved by the agent.
+- Approved, as covered by this entry:
+  - Look: auth style A (Plain) with the rooms-only tokens of D-5. No token value changed in U3 (see the U3 record).
+  - Copy: section 5 as written, the four new strings of the U2 gate (D-10), and the date format "7 December 2026, 14:30 CET".
+  - Phone patterns P-1 to P-8 (U3 record; accepted as proposed in D-12 item 3).
+  - Room list: direction C (D-8), the whole row is the link (D-9 item 1), "Create room" is the primary action in the error state (D-9 item 2).
+  - Error states as in D-9 and D-12: the 5xx specimens with the server text, and the secondary "Try again" in error alerts. Errors inside dialogs keep the submit button as the retry (D-12 item 2).
+  - Answers in D-10 to D-12, including the D-6 recommendations Q7 (room not available as a separate page) and Q12 (normal landing page after a session ends), which stand (D-12 item 5).
+- NOT approved, and still open:
+  - Side panel: removed from screen 01 and nothing replaces it (D-9 item 5; D-12 item 1 "NO"). No side panel, summary or preview design exists. If one is wanted later, it is a new design step and needs its own approval.
+  - Known limit: the light colour scheme was only partly checked by eye. The dark scheme was re-captured in U3; the light colours were not re-captured (U3 "Limits of this review"). The contrast figures in D-5 were measured for both schemes. The light scheme needs a visual check; this is not a design change.
+- Known stale item (not changed in this step): the status badge in index.html still reads "Status: U3 review done, awaiting your approval". It must be updated to match this entry before the gallery is shown again. This step did not edit index.html.
+- Next step: frontend work may now start from these screens (docs/design/rooms/screens/01 to 07, tokens.css, components.html). Build from tokens; do not hard-code values. The P-8 note applies: pad the header and the dialog overlay by the device safe-area insets.
+- Not changed in this step: tokens.css, components.html, index.html, every screen. The "Proposed status line (not set)" section at the end of the U3 record is left as written; this entry sets the status.
 
 ## 1. Users and what they need from the UI
 - Signed-in user (member of 0 to 20 rooms): finds a room, opens it, creates a room, joins by link, leaves a room.
@@ -433,3 +516,78 @@ Questions for the user to choose a direction:
 3. Role grouping conflicts with REQ-R061 (one sorted order). Keep one order (as drawn), change the spec to group by role, or add a filter (All, Created by me, Joined) that keeps the order?
 4. C on a desktop: does a click select the room into the panel (as drawn), or open the room page as on a phone?
 5. Two rooms with the same name look alike in A and B (same as U2 gate item 5). Accept, or ask for a spec change?
+
+Answers (2026-12-01): direction C chosen for the room list. Question 4: option 2, a click opens the room page on a desktop and on a phone (no select-in-place). See D-8.
+
+## U3 approval record (2026-12-01)
+Status at the end of U3: style-chosen (unchanged). U3 review done. Awaiting the user. Nothing in this section is approved-style; only the user's explicit approval sets that.
+
+### What was reviewed
+1. Every state of section 3 (RM-01 to RM-13) against the screens: table below.
+2. Width at 360 px and 1280 px for all seven screens, every specimen frame (method and results below).
+3. Phone-specific patterns (Q-U5, owned by the ui-ux-designer because no mobile-designer exists): proposals P-1 to P-8 below.
+4. Hit areas (44 by 44 px), focus ring, and the whole-row click target on screen 01.
+5. Colour: no token value changed in U3. The D-5 contrast figures stand.
+
+### State check (section 3 against the screens)
+| Inventory row | States in section 3 | Where | Result |
+|---|---|---|---|
+| RM-01 rooms list | default, loading, empty, error (5xx, network), same-name rows, session ended | 01 st1 to st4; 06 st3 | all present; the error body is the network text for both (open question 4) |
+| RM-02 create form | default; 3 client errors; server 400; 409 limit; submitting; network; 5xx; 403 origin; session ended | 02 st1 to st8; added st9 (5xx) and st10 (403); 06 st3 | 2 added (D-11) |
+| RM-03 room page, creator | default with link; no link; only the creator; several members; notice; member gone; action failed; loading; error; not available; session ended | 03 st1 to st8; 06 st2; 06 st3 | all present |
+| RM-04 room page, member | default; joined notice; loading; error; action failed; not available; session ended | 04 st1 to st4; 07 c1e (leave failure, inside the dialog as in F6); 06 st2; 06 st3 | all present. Section 3 says "as RM-03" for action failed, but F6 puts the Leave failure inside its dialog, so the mockup follows F6 |
+| RM-05 rename dialog | default; client error; server 400; submitting; network or 5xx; success | 07 rn1; rn4 and rn5 (added); rn2; rn3; success 03 st4 | 2 added |
+| RM-06 link dialog | default; copied; no clipboard; closed; click outside; page left | 07 lk1, lk2, lk3 | present. Closing rules are behaviour, stated in the notes |
+| RM-07 confirmations C1 to C5 | default; busy; error; session ended | 07 c1 to c5; busy c1b to c5b and error c2e to c5e added (c1e existed); 06 st3 | 9 added |
+| RM-08 join page | checking; joining; valid (new, already a member); room full; room limit; rate limited; link not valid; network or 5xx; session ended | 05 st1 to st7 (st6 fixed); 04 st2 and st1; 06 st1; 06 st3 | all present |
+| RM-09 link not valid | one state | 06 st1 | present |
+| RM-10 room not available | one state | 06 st2 | present |
+| RM-11 header rooms entry | default, hover, focus, active, hidden for visitors | the header of every screen (default, active); hidden on 05 st7 and 06 st3; hover and focus in components.html | present. components.html was not width-audited |
+| RM-12 session ended | login with the notice | 06 st3 | present |
+| RM-13 login from an invitation | login with the context line | 05 st7 | present |
+
+Not drawn, because section 3 does not list them as states: 403 not_creator, 409 creator_cannot_leave and 409 cannot_remove_creator. Their texts exist in section 5.11 only. The 404 on a removal is drawn (03 st5).
+
+### Width review (360 px and 1280 px)
+- Method: headless Chrome. Each screen file was loaded in a 360 px iframe and a 1280 px iframe, with scrollbars turned off so the viewport really is 360 px (a visible scrollbar would have made it 345 px). Every specimen frame was measured. At 360 px the frames are 312 px wide, because the page margins are inside them: narrower than a phone, so this is the stricter test.
+- Checks, per frame: no horizontal overflow of the page or the frame; no element outside its frame; no clipped text (input boxes scroll their own long value by design, as on screen 02 state 3); every visible button, link and input at least 44 by 44 px; each dialog inside its frame and its buttons inside the dialog; on screen 01, each row is one click target (4 rows, 5 points per row, 20 of 20 hit the row) and the focus ring on the row is 3 px, drawn 2 px outside the row, and inside the frame.
+- Before U3: the three RM-06 link dialogs were 620 to 676 px tall at 360 px inside a 576 px frame, so they were cut off. Fixed in screen 07 (the frame grows with its dialog; tokens only). Everything else already passed.
+- After U3: 14 of 14 frames pass at 360 px and at 1280 px in the dark colour scheme. A second run with a different colour-scheme flag also passed 14 of 14.
+- At 360 px the dialogs are about 280 px wide inside the frame. The actions stack full width: Cancel above, the submit below. The destructive action is always the last button.
+
+### Changes made in U3
+1. screens/05-join.html, state 6 (network or server error): was a result with a primary "Try again". Now an alert with a secondary "Try again", and the primary "Go to your rooms" stays (U2 gate item 7). Small fix.
+2. screens/02-create-room.html: states 9 (5xx: "The room was not created." and "Something went wrong on our side. Try again.") and 10 (403: "This request was blocked. Reload the page and try again.") added. The state 8 note promised a 5xx specimen that was not drawn; corrected. The header count corrected. All copy from section 5.11.
+3. screens/07-dialogs.html: added the rename client error (rn4) and server 400 (rn5); busy states for C1 to C5 (c1b to c5b); error states for C2 to C5 (c2e to c5e). A local style block (existing tokens only) lets the RM-06 frames grow with their dialog at 360 px.
+4. "DRAFT" tags on the approved copy replaced with "approved at the U2 gate": screens 01, 03, 04, 05, 06 and 07 headers, one line in components.html, and the index.html badges. Screen 06 now says U1 questions 7 and 12 were applied as recommended (open question 5).
+5. index.html: status badge text; state counts (screen 02: 10; screen 07: 23); gallery links for the new states.
+6. handoff.md: the status line, D-10, D-11 and this record.
+Not changed: tokens.css (no token needed); screens 01, 03 and 04 except the tag; no colour value; no copy string (the new strings are from section 5.11, approved).
+
+### Phone patterns (Q-U5): proposals
+- P-1 Navigation: the header only (brand, Rooms, Log out). No bottom bar. There is one section besides log out. Revisit if a second section is added.
+- P-2 Primary actions stay in the content, not sticky. "Create room" sits under the page title at full width at 360 px. A form ends with its primary action, full width. No sticky footer. Lists are short (at most 20 rooms and 50 members), so the action is never far away.
+- P-3 Dialogs, not sheets. The modal dialog is used at every width. At 360 px it spans the screen minus the 16 px margins, and its actions stack full width (Cancel above, the submit below). Escape and Cancel close it, except while busy. A tap outside does nothing (spec). No bottom sheet: each dialog asks one question, and a sheet would add a second overlay pattern.
+- P-4 Thumb reach. A form's primary action is at the bottom of the form. On the room page, "Remove" is at the right edge of each member row. "Membership" and "Room settings" come after the member list, so they are reached by scrolling down, not by stretching up. The destructive action is the last button of its dialog.
+- P-5 Hit areas. Every button, link and input is at least 44 by 44 px (checked on every frame). A rooms-list row is the whole target. Stacked rows and buttons have 12 px gaps.
+- P-6 Input size. Inputs use 16 px (token --text-base), so mobile browsers do not zoom in on focus.
+- P-7 No cue that needs hover. Hover styles are decoration. Every state is shown by text or an icon as well as colour (the role is a dot and a word; errors have an icon and text).
+- P-8 Device edges. The mockups do not model notches. The frontend step should pad the header and the dialog overlay by the device safe-area insets. This is a note for the react-developer, not a change of design.
+Not proposed: a bottom bar, a sticky primary button, bottom sheets, swipe gestures. The spec needs none of them.
+
+### Open questions for the user
+1. Side panel (D-9 item 5, O-1): still undecided. Nothing is drawn in its place. Do you want a side panel or a summary anywhere? If yes, it is a new design step.
+2. Error alerts inside dialogs (RM-05 network error, and the RM-07 errors: screen 07 rn3, c1e to c5e): U2 gate item 7 asks for a secondary "Try again" in error alerts. In a dialog the submit button already retries and stays in place, so a second "Try again" would sit beside it. As built: no extra button. Confirm this, or ask for the extra button.
+3. Phone patterns P-1 to P-8: accept? Accepting keeps the approved style (no bottom bar, no sticky button, dialogs rather than sheets). A sticky button or a bottom sheet would change a pattern and needs your decision.
+4. 5xx on the list, the room page and the member page: section 3 names one error state for network and 5xx, and that state shows the network text. Should a 5xx show the server text ("Something went wrong on our side. Try again.", section 5.11) as its own specimen on these three screens? The create form already has one (state 9).
+5. U1 recommendations (D-6, questions 2 to 14): they were applied in U2 and listed for confirmation. Your U2 approval names the items in D-10, not each D-6 item. Do they stand as built, especially Q7 (room not available as a separate page) and Q12 (normal landing page after a session ends)?
+
+### Limits of this review
+- Light colour scheme: my forced-scheme screenshot stayed dark, so light colours were not re-captured in U3. The layout checks do not depend on colour, and the D-5 contrast figures are unchanged.
+- components.html is not a screen and was not width-audited; only its label changed.
+- No real device, touch or screen-reader test.
+- The check script is in the scratchpad, not in the repository.
+
+### Proposed status line (not set)
+The status line at the top is still style-chosen. The line below is proposed for after the user's explicit approval and must not be written before it:
+`Status: approved-style (look, copy and phone patterns P-1 to P-8 approved by the user on <date>; U3 review of 2026-12-01)`

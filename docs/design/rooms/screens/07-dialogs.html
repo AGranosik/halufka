@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>halufka rooms - 07 Dialogs (rename, invitation link, confirmations)</title>
 <link rel="stylesheet" href="../tokens.css">
+<style>
+  /* U3 (360 px review, handoff section 8): the RM-06 link dialogs are taller than the 36rem specimen frame at
+     360 px and were cut off. The frame keeps its minimum height from tokens.css and grows with the dialog; the
+     dimmed page stays behind it. Only existing tokens; nothing else is changed. */
+  .modal-demo { display: grid; align-content: center; }
+  .modal-demo__page { position: absolute; inset: 0; overflow: hidden; }
+  .modal-demo__dialog { position: relative; inset: auto; z-index: 1; }
+</style>
 </head>
 <body>
 <div class="doc">
   <header class="doc-section doc-section--top">
     <h1>07 Dialogs over the room page</h1>
     <p>Modal dialogs (Q-U4). Each one opens over the room page and is shown here over a dimmed copy of it. Focus moves into the dialog on open and returns to the button that opened it on close. Tab stays inside. Escape and Cancel close a dialog without any change. A click outside does nothing. While a request is pending the dialog is busy and Escape does not close it. A failed request shows the error inside the dialog and the dialog stays open with nothing changed (REQ-R056).</p>
-    <p>Rename (RM-05), invitation link (RM-06), and the five confirmations (RM-07, REQ-R060). The destructive submit is styled as danger and its text says the action; colour is not the only cue. Copy: DRAFT until the U2 gate; sections 5.5, 5.7 and 5.8 of handoff.md.</p>
+    <p>Rename (RM-05), invitation link (RM-06), and the five confirmations (RM-07, REQ-R060). The destructive submit is styled as danger and its text says the action; colour is not the only cue. Copy: approved at the U2 gate (sections 5.5, 5.7 and 5.8 of handoff.md). States: default, busy, error for every dialog (section 3, RM-07); the rename dialog also has its two field errors. Session ended is screen 06, state 3.</p>
   </header>
 
   <!-- RM-05 rename -->
@@ -265,6 +273,211 @@
       <div class="modal-demo__dialog">
         <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c5-t">
           <h2 class="dialog__title" id="c5-t">Create a new invitation link?</h2>
+          <div class="dialog__body"><p>The current link will stop working. Share the new link instead.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Create new link</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- U3 additions (section 3, RM-05 and RM-07 states): client and server field errors of the rename dialog,
+       and the busy and error states of every confirmation. Session ended for any dialog is the login page
+       (screen 06, state 3), so it is not repeated here. -->
+  <section class="doc-section" aria-labelledby="rn4">
+    <p class="specimen__label" id="rn4">RM-05 Rename room: client error (empty after trimming)</p>
+    <p class="specimen__note">Added in U3. The same field error as the create form (screen 02, state 2). The error is linked to the field and focus moves to it on submit.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rn4-t">
+          <h2 class="dialog__title" id="rn4-t">Rename room</h2>
+          <form class="form">
+            <div class="field field--invalid">
+              <label class="field__label" for="rn4-n">Room name</label>
+              <input class="input" id="rn4-n" name="name" type="text" value="" autocomplete="off" aria-invalid="true" aria-describedby="rn4-e">
+              <span class="field__error" id="rn4-e">Enter a room name.</span>
+            </div>
+            <div class="dialog__actions">
+              <button class="btn btn--secondary" type="button">Cancel</button>
+              <button class="btn btn--primary" type="submit">Save name</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rn5">
+    <p class="specimen__label" id="rn5">RM-05 Rename room: server 400 (name not accepted)</p>
+    <p class="specimen__note">Added in U3. The field error shows inside the dialog, the dialog stays open, and the typed name is kept (REQ-R048).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rn5-t">
+          <h2 class="dialog__title" id="rn5-t">Rename room</h2>
+          <form class="form">
+            <div class="field field--invalid">
+              <label class="field__label" for="rn5-n">Room name</label>
+              <input class="input" id="rn5-n" name="name" type="text" value="Hiking club" autocomplete="off" aria-invalid="true" aria-describedby="rn5-e">
+              <span class="field__error" id="rn5-e">The name was not accepted. Check it and try again.</span>
+            </div>
+            <div class="dialog__actions">
+              <button class="btn btn--secondary" type="button">Cancel</button>
+              <button class="btn btn--primary" type="submit">Save name</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c1b">
+    <p class="specimen__label" id="c1b">C1 Leave room: busy</p>
+    <p class="specimen__note">Added in U3. Submit disabled and labelled "Working..."; Cancel and Escape do nothing while the request is pending (REQ-R064).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Book club</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c1b-t" aria-busy="true">
+          <h2 class="dialog__title" id="c1b-t">Leave "Book club"?</h2>
+          <div class="dialog__body"><p>You will lose access to this room. The creator can invite you again with a new link.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c2b">
+    <p class="specimen__label" id="c2b">C2 Remove member: busy</p>
+    <p class="specimen__note">Added in U3. Same busy pattern as C1.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c2b-t" aria-busy="true">
+          <h2 class="dialog__title" id="c2b-t">Remove Ben Carter from the room?</h2>
+          <div class="dialog__body"><p>Ben Carter loses access at once. To join again, they need a link created after this removal.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c2e">
+    <p class="specimen__label" id="c2e">C2 Remove member: error (nothing changed)</p>
+    <p class="specimen__note">Added in U3. The error shows inside the dialog and the dialog stays open. The submit button is the retry (U3 open question 2 in handoff.md).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c2e-t">
+          <h2 class="dialog__title" id="c2e-t">Remove Ben Carter from the room?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>Ben Carter loses access at once. To join again, they need a link created after this removal.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Remove member</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c3b">
+    <p class="specimen__label" id="c3b">C3 Delete room: busy</p>
+    <p class="specimen__note">Added in U3. Same busy pattern as C1.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c3b-t" aria-busy="true">
+          <h2 class="dialog__title" id="c3b-t">Delete "Weekend hiking"?</h2>
+          <div class="dialog__body"><p>Every member loses access to this room, and its invitation link stops working.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c3e">
+    <p class="specimen__label" id="c3e">C3 Delete room: error (nothing changed)</p>
+    <p class="specimen__note">Added in U3. The room stays on the page; the error shows inside the dialog.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c3e-t">
+          <h2 class="dialog__title" id="c3e-t">Delete "Weekend hiking"?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>Every member loses access to this room, and its invitation link stops working.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Delete room</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c4b">
+    <p class="specimen__label" id="c4b">C4 Turn off link: busy</p>
+    <p class="specimen__note">Added in U3. Same busy pattern as C1.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c4b-t" aria-busy="true">
+          <h2 class="dialog__title" id="c4b-t">Turn off this invitation link?</h2>
+          <div class="dialog__body"><p>The link stops working at once. Anyone who opens it will see that the link is not valid.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c4e">
+    <p class="specimen__label" id="c4e">C4 Turn off link: error (link still active)</p>
+    <p class="specimen__note">Added in U3. If the turn-off fails, the link stays active and the room page is unchanged (REQ-R056).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c4e-t">
+          <h2 class="dialog__title" id="c4e-t">Turn off this invitation link?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>The link stops working at once. Anyone who opens it will see that the link is not valid.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Turn off link</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c5b">
+    <p class="specimen__label" id="c5b">C5 Create a new link: busy</p>
+    <p class="specimen__note">Added in U3. The submit is primary here (not danger), so the busy state uses the primary colour in its disabled form.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c5b-t" aria-busy="true">
+          <h2 class="dialog__title" id="c5b-t">Create a new invitation link?</h2>
+          <div class="dialog__body"><p>The current link will stop working. Share the new link instead.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c5e">
+    <p class="specimen__label" id="c5e">C5 Create a new link: error (current link still active)</p>
+    <p class="specimen__note">Added in U3. If the new link fails to be created, the current link stays active and nothing is shown (REQ-R056).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Weekend hiking</p></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c5e-t">
+          <h2 class="dialog__title" id="c5e-t">Create a new invitation link?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span>
+            <div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
           <div class="dialog__body"><p>The current link will stop working. Share the new link instead.</p></div>
           <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Create new link</button></div>
         </div>
