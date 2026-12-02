@@ -55,6 +55,10 @@ services:
       # The address of web (nginx). The API trusts X-Real-IP, X-Forwarded-Proto and
       # X-Forwarded-Host only from this connection source (REQ-052).
       TRUSTED_PROXY_ADDR: 172.28.0.10
+      # Base address of the invitation links: a link is this address, "#" and the token (REQ-R019).
+      # Default: https://localhost:3443 (the config default). For phone testing on the LAN, set it to
+      # https://<LAN_IP>:3443 in the shell that runs compose, the same LAN_IP as the certificate.
+      INVITATION_BASE_URL: ${INVITATION_BASE_URL:-https://localhost:3443}
     depends_on:
       migrate:
         condition: service_completed_successfully

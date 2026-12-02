@@ -58,6 +58,8 @@ One-time setup:
 5. On the phone, open `https://192.168.1.20:3443` (your LAN_IP and `WEB_HTTPS_PORT`). Use
    exactly the LAN_IP address: the certificate covers only `localhost`, `127.0.0.1` and LAN_IP.
 
+For phone testing, set `INVITATION_BASE_URL` to `https://192.168.1.20:3443` in the same shell as LAN_IP, so that invitation links open on the phone (default `https://localhost:3443`, which the phone cannot reach).
+
 Renewal, and a changed LAN_IP:
 
 The certificate is valid for 825 days. certgen never overwrites an existing certificate, so
@@ -269,6 +271,8 @@ if it is running, or set `HTTP_ADDR` to another port.
 Backend variables: `DATABASE_URL` (required), `HTTP_ADDR` (default `:8080`),
 `CORS_ALLOWED_ORIGINS` (bare origins, comma-separated; compose default
 `http://localhost:3000`), `DB_MAX_CONNS` (default 5, at least 2), `DB_MIN_CONNS`
-(default 0), `LOG_LEVEL` (default `info`). The frontend takes one build argument,
+(default 0), `LOG_LEVEL` (default `info`), `INVITATION_BASE_URL` (default `https://localhost:3443`:
+the base address of the room invitation links, an http or https address with a host and no path;
+see "HTTPS for phone testing (LAN)"). The frontend takes one build argument,
 `VITE_API_BASE_URL` (empty = same origin); it is baked into the bundle, so the page is
 rebuilt per environment. See `.env.example`.
