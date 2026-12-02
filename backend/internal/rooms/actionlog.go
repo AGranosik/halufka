@@ -29,6 +29,10 @@ type ActionEntry struct {
 	Action Action
 	RoomID int64
 	At     time.Time
+	// TargetUserID is the removed member's user ID. Only the remove_member entry sets it
+	// (REQ-R035). Zero means no target: the database assigns user IDs from 1, so zero
+	// names no user.
+	TargetUserID int64
 }
 
 // ActionLogger writes the entries of the room actions. The HTTP layer wires the real

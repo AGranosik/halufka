@@ -17,6 +17,9 @@ const (
 	defaultMinConns = 0
 	defaultLogLevel = "info"
 	minMaxConns     = 2
+	// defaultInvitationBaseURL is the base address of the invitation links when none is set
+	// (REQ-R019).
+	defaultInvitationBaseURL = "https://localhost:3443"
 )
 
 // Config is the validated runtime configuration.
@@ -27,6 +30,9 @@ type Config struct {
 	DBMaxConns         int32
 	DBMinConns         int32
 	LogLevel           slog.Level
+	// InvitationBaseURL is the base address of the invitation links (REQ-R019). Links
+	// are built on it, never on the address of the request.
+	InvitationBaseURL string
 	// TrustedProxy is the only connecting address whose X-Real-IP,
 	// X-Forwarded-Proto and X-Forwarded-Host headers are believed. The zero
 	// value trusts no address.
@@ -70,6 +76,10 @@ func Load(getenv func(string) string) (Config, error) {
 		errs = append(errs, err)
 	}
 
+	if cfg.InvitationBaseURL, err = invitationBaseURL(getenv("INVITATION_BASE_URL")); err != nil {
+		errs = append(errs, err)
+	}
+
 	cfg.TrustedProxy = parseTrustedProxy(getenv("TRUSTED_PROXY_ADDR"), slog.Default())
 
 	if err := errors.Join(errs...); err != nil {
@@ -94,6 +104,23 @@ func parseTrustedProxy(raw string, logger *slog.Logger) netip.Addr {
 		return netip.Addr{}
 	}
 	return addr.Unmap().WithZone("")
+}
+
+// invitationBaseURL returns the base address of the invitation links. A blank value is
+// the default. Otherwise it must be an http or https address with a host and nothing
+// after it: no path, no trailing slash, no query and no fragment, because a link is
+// base + "#" + token (REQ-R019, REQ-R050).
+func invitationBaseURL(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return defaultInvitationBaseURL, nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" ||
+		u.Path != "" || u.RawQuery != "" || u.Fragment != "" || u.User != nil || u.Opaque != "" {
+		return "", fmt.Errorf("INVITATION_BASE_URL must be an http or https address with a host and no path, got %q", raw)
+	}
+	return raw, nil
 }
 
 func intVar(getenv func(string) string, name string, def int32) (int32, error) {

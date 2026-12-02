@@ -28,6 +28,13 @@ func wantEntry(userID int64, action rooms.Action, roomID int64) rooms.ActionEntr
 	return rooms.ActionEntry{UserID: userID, Action: action, RoomID: roomID, At: testNow}
 }
 
+// wantRemoval is the entry of a successful removal of targetUserID by userID at testNow.
+func wantRemoval(userID, roomID, targetUserID int64) rooms.ActionEntry {
+	e := wantEntry(userID, rooms.ActionRemoveMember, roomID)
+	e.TargetUserID = targetUserID
+	return e
+}
+
 // checkEntries fails the test unless the logger recorded exactly want, in order.
 func checkEntries(t *testing.T, l *capturingLogger, want ...rooms.ActionEntry) {
 	t.Helper()
@@ -116,7 +123,7 @@ func TestActionLogOneEntryPerSuccessfulAction(t *testing.T) {
 		checkEntries(t, l, wantEntry(userBob, rooms.ActionLeaveRoom, trip))
 	})
 
-	t.Run("remove a member logs remove_member with the creator as the user (REQ-R035)", func(t *testing.T) {
+	t.Run("remove a member logs remove_member with the creator as the user and the removed user as the target (REQ-R035)", func(t *testing.T) {
 		t.Parallel()
 		store := newFakeStore()
 		trip := store.seedRoom("Trip", userAlice)
@@ -126,7 +133,7 @@ func TestActionLogOneEntryPerSuccessfulAction(t *testing.T) {
 		if err := newLoggedMembershipService(store, l).Remove(t.Context(), userAlice, trip, userBob); err != nil {
 			t.Fatalf("Remove: unexpected error: %v", err)
 		}
-		checkEntries(t, l, wantEntry(userAlice, rooms.ActionRemoveMember, trip))
+		checkEntries(t, l, wantRemoval(userAlice, trip, userBob))
 	})
 
 	t.Run("create an invitation link logs create_invitation, also when it replaces a link (REQ-R035)", func(t *testing.T) {
@@ -167,6 +174,50 @@ func TestActionLogOneEntryPerSuccessfulAction(t *testing.T) {
 		}
 		checkEntries(t, l, wantEntry(userDave, rooms.ActionJoinRoom, trip))
 	})
+}
+
+// TestActionLogTargetUserIDOnlyOnRemoveMember runs the other successful actions in one room
+// and removes a member in the middle: only the remove_member entry carries a target.
+func TestActionLogTargetUserIDOnlyOnRemoveMember(t *testing.T) {
+	t.Parallel()
+
+	store := newFakeStore()
+	trip := store.seedRoom("Trip", userAlice)
+	store.seedMember(trip, userBob)
+	store.seedLink(trip, hashOf(t, newTestToken(t, 0x44)), testNow.Add(-time.Hour), false)
+	l := &capturingLogger{}
+
+	if _, err := newLoggedJoinService(store, l).Join(t.Context(), userDave, newTestToken(t, 0x44)); err != nil {
+		t.Fatalf("Join: unexpected error: %v", err)
+	}
+	if err := newLoggedMembershipService(store, l).Leave(t.Context(), userBob, trip); err != nil {
+		t.Fatalf("Leave: unexpected error: %v", err)
+	}
+	if _, err := newLoggedRoomService(store, l).Rename(t.Context(), userAlice, trip, "Trips"); err != nil {
+		t.Fatalf("Rename: unexpected error: %v", err)
+	}
+	if err := newLoggedInvitationService(store, l).Revoke(t.Context(), userAlice, trip); err != nil {
+		t.Fatalf("Revoke: unexpected error: %v", err)
+	}
+	if _, err := newLoggedInvitationService(store, l).Create(t.Context(), userAlice, trip); err != nil {
+		t.Fatalf("Create invitation: unexpected error: %v", err)
+	}
+	if err := newLoggedMembershipService(store, l).Remove(t.Context(), userAlice, trip, userDave); err != nil {
+		t.Fatalf("Remove: unexpected error: %v", err)
+	}
+	if err := newLoggedRoomService(store, l).Delete(t.Context(), userAlice, trip); err != nil {
+		t.Fatalf("Delete: unexpected error: %v", err)
+	}
+
+	checkEntries(t, l,
+		wantEntry(userDave, rooms.ActionJoinRoom, trip),
+		wantEntry(userBob, rooms.ActionLeaveRoom, trip),
+		wantEntry(userAlice, rooms.ActionRenameRoom, trip),
+		wantEntry(userAlice, rooms.ActionRevokeInvitation, trip),
+		wantEntry(userAlice, rooms.ActionCreateInvitation, trip),
+		wantRemoval(userAlice, trip, userDave),
+		wantEntry(userAlice, rooms.ActionDeleteRoom, trip),
+	)
 }
 
 func TestActionLogWritesNothingWhenNothingChanges(t *testing.T) {

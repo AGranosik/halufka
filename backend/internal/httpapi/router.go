@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/AGranosik/halufka/backend/internal/account"
+	"github.com/AGranosik/halufka/backend/internal/rooms"
 	"github.com/AGranosik/halufka/backend/internal/session"
 )
 
@@ -40,6 +41,14 @@ type Deps struct {
 	// X-Forwarded-Proto and X-Forwarded-Host headers are believed. The zero
 	// value trusts no address.
 	TrustedProxy netip.Addr
+	// RoomStore serves the room routes R1 to R11, mounted when Resolver is set
+	// too. JoinLimiter and InvitationBaseURL must be set with it.
+	RoomStore rooms.Store
+	// JoinLimiter counts the failed invitation checks (REQ-R034). The app creates
+	// one at start and passes the same one to every router of the process.
+	JoinLimiter rooms.JoinLimiter
+	// InvitationBaseURL is the base address of the invitation links (REQ-R019).
+	InvitationBaseURL string
 }
 
 // NewRouter builds the handler. Middleware, outermost first: request id,
@@ -72,6 +81,7 @@ func NewRouter(d Deps) http.Handler {
 	mountAdmin(mux, d, logger)
 	mountResets(mux, d, logger)
 	mountAdminActions(mux, d, logger)
+	mountRooms(mux, d, logger)
 	mux.HandleFunc("/", notFound)
 
 	return requestID(accessLog(logger, cors(d.CORSAllowedOrigins, recoverer(logger, mux))))

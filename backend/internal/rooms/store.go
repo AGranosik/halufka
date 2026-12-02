@@ -33,8 +33,8 @@ type Store interface {
 	InTx(ctx context.Context, fn func(tx Tx) error) error
 }
 
-// Tx is the set of reads and writes inside one transaction. The PostgreSQL store
-// implements it in a later step. The rules below are the storage rules that the
+// Tx is the set of reads and writes inside one transaction. PostgresStore
+// (postgres_store.go) implements it. The rules below are the storage rules that the
 // services rely on:
 //   - a deleted room (deleted_at set) is hidden from every read (REQ-R051);
 //   - an ended membership is not active (REQ-R069);

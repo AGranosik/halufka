@@ -66,7 +66,9 @@ func (s *JoinService) Check(ctx context.Context, userID int64, token string) (Li
 // a member gets Joined false and no change (REQ-R016). A join that would make the
 // room's 51st member gets ErrRoomFull, and one that would make the user's 21st room
 // gets ErrRoomLimitReached (REQ-R025, REQ-R026). Both counts are read without a lock
-// (REQ-R057).
+// (REQ-R057). When a concurrent join by the same user adds the row first, the insert
+// hits the active-row unique index (ErrAlreadyActiveMember); that is the same no-change
+// answer, with no error and no log line (REQ-R016, REQ-R077).
 func (s *JoinService) Join(ctx context.Context, userID int64, token string) (JoinResult, error) {
 	var out JoinResult
 	err := s.store.InTx(ctx, func(tx Tx) error {
@@ -88,7 +90,12 @@ func (s *JoinService) Join(ctx context.Context, userID int64, token string) (Joi
 		out.Joined = true
 		return nil
 	})
-	if err != nil {
+	switch {
+	case errors.Is(err, ErrAlreadyActiveMember):
+		// The transaction rolled back, and its only write was the insert that lost. out
+		// still has the room and Joined false.
+		return out, nil
+	case err != nil:
 		return JoinResult{}, fmt.Errorf("joining room: %w", err)
 	}
 	if out.Joined {

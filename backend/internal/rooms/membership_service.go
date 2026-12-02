@@ -67,6 +67,6 @@ func (s *MembershipService) Remove(ctx context.Context, userID, roomID, targetUs
 	if err != nil {
 		return fmt.Errorf("removing member: %w", err)
 	}
-	s.log.LogAction(ctx, ActionEntry{UserID: userID, Action: ActionRemoveMember, RoomID: roomID, At: s.now()})
+	s.log.LogAction(ctx, ActionEntry{UserID: userID, Action: ActionRemoveMember, RoomID: roomID, TargetUserID: targetUserID, At: s.now()})
 	return nil
 }

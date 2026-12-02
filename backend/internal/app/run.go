@@ -15,6 +15,7 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/httpapi"
 	"github.com/AGranosik/halufka/backend/internal/ratelimit"
 	"github.com/AGranosik/halufka/backend/internal/reset"
+	"github.com/AGranosik/halufka/backend/internal/rooms"
 	"github.com/AGranosik/halufka/backend/internal/session"
 )
 
@@ -65,6 +66,8 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, logger *slog.L
 	accounts := account.NewPostgresStore(pool)
 	registrar := account.NewService(accounts)
 	limiter := ratelimit.New(ratelimit.NewPostgresStore(pool), ratelimit.SystemClock{})
+	// One join limit for the whole process (REQ-R034): its counts are in memory.
+	joinLimiter := rooms.NewMemoryJoinLimiter(time.Now)
 
 	srv := newServer(httpapi.NewRouter(httpapi.Deps{
 		Pinger:             pool,
@@ -78,6 +81,9 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, logger *slog.L
 		AdminUsers:         accounts,
 		Resets:             reset.NewService(reset.NewPostgresStore(pool)),
 		TrustedProxy:       cfg.TrustedProxy,
+		RoomStore:          rooms.NewPostgresStore(pool),
+		JoinLimiter:        joinLimiter,
+		InvitationBaseURL:  cfg.InvitationBaseURL,
 	}), logger)
 
 	serveErr := make(chan error, 1)

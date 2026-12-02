@@ -26,6 +26,9 @@ var (
 	// a well-formed token that matches no link. It maps to 404 invitation_not_valid
 	// (REQ-R031, REQ-R032, REQ-R076).
 	ErrInvitationNotValid = errors.New("rooms: invitation link is not valid")
+	// ErrAlreadyActiveMember is returned by the store when an insert would add a second active
+	// membership of one user in one room (REQ-R077), the unique index of the active rows.
+	ErrAlreadyActiveMember = errors.New("rooms: the user is already an active member of the room")
 	// ErrRoomFull is returned when a join would make the room's 51st member. It maps
 	// to 409 room_full (REQ-R025).
 	ErrRoomFull = errors.New("rooms: the room is full")

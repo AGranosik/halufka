@@ -11,6 +11,9 @@ import (
 
 const testDSN = "postgres://halufka@localhost/halufka"
 
+// testBase is the default invitation base address (REQ-R019).
+const testBase = "https://localhost:3443"
+
 func env(m map[string]string) func(string) string {
 	return func(k string) string { return m[k] }
 }
@@ -25,7 +28,7 @@ func TestLoad(t *testing.T) {
 		{
 			name: "defaults",
 			env:  map[string]string{"DATABASE_URL": testDSN},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, DBMinConns: 0, LogLevel: slog.LevelInfo},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, DBMinConns: 0, LogLevel: slog.LevelInfo},
 		},
 		{
 			name: "all set",
@@ -34,48 +37,48 @@ func TestLoad(t *testing.T) {
 				"LOG_LEVEL": "DEBUG", "CORS_ALLOWED_ORIGINS": "http://a.test, https://b.test:8443",
 			},
 			want: Config{
-				DatabaseURL: testDSN, HTTPAddr: "127.0.0.1:9000", DBMaxConns: 10, DBMinConns: 2, LogLevel: slog.LevelDebug,
+				DatabaseURL: testDSN, HTTPAddr: "127.0.0.1:9000", InvitationBaseURL: testBase, DBMaxConns: 10, DBMinConns: 2, LogLevel: slog.LevelDebug,
 				CORSAllowedOrigins: []string{"http://a.test", "https://b.test:8443"},
 			},
 		},
 		{
 			name: "max conns boundary 2",
 			env:  map[string]string{"DATABASE_URL": testDSN, "DB_MAX_CONNS": "2"},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 2, LogLevel: slog.LevelInfo},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 2, LogLevel: slog.LevelInfo},
 		},
 		{
 			name: "min equals max",
 			env:  map[string]string{"DATABASE_URL": testDSN, "DB_MAX_CONNS": "3", "DB_MIN_CONNS": "3"},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 3, DBMinConns: 3, LogLevel: slog.LevelInfo},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 3, DBMinConns: 3, LogLevel: slog.LevelInfo},
 		},
 		{
 			name: "duplicates tolerated",
 			env:  map[string]string{"DATABASE_URL": testDSN, "CORS_ALLOWED_ORIGINS": "http://a.test,http://a.test"},
 			want: Config{
-				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo,
 				CORSAllowedOrigins: []string{"http://a.test", "http://a.test"},
 			},
 		},
 		{
 			name: "blank cors is empty",
 			env:  map[string]string{"DATABASE_URL": testDSN, "CORS_ALLOWED_ORIGINS": "  "},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo},
 		},
 		{
 			name: "level warn",
 			env:  map[string]string{"DATABASE_URL": testDSN, "LOG_LEVEL": "warn"},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelWarn},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelWarn},
 		},
 		{
 			name: "level error",
 			env:  map[string]string{"DATABASE_URL": testDSN, "LOG_LEVEL": "error"},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelError},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelError},
 		},
 		{
 			name: "trusted proxy IPv4",
 			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": "172.28.0.10"},
 			want: Config{
-				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo,
 				TrustedProxy: netip.MustParseAddr("172.28.0.10"),
 			},
 		},
@@ -83,7 +86,7 @@ func TestLoad(t *testing.T) {
 			name: "trusted proxy IPv4-mapped IPv6 is normalised",
 			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": "::ffff:172.28.0.10"},
 			want: Config{
-				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo,
 				TrustedProxy: netip.MustParseAddr("172.28.0.10"),
 			},
 		},
@@ -91,14 +94,29 @@ func TestLoad(t *testing.T) {
 			name: "trusted proxy surrounding spaces are trimmed",
 			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": " 172.28.0.10 "},
 			want: Config{
-				DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo,
+				DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo,
 				TrustedProxy: netip.MustParseAddr("172.28.0.10"),
 			},
 		},
 		{
 			name: "blank trusted proxy trusts none",
 			env:  map[string]string{"DATABASE_URL": testDSN, "TRUSTED_PROXY_ADDR": "   "},
-			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", DBMaxConns: 5, LogLevel: slog.LevelInfo},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo},
+		},
+		{
+			name: "invitation base address is taken from configuration (REQ-R019)",
+			env:  map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "http://192.168.1.20:3443"},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: "http://192.168.1.20:3443", DBMaxConns: 5, LogLevel: slog.LevelInfo},
+		},
+		{
+			name: "blank invitation base address is the default",
+			env:  map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "   "},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: testBase, DBMaxConns: 5, LogLevel: slog.LevelInfo},
+		},
+		{
+			name: "invitation base address surrounding spaces are trimmed",
+			env:  map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": " https://halufka.test "},
+			want: Config{DatabaseURL: testDSN, HTTPAddr: ":8080", InvitationBaseURL: "https://halufka.test", DBMaxConns: 5, LogLevel: slog.LevelInfo},
 		},
 	}
 	for _, tt := range tests {
@@ -137,6 +155,11 @@ func TestLoadErrors(t *testing.T) {
 		{"cors no scheme", map[string]string{"DATABASE_URL": testDSN, "CORS_ALLOWED_ORIGINS": "a.test"}, "without a path"},
 		{"cors empty entry", map[string]string{"DATABASE_URL": testDSN, "CORS_ALLOWED_ORIGINS": "http://a.test,,http://b.test"}, "empty entry"},
 		{"cors path", map[string]string{"DATABASE_URL": testDSN, "CORS_ALLOWED_ORIGINS": "http://a.test/x"}, "without a path"},
+		{"invitation base trailing slash", map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "https://a.test/"}, "INVITATION_BASE_URL"},
+		{"invitation base with a path", map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "https://a.test/rooms"}, "INVITATION_BASE_URL"},
+		{"invitation base with a query", map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "https://a.test?x=1"}, "INVITATION_BASE_URL"},
+		{"invitation base no scheme", map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "a.test"}, "INVITATION_BASE_URL"},
+		{"invitation base not http", map[string]string{"DATABASE_URL": testDSN, "INVITATION_BASE_URL": "ftp://a.test"}, "INVITATION_BASE_URL"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

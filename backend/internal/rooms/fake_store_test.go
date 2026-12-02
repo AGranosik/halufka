@@ -476,7 +476,7 @@ func (t fakeTx) InsertMembership(_ context.Context, m rooms.Membership) error {
 	}
 	d := &t.store.data
 	if d.activeRow(m.RoomID, m.UserID) >= 0 {
-		return errors.New("fake: user already has an active membership of the room (REQ-R077)")
+		return rooms.ErrAlreadyActiveMember
 	}
 	if m.Role == rooms.RoleCreator {
 		for _, row := range d.memberships {

@@ -494,4 +494,27 @@ func TestJoinServiceJoin(t *testing.T) {
 			t.Fatal("a failed join changed the stored data")
 		}
 	})
+
+	t.Run("a join that hits the active-row unique index is a no-change join: Joined false, no error, no log entry (REQ-R016, REQ-R077)", func(t *testing.T) {
+		t.Parallel()
+		store := newFakeStore()
+		trip := store.seedRoom("Trip", userAlice)
+		store.seedLink(trip, hashOf(t, newTestToken(t, 0x44)), testNow.Add(-time.Hour), false)
+		store.fault("InsertMembership", rooms.ErrAlreadyActiveMember)
+		before := store.snapshot()
+		l := &capturingLogger{}
+
+		got, err := newLoggedJoinService(store, l).Join(t.Context(), userDave, newTestToken(t, 0x44))
+		if err != nil {
+			t.Fatalf("Join: unexpected error: %v", err)
+		}
+		want := rooms.JoinResult{RoomID: trip, RoomName: "Trip", Joined: false}
+		if got != want {
+			t.Fatalf("Join = %+v, want %+v", got, want)
+		}
+		if !reflect.DeepEqual(store.snapshot(), before) {
+			t.Fatal("the duplicate join changed the stored data")
+		}
+		checkEntries(t, l)
+	})
 }

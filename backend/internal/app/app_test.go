@@ -46,6 +46,7 @@ func testConfig(databaseURL string) config.Config {
 		DatabaseURL:        databaseURL,
 		HTTPAddr:           "127.0.0.1:0",
 		CORSAllowedOrigins: []string{"http://localhost:3000"},
+		InvitationBaseURL:  "https://localhost:3443",
 		DBMaxConns:         2,
 		LogLevel:           slog.LevelDebug,
 	}
