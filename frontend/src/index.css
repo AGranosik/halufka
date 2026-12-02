@@ -62,3 +62,19 @@
   align-content: safe center;
   overflow-y: auto;
 }
+
+/*
+ * Approved note P-8 (handoff D-13): the header and the dialog overlay are padded by the device
+ * safe-area insets (notches, rounded corners). The insets are 0 on a desktop, so nothing moves there.
+ */
+.app-header {
+  padding-top: env(safe-area-inset-top);
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+}
+.scrim.scrim--modal {
+  padding-top: max(var(--space-4), env(safe-area-inset-top));
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+}

@@ -7,7 +7,10 @@ import { NotFoundPage } from '../pages/placeholderPages';
 import { RegisterPage } from '../pages/RegisterPage';
 import { ResetPage } from '../pages/ResetPage';
 import { WelcomePage } from '../pages/WelcomePage';
-import { CreateRoomPlaceholder, JoinPlaceholder, RoomPlaceholder, RoomsListPlaceholder } from '../rooms/placeholders';
+import { CreateRoomPage } from '../rooms/CreateRoomPage';
+import { JoinPage } from '../rooms/JoinPage';
+import { RoomPage } from '../rooms/RoomPage';
+import { RoomsListPage } from '../rooms/RoomsListPage';
 import { RequireSession } from '../session/RequireSession';
 import { PATHS } from './paths';
 import { RootRoute } from './RootRoute';
@@ -17,7 +20,7 @@ export function AppRoutes(): ReactElement {
   return (
     <Routes>
       <Route path={PATHS.root} element={<RootRoute />}>
-        <Route index element={<JoinPlaceholder />} />
+        <Route index element={<JoinPage />} />
       </Route>
       <Route path={PATHS.login} element={<LoginPage />} />
       <Route path={PATHS.register} element={<RegisterPage />} />
@@ -25,9 +28,9 @@ export function AppRoutes(): ReactElement {
       {/* The keys remount the guard between the two groups, so the session is checked again. */}
       <Route element={<RequireSession key="user" access="user" />}>
         <Route path={PATHS.welcome} element={<WelcomePage />} />
-        <Route path={PATHS.rooms} element={<RoomsListPlaceholder />} />
-        <Route path={PATHS.roomNew} element={<CreateRoomPlaceholder />} />
-        <Route path={PATHS.room} element={<RoomPlaceholder />} />
+        <Route path={PATHS.rooms} element={<RoomsListPage />} />
+        <Route path={PATHS.roomNew} element={<CreateRoomPage />} />
+        <Route path={PATHS.room} element={<RoomPage />} />
       </Route>
       <Route element={<RequireSession key="admin" access="admin" />}>
         <Route path={PATHS.admin} element={<AdminUsersPage />} />

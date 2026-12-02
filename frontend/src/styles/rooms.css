@@ -1,0 +1,149 @@
+/*
+ * Rooms styles: the tokens the rooms screens add to auth style A, and the classes the rooms
+ * screens need that the auth styles do not have. Copied from the approved design
+ * (docs/design/rooms/tokens.css, decisions D-5 and D-13). Values are tokens; no value is new.
+ */
+
+/* ---- Tokens the rooms screens add (rooms in the design file) ---- */
+:root {
+  --color-border-strong: #4A5566;
+  --color-pressed: #D5DBE3;
+  --color-readonly-bg: #F7F9FB;
+  --color-danger-hover: #8E1B13;
+  --color-danger-active: #6E150F;
+  --color-scrim: rgba(16, 24, 40, 0.45);
+  --measure-form: 26rem;
+  --measure-page: 48rem;
+  --measure-dialog: 28rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-border-strong: #AEBACA;
+    --color-pressed: #2B3846;
+    --color-readonly-bg: #111B26;
+    --color-danger-hover: #FFB0A8;
+    --color-danger-active: #F08A80;
+    --color-scrim: rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ---- Page layout ---- */
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.page-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); color: var(--color-text-muted); font-size: var(--text-sm); }
+.section { display: grid; gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--color-divider); }
+.section__title { font-size: var(--text-lg); }
+.result { display: grid; gap: var(--space-3); justify-items: start; }
+.result__icon {
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700;
+  background: var(--color-hover); color: var(--color-text); border: 2px solid var(--color-text);
+}
+.result__icon--error { background: var(--color-error); color: var(--color-error-on); border-color: var(--color-error); }
+.result__title { font-size: var(--text-lg); }
+.alert__body { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; }
+.alert__title { font-weight: 700; }
+.back-link {
+  display: inline-flex; align-items: center; min-height: var(--control-min); justify-self: start;
+  color: var(--color-link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; border-radius: var(--radius);
+}
+.back-link:hover { text-decoration-thickness: 2px; background: var(--color-hover); }
+.badge--creator { border-color: var(--color-primary); color: var(--color-link); }
+
+/* ---- Progress and empty ---- */
+.empty {
+  display: grid; gap: var(--space-3); justify-items: start;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+}
+.progress { display: flex; align-items: center; gap: var(--space-3); font-weight: 600; }
+.spinner {
+  flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  border: 3px solid var(--color-divider); border-top-color: var(--color-text);
+  animation: rooms-spin 900ms linear infinite;
+}
+@keyframes rooms-spin { to { transform: rotate(360deg); } }
+
+/* ---- Rooms list: ruled rows; the whole row is one link to the room page (D-9) ---- */
+.rooms-page { width: 100%; max-width: var(--measure-page); min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
+.rooms-page h1 { font-size: var(--text-2xl); }
+.room-rows { list-style: none; margin: 0; padding: 0; min-width: 0; border-top: 1px solid var(--color-divider); }
+.room-row {
+  position: relative; /* the link's stretched box is laid over this row */
+  display: grid; gap: var(--space-1); align-content: center; min-width: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.room-row:not(.room-row--skeleton):hover { background: var(--color-hover); }
+.room-row__name {
+  justify-self: start; display: inline-flex; align-items: center; max-width: 100%;
+  min-height: var(--control-min); border-radius: var(--radius);
+  color: var(--color-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+/* The name's ::after covers the whole row, so the whole row is one link (one link per row). */
+.room-row__name::after { content: ""; position: absolute; inset: 0; }
+.room-row:hover .room-row__name { text-decoration-thickness: 2px; }
+/* The focus ring is drawn on the row, not on the small name text. */
+.room-row__name:focus-visible { outline: none; }
+.room-row__name:focus-visible::after { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.room-row__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3);
+  margin: 0; color: var(--color-text-muted); font-size: var(--text-sm);
+}
+/* The role is text with a symbol: a filled dot for Creator, an open dot for Member (not colour alone). */
+.room-role { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; color: var(--color-text); }
+.room-role__symbol { font-size: var(--text-xs); line-height: 1; }
+.room-row--skeleton { border-bottom-color: transparent; }
+
+/* ---- Member list of the room page ---- */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.member-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.member-item__who { display: grid; gap: var(--space-1); min-width: 0; }
+.member-item__name { font-weight: 700; overflow-wrap: anywhere; }
+.member-item__login { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.member-item__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.member-item__side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.member-item .btn { min-height: var(--control-min); padding: 0 var(--space-4); }
+
+/* ---- Room page actions, the invitation panel and the link dialog (approved design, D-13) ---- */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.panel {
+  display: grid; gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.panel__status { font-weight: 600; }
+/* The link box is monospace so the token can be read and selected; it wraps, it never scrolls sideways. */
+.input--link { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.copy-row { display: grid; gap: var(--space-3); }
+.status-text {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-min);
+  color: var(--color-success); font-weight: 600; font-size: var(--text-sm);
+}
+.status-text::before { content: "\2713"; font-weight: 700; }
+
+@container (min-width: 40rem) {
+  .room-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5); }
+  .room-row__meta { justify-content: flex-end; }
+  .member-item { padding: var(--space-3) var(--space-5); }
+  .copy-row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

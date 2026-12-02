@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router';
 import type { SessionUser } from '../api/auth';
 import { PATHS } from '../app/paths';
 import { COPY } from '../auth/copy';
+import { ROOMS_COPY } from '../rooms/copy';
 
 type AppHeaderProps = {
   /** Null on a public screen, which shows the brand only. */
@@ -20,6 +21,10 @@ export function AppHeader({ user, loggingOut, onLogOut }: AppHeaderProps): React
       </Link>
       {user && (
         <nav className="app-header__nav" aria-label={COPY.mainNav}>
+          {/* Every signed-in user has rooms (REQ-R044, REQ-R054); NavLink marks the current section. */}
+          <NavLink className={({ isActive }) => (isActive ? 'link link--current' : 'link')} to={PATHS.rooms}>
+            {ROOMS_COPY.header}
+          </NavLink>
           {user.isAdmin && (
             // Current on every admin screen; NavLink adds aria-current="page".
             <NavLink className={({ isActive }) => (isActive ? 'link link--current' : 'link')} to={PATHS.admin}>

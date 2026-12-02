@@ -7,7 +7,7 @@ type TextFieldProps = {
   type: 'text' | 'password';
   value: string;
   onChange: (value: string) => void;
-  autoComplete: 'username' | 'current-password' | 'new-password' | 'given-name' | 'family-name';
+  autoComplete: 'username' | 'current-password' | 'new-password' | 'given-name' | 'family-name' | 'off';
   /** For identifiers typed as they are: no capitalisation, no spell check. */
   verbatim?: boolean;
   hint?: string;

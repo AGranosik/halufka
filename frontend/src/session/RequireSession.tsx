@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState, type ReactElement } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { invitationLink, keptLinkTo, NO_LINK } from '../app/invitationLink';
 import { loginNoticeState } from '../app/loginNotice';
 import { PATHS } from '../app/paths';
 import { GenericError } from '../components/GenericError';
@@ -71,6 +72,7 @@ export function RequireSession({ access, keepFragment = false }: RequireSessionP
       </Screen>
     );
   }
-  const to = { pathname: PATHS.login, hash: keepFragment ? location.hash : '' };
-  return <Navigate to={to} replace state={data.ended ? loginNoticeState('session-ended') : null} />;
+  const link = keepFragment ? invitationLink(location) : NO_LINK;
+  const notice = data.ended ? loginNoticeState('session-ended') : null;
+  return <Navigate to={keptLinkTo(PATHS.login, link)} replace state={notice} />;
 }

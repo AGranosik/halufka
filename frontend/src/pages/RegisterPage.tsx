@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useLocation } from 'react-router';
 import { register } from '../api/auth';
+import { invitationLink, keptLinkTo } from '../app/invitationLink';
 import { PATHS } from '../app/paths';
 import { signInTarget } from '../app/signInTarget';
 import { COPY } from '../auth/copy';
@@ -21,11 +22,11 @@ function focusField(form: HTMLFormElement | null, field: ValidationField): void 
 }
 
 export function RegisterPage(): ReactElement {
-  const { hash } = useLocation();
+  const link = invitationLink(useLocation());
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
-  const { submit, error, busy, reset } = useSignIn(register, signInTarget(hash));
+  const { submit, error, busy, reset } = useSignIn(register, signInTarget(link.hash, link.bare));
   const failure = registerFailure(error);
   const locked = busy || failure === 'rate_limited';
 
@@ -127,7 +128,7 @@ export function RegisterPage(): ReactElement {
         </form>
         <p className="card__foot">
           {COPY.haveAccount}{' '}
-          <Link className="link" to={{ pathname: PATHS.login, hash }}>
+          <Link className="link" to={keptLinkTo(PATHS.login, link)}>
             {COPY.logIn}
           </Link>
         </p>

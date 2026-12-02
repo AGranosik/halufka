@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { Link, useLocation } from 'react-router';
 import { login } from '../api/auth';
+import { invitationLink, keptLinkTo } from '../app/invitationLink';
 import { readLoginNotice } from '../app/loginNotice';
 import { PATHS } from '../app/paths';
 import { signInTarget } from '../app/signInTarget';
@@ -12,16 +13,17 @@ import { GenericError } from '../components/GenericError';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { TextField } from '../components/TextField';
+import { ROOMS_COPY } from '../rooms/copy';
 
 export function LoginPage(): ReactElement {
   const location = useLocation();
-  const { hash } = location;
+  const link = invitationLink(location);
   const state: unknown = location.state;
   const [notice, setNotice] = useState(() => readLoginNotice(state));
   const [loginName, setLoginName] = useState('');
   const [password, setPassword] = useState('');
   const passwordRef = useRef<HTMLInputElement>(null);
-  const { submit, error, busy } = useSignIn(login, signInTarget(hash));
+  const { submit, error, busy } = useSignIn(login, signInTarget(link.hash, link.bare));
   const failure = loginFailure(error);
   const locked = busy || failure === 'rate_limited';
 
@@ -55,6 +57,7 @@ export function LoginPage(): ReactElement {
     <Screen>
       <section className="card">
         <h1>{COPY.logIn}</h1>
+        {(link.hash !== '' || link.bare) && <p className="lead">{ROOMS_COPY.join.loginContext}</p>}
         {notice === 'session-ended' && <Notice kind="info">{COPY.sessionEnded}</Notice>}
         {notice === 'password-changed' && <Notice kind="success">{COPY.passwordChanged}</Notice>}
         {failure === 'wrong_details' && <Alert>{COPY.wrongDetails}</Alert>}
@@ -86,7 +89,7 @@ export function LoginPage(): ReactElement {
         </form>
         <p className="card__foot">
           {COPY.noAccountYet}{' '}
-          <Link className="link" to={{ pathname: PATHS.register, hash }}>
+          <Link className="link" to={keptLinkTo(PATHS.register, link)}>
             {COPY.createAnAccount}
           </Link>
         </p>

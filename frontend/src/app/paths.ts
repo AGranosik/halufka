@@ -15,3 +15,7 @@ export const PATHS = {
 export function adminUserPath(userId: number): string {
   return PATHS.adminUser.replace(':userId', String(userId));
 }
+
+export function roomPath(roomId: number): string {
+  return PATHS.room.replace(':roomId', String(roomId));
+}

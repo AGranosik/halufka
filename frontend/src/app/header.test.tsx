@@ -66,6 +66,8 @@ describe('header', () => {
     await user.tab();
     expect(banner().getByRole('link', { name: 'halufka' })).toHaveFocus();
     await user.tab();
+    expect(banner().getByRole('link', { name: 'Rooms' })).toHaveFocus();
+    await user.tab();
     expect(banner().getByRole('link', { name: 'Admin' })).toHaveFocus();
     await user.tab();
     expect(banner().getByRole('button', { name: 'Log out' })).toHaveFocus();
