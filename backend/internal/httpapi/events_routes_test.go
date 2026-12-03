@@ -22,10 +22,11 @@ import (
 // Like the service, a write refused for its membership or its creator check returns err
 // before it reads the body (REQ-E076); bodyRead records whether a write read its body.
 type fakeEvents struct {
-	err      error
-	joined   bool
-	calls    []string
-	bodyRead bool
+	err           error
+	joined        bool
+	viewerRemoved bool
+	calls         []string
+	bodyRead      bool
 }
 
 func (f *fakeEvents) record(format string, args ...any) {
@@ -76,7 +77,7 @@ func (f *fakeEvents) Page(_ context.Context, userID, roomID, eventID int64) (eve
 		return events.EventPage{}, f.err
 	}
 	return events.EventPage{
-		Event: sampleEvent(), IsCreator: true, IsParticipant: true,
+		Event: sampleEvent(), IsCreator: true, IsParticipant: true, ViewerRemoved: f.viewerRemoved,
 		Participants: []events.Participant{{UserID: userID, Login: loginUser, Name: "Anna", Surname: "Kovacs", Role: events.RoleCreator}},
 	}, nil
 }
@@ -184,6 +185,7 @@ func TestEventRoutesStatusesAndBodies(t *testing.T) {
 		target  string
 		body    string
 		joined  bool
+		removed bool
 		fail    string
 		status  int
 		code    string
@@ -213,8 +215,10 @@ func TestEventRoutesStatusesAndBodies(t *testing.T) {
 			calls:   []string{"list user=2 room=5"}},
 		{name: "list by a non-member is not_found", method: http.MethodGet, target: room, fail: "not_found", status: http.StatusNotFound, code: "not_found"},
 		{name: "the page answers 200 with the flags and the participants", method: http.MethodGet, target: event, status: http.StatusOK,
-			contain: `"isCreator":true,"isParticipant":true,"participants":[{"userId":2,"login":"alice_01","name":"Anna","surname":"Kovacs","isCreator":true}]`,
+			contain: `"isCreator":true,"isParticipant":true,"viewerRemoved":false,"participants":[{"userId":2,"login":"alice_01","name":"Anna","surname":"Kovacs","isCreator":true}]`,
 			calls:   []string{"page user=2 room=5 event=7"}},
+		{name: "the page of a removed caller answers viewerRemoved true (REQ-E021)", method: http.MethodGet, target: event, removed: true, status: http.StatusOK,
+			contain: `"isParticipant":true,"viewerRemoved":true,"participants":`, calls: []string{"page user=2 room=5 event=7"}},
 		{name: "a deleted page is not_found", method: http.MethodGet, target: event, fail: "not_found", status: http.StatusNotFound, code: "not_found"},
 		{name: "edit answers 200 with the event", method: http.MethodPatch, target: event, body: `{"maximumUsers":6}`,
 			status: http.StatusOK, contain: `"id":7`, calls: []string{"edit user=2 room=5 event=7"}},
@@ -254,7 +258,7 @@ func TestEventRoutesStatusesAndBodies(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			fake := &fakeEvents{joined: tt.joined}
+			fake := &fakeEvents{joined: tt.joined, viewerRemoved: tt.removed}
 			if tt.fail != "" {
 				fake.err = eventErrorFor(tt.fail)
 			}

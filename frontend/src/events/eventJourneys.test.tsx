@@ -183,7 +183,7 @@ describe('journeys of the events feature', () => {
     const api = stubApi({
       [ME]: userReply(USER),
       [roomRoute(3)]: roomReply(ROOM_AS_MEMBER),
-      [EVENT_URL]: reply(200, eventPage({ participants: [PETER, MIRA, BEN] })),
+      [EVENT_URL]: reply(200, eventPage({ participants: [PETER, MIRA, BEN], viewerRemoved: true })),
       [JOIN_URL]: errorReply(404, 'not_found'),
     });
     renderApp('/rooms/3/events/21');
@@ -202,7 +202,10 @@ describe('journeys of the events feature', () => {
     stubApi({
       [ME]: userReply(USER),
       [roomRoute(3)]: roomReply(ROOM_AS_MEMBER),
-      [EVENT_URL]: [reply(200, eventPage({ participants: [PETER, MIRA, BEN] })), errorReply(404, 'not_found')],
+      [EVENT_URL]: [
+        reply(200, eventPage({ participants: [PETER, MIRA, BEN], viewerRemoved: true })),
+        errorReply(404, 'not_found'),
+      ],
       [JOIN_URL]: errorReply(404, 'not_found'),
     });
     renderApp('/rooms/3/events/21');

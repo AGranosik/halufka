@@ -19,6 +19,7 @@ const PAGE = {
   participantCount: 1,
   isCreator: false,
   isParticipant: false,
+  viewerRemoved: false,
   participants: [],
 };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';

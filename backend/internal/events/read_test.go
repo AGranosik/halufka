@@ -119,3 +119,77 @@ func TestPage(t *testing.T) {
 		}
 	})
 }
+
+// TestPageViewerRemoved covers the viewerRemoved flag of EV3 (REQ-E021, REQ-E081): it is true
+// only when the caller has no counted participation and the row with the latest joined_at
+// ended as removed. Anna is an active member in every case.
+func TestPageViewerRemoved(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		seed func(store *fakeStore, party int64)
+		want bool
+	}{
+		{
+			name: "the latest row ended as removed gives true (REQ-E021)",
+			seed: func(s *fakeStore, party int64) {
+				s.seedRow(party, userAnna, testNow.Add(-time.Hour), events.EndRemoved)
+			},
+			want: true,
+		},
+		{
+			name: "a rejoined user with a new open row gives false (REQ-E081)",
+			seed: func(s *fakeStore, party int64) {
+				s.seedRow(party, userAnna, testNow.Add(-2*time.Hour), events.EndRemoved)
+				s.seedRow(party, userAnna, testNow.Add(-time.Minute), "")
+			},
+			want: false,
+		},
+		{
+			name: "a user who left by themselves gives false (REQ-E024)",
+			seed: func(s *fakeStore, party int64) {
+				s.seedRow(party, userAnna, testNow.Add(-time.Hour), events.EndLeft)
+			},
+			want: false,
+		},
+		{
+			name: "a user who never participated gives false",
+			seed: func(*fakeStore, int64) {},
+			want: false,
+		},
+		{
+			name: "a counted participation gives false, even when the latest row ended as removed",
+			seed: func(s *fakeStore, party int64) {
+				s.seedRow(party, userAnna, testNow.Add(-2*time.Hour), "")
+				s.seedRow(party, userAnna, testNow.Add(-time.Hour), events.EndRemoved)
+			},
+			want: false,
+		},
+		{
+			name: "the latest row is the one with the latest joined_at, not the last inserted",
+			seed: func(s *fakeStore, party int64) {
+				s.seedRow(party, userAnna, testNow.Add(-time.Hour), events.EndLeft)
+				s.seedRow(party, userAnna, testNow.Add(-3*time.Hour), events.EndRemoved)
+			},
+			want: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			store := newFakeStore()
+			party := store.seedEvent("Party", futureTime, 5, userCreator)
+			tt.seed(store, party)
+			svc, _ := newService(store, testNow)
+
+			page, err := svc.Page(t.Context(), userAnna, roomLive, party)
+			if err != nil {
+				t.Fatalf("Page: unexpected error: %v", err)
+			}
+			if page.ViewerRemoved != tt.want {
+				t.Fatalf("ViewerRemoved = %t, want %t (IsParticipant %t)", page.ViewerRemoved, tt.want, page.IsParticipant)
+			}
+		})
+	}
+}

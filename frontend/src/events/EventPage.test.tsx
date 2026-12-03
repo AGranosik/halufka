@@ -116,6 +116,48 @@ describe('event page for a member who has not joined (REQ-E067, REQ-E068)', () =
     expect(api.count(JOIN_URL)).toBe(0);
   });
 
+  it('shows Join event disabled with the reason on a full event for a viewer who was not removed (viewerRemoved false)', async () => {
+    const { api, user } = openEvent({
+      page: { maximumUsers: 3, participants: [PETER, MIRA, BEN], viewerRemoved: false },
+    });
+    await heading();
+
+    const join = button('Join event');
+    expect(join).toHaveAttribute('aria-disabled', 'true');
+    expect(join).toHaveAccessibleDescription('This event is full.');
+    await user.click(join);
+    expect(api.count(JOIN_URL)).toBe(0);
+  });
+
+  it.each([
+    ['full', { maximumUsers: 3, participants: [PETER, MIRA, BEN] }],
+    ['passed', { startsAt: PAST, participants: [PETER] }],
+  ])(
+    'keeps Join event enabled on a %s event for a removed viewer, and shows the removed alert after the re-read loads (REQ-E021)',
+    async (_state, state) => {
+      const { api, user } = openEvent({
+        page: { ...state, viewerRemoved: true },
+        join: errorReply(404, 'not_found'),
+      });
+      await heading();
+
+      const join = button('Join event');
+      expect(join).toBeEnabled();
+      expect(join).not.toHaveAttribute('aria-disabled', 'true');
+      expect(screen.queryByText('This event is full.')).not.toBeInTheDocument();
+      expect(screen.queryByText('This event has passed. You can no longer join it.')).not.toBeInTheDocument();
+
+      await user.click(join);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent('You cannot join this event again.');
+      expect(alert).toHaveTextContent('The event creator removed you from it. You can still see the event and its participants.');
+      expect(api.count(JOIN_URL)).toBe(1);
+      expect(api.count(EVENT_URL)).toBe(2);
+      expect(button('Join event')).toBeEnabled();
+    },
+  );
+
   it('shows Joining... and sends no second join while the join is sent', async () => {
     const held = heldReply(reply(200, { eventId: 21, name: 'Board game night', joined: true }));
     const { api, user } = openEvent({ page: { participants: [PETER] }, join: held.handler });

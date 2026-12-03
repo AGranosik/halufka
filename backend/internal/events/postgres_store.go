@@ -102,6 +102,14 @@ SELECT EXISTS (
     SELECT 1 FROM event_participations
     WHERE event_id = $1 AND user_id = $2 AND end_reason = 'removed')`
 
+	// latestEndReasonSQL reads the row with the latest joined_at; a tie goes to the later row ID.
+	latestEndReasonSQL = `
+SELECT COALESCE(p.end_reason, '')
+FROM event_participations p
+WHERE p.event_id = $1 AND p.user_id = $2
+ORDER BY p.joined_at DESC, p.id DESC
+LIMIT 1`
+
 	seatsSQL = `
 SELECT count(*)
 FROM event_participations p
@@ -223,6 +231,15 @@ func (t pgTx) Removed(ctx context.Context, eventID, userID int64) (bool, error) 
 		return false, fmt.Errorf("reading removal: %w", err)
 	}
 	return removed, nil
+}
+
+func (t pgTx) LatestEndReason(ctx context.Context, eventID, userID int64) (EndReason, error) {
+	var reason string
+	err := t.tx.QueryRow(ctx, latestEndReasonSQL, eventID, userID).Scan(&reason)
+	if err != nil {
+		return "", readError("reading latest participation", err)
+	}
+	return EndReason(reason), nil
 }
 
 func (t pgTx) Seats(ctx context.Context, eventID int64) (int, error) {

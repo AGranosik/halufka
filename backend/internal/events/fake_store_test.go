@@ -169,6 +169,16 @@ func (f *fakeStore) seedEnded(eventID, userID int64, reason events.EndReason) {
 	})
 }
 
+// seedRow adds a participant row of eventID that joined at joinedAt, in insertion order. An
+// empty reason leaves the row open; any other reason ends it at testNow (REQ-E077).
+func (f *fakeStore) seedRow(eventID, userID int64, joinedAt time.Time, reason events.EndReason) {
+	p := fakePart{eventID: eventID, userID: userID, role: events.RoleParticipant, joinedAt: joinedAt}
+	if reason != "" {
+		p.ended, p.endedAt, p.reason = true, testNow, reason
+	}
+	f.data.parts = append(f.data.parts, p)
+}
+
 // softDeleteUser marks the account as soft-deleted (auth REQ-020).
 func (f *fakeStore) softDeleteUser(userID int64) {
 	u := f.data.users[userID]
@@ -354,6 +364,25 @@ func (t fakeTx) Removed(_ context.Context, eventID, userID int64) (bool, error) 
 		}
 	}
 	return false, nil
+}
+
+// LatestEndReason returns the end reason of the row of userID in eventID with the latest
+// joined_at. A tie goes to the row inserted later, as the store orders by ID too. It returns
+// an empty reason for an open row, and ErrNotFound when the user has no row.
+func (t fakeTx) LatestEndReason(_ context.Context, eventID, userID int64) (events.EndReason, error) {
+	latest := -1
+	for i, p := range t.d().parts {
+		if p.eventID != eventID || p.userID != userID {
+			continue
+		}
+		if latest < 0 || !p.joinedAt.Before(t.d().parts[latest].joinedAt) {
+			latest = i
+		}
+	}
+	if latest < 0 {
+		return "", events.ErrNotFound
+	}
+	return t.d().parts[latest].reason, nil
 }
 
 func (t fakeTx) Seats(_ context.Context, eventID int64) (int, error) {

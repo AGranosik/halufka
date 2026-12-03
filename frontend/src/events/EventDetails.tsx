@@ -158,6 +158,7 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
             isParticipant={event.isParticipant}
             passed={passed}
             full={full}
+            viewerRemoved={event.viewerRemoved}
             joinPending={join.isPending}
             joinAlert={joinAlert}
             leavePending={leave.isPending}

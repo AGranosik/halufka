@@ -35,11 +35,13 @@ type EditInput struct {
 	MaximumUsers *int
 }
 
-// EventPage is the event page as one member sees it (EV3, REQ-E067).
+// EventPage is the event page as one member sees it (EV3, REQ-E067). ViewerRemoved is true
+// only when the caller has no counted participation and was removed from the event (REQ-E021).
 type EventPage struct {
 	Event         Event
 	IsCreator     bool
 	IsParticipant bool
+	ViewerRemoved bool
 	Participants  []Participant
 }
 
@@ -141,7 +143,8 @@ func (s *Service) Page(ctx context.Context, userID, roomID, eventID int64) (Even
 		out = EventPage{Event: ev, Participants: parts}
 		p, err := tx.CountedParticipation(ctx, eventID, userID)
 		if errors.Is(err, ErrNotFound) {
-			return nil
+			out.ViewerRemoved, err = removedFromEvent(ctx, tx, eventID, userID)
+			return err
 		}
 		if err != nil {
 			return err
@@ -154,6 +157,21 @@ func (s *Service) Page(ctx context.Context, userID, roomID, eventID int64) (Even
 		return EventPage{}, fmt.Errorf("reading event: %w", err)
 	}
 	return out, nil
+}
+
+// removedFromEvent reports whether userID was removed from eventID: the participation row with
+// the latest joined_at ended as removed (REQ-E021). It is called only for a user with no counted
+// participation (REQ-E081). A user who never participated, who left by themselves, or whose latest
+// row is open (a rejoin) is not removed.
+func removedFromEvent(ctx context.Context, tx Tx, eventID, userID int64) (bool, error) {
+	reason, err := tx.LatestEndReason(ctx, eventID, userID)
+	if errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return reason == EndRemoved, nil
 }
 
 // Edit changes the name, the time or the maximum of an event. Only its creator may

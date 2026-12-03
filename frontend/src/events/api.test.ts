@@ -20,7 +20,7 @@ const EVENT = { id: 21, name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximum
 const RECORD = { ...EVENT, roomId: 3 };
 const HOST = { userId: 1, login: 'peter.h', name: 'Peter', surname: 'Hall', isCreator: true };
 const GUEST = { userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', isCreator: false };
-const PAGE = { ...RECORD, isCreator: false, isParticipant: true, participants: [HOST, GUEST] };
+const PAGE = { ...RECORD, isCreator: false, isParticipant: true, viewerRemoved: false, participants: [HOST, GUEST] };
 const DRAFT = { name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4 };
 const JOIN = { eventId: 21, name: 'Padel', joined: true };
 
@@ -206,7 +206,17 @@ describe('getEvent (EV3)', () => {
     await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({ ok: true, data: PAGE });
   });
 
+  it('returns viewerRemoved true for a viewer who was removed from the event', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...PAGE, isParticipant: false, viewerRemoved: true })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({
+      ok: true,
+      data: { viewerRemoved: true, isParticipant: false },
+    });
+  });
+
   it.each([
+    ['no viewerRemoved flag', { viewerRemoved: undefined }],
+    ['a viewerRemoved that is not a boolean', { viewerRemoved: 'yes' }],
     ['a caller flag that is not a boolean', { isParticipant: 'yes' }],
     [
       'a participant with no login',

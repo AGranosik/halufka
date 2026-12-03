@@ -21,6 +21,7 @@ const EVENT: EventPage = {
   participantCount: 1,
   isCreator: true,
   isParticipant: true,
+  viewerRemoved: false,
   participants: [],
 };
 

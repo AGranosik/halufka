@@ -28,10 +28,15 @@ export type EventParticipant = {
   isCreator: boolean;
 };
 
-/** The event page (EV3). `isCreator` and `isParticipant` describe the caller. */
+/**
+ * The event page (EV3). `isCreator`, `isParticipant` and `viewerRemoved` describe the caller.
+ * `viewerRemoved` is true when the caller was removed from the event, so a join is refused with 404
+ * (REQ-E021); the page keeps Join enabled for that caller even when the event is full or past.
+ */
 export type EventPage = EventRecord & {
   isCreator: boolean;
   isParticipant: boolean;
+  viewerRemoved: boolean;
   participants: EventParticipant[];
 };
 
@@ -102,12 +107,18 @@ function decodeParticipant(value: unknown): EventParticipant | undefined {
 function decodePage(value: unknown): EventPage | undefined {
   if (!isRecord(value)) return undefined;
   const record = decodeRecord(value);
-  const { isCreator, isParticipant } = value;
+  const { isCreator, isParticipant, viewerRemoved } = value;
   const participants = decodeList(value.participants, decodeParticipant);
-  if (record === undefined || !isBoolean(isCreator) || !isBoolean(isParticipant) || participants === undefined) {
+  if (
+    record === undefined ||
+    !isBoolean(isCreator) ||
+    !isBoolean(isParticipant) ||
+    !isBoolean(viewerRemoved) ||
+    participants === undefined
+  ) {
     return undefined;
   }
-  return { ...record, isCreator, isParticipant, participants };
+  return { ...record, isCreator, isParticipant, viewerRemoved, participants };
 }
 
 function decodeJoin(value: unknown): EventJoin | undefined {

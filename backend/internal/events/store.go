@@ -63,6 +63,10 @@ type Tx interface {
 	// Removed reports whether userID has a participation of eventID that ended as removed,
 	// which blocks a join again (REQ-E021).
 	Removed(ctx context.Context, eventID, userID int64) (bool, error)
+	// LatestEndReason returns the end reason of the participation row of userID in eventID with
+	// the latest joined_at (the order is spec writer's derivation for EV3). It returns an empty
+	// reason when that row is open, and ErrNotFound when the user has no row.
+	LatestEndReason(ctx context.Context, eventID, userID int64) (EndReason, error)
 	// Seats returns the number of counted participations of eventID (REQ-E006, REQ-E081).
 	Seats(ctx context.Context, eventID int64) (int, error)
 	// Participants returns the counted participations of eventID, in the order of REQ-E067:

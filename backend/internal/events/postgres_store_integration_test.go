@@ -283,4 +283,25 @@ func TestPostgresStoreMembershipAndRules(t *testing.T) {
 			t.Fatalf("listed events = %v, want %v", ids, want)
 		}
 	})
+
+	t.Run("viewerRemoved follows the latest row: a removed latest row gives true, and a rejoin with a new open row gives false (REQ-E021, REQ-E081)", func(t *testing.T) {
+		t.Parallel()
+		svc := events.NewService(s, func() time.Time { return dbNow }, nil)
+		eventID := insertEventRow(t, pool, roomID, "Viewer")
+		insertRow(t, pool, eventID, creator, "creator", dbNow, nil, nil)
+		removedAt := dbNow.Add(-time.Hour)
+		removed := "removed"
+		insertRow(t, pool, eventID, anna, "participant", dbNow.Add(-2*time.Hour), &removedAt, &removed)
+
+		page, err := svc.Page(t.Context(), anna, roomID, eventID)
+		if err != nil || !page.ViewerRemoved || page.IsParticipant {
+			t.Fatalf("Page of the removed Anna = %+v, %v; want viewerRemoved true and no participation", page, err)
+		}
+
+		insertRow(t, pool, eventID, anna, "participant", dbNow, nil, nil)
+		page, err = svc.Page(t.Context(), anna, roomID, eventID)
+		if err != nil || page.ViewerRemoved || !page.IsParticipant {
+			t.Fatalf("Page of the rejoined Anna = %+v, %v; want viewerRemoved false and a participation", page, err)
+		}
+	})
 }

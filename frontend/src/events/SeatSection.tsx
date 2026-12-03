@@ -7,6 +7,8 @@ type SeatSectionProps = {
   isParticipant: boolean;
   passed: boolean;
   full: boolean;
+  /** A removed viewer (EV3 viewerRemoved, REQ-E021): Join stays enabled on a full or past event. */
+  viewerRemoved: boolean;
   joinPending: boolean;
   /** The alert above Join: the removed-participant text, or a join that failed. */
   joinAlert: { title?: string; text: string } | null;
@@ -32,10 +34,19 @@ export function SeatSection(props: SeatSectionProps): ReactElement {
   );
 }
 
-/** Join event (primary). Full (REQ-E018) or passed (REQ-E020) is refused; the passed reason comes first. */
-function JoinControl({ passed, full, joinPending, joinAlert, onJoin }: SeatSectionProps): ReactElement {
+/**
+ * Join event (primary). Full (REQ-E018) or passed (REQ-E020) is refused; the passed reason comes first.
+ * A removed viewer is not refused on either: the press goes to the server, which answers 404 (REQ-E021).
+ */
+function JoinControl({ passed, full, viewerRemoved, joinPending, joinAlert, onJoin }: SeatSectionProps): ReactElement {
   const reasonId = useId();
-  const reason = passed ? EVENTS_COPY.reason.joinPassed : full ? EVENTS_COPY.reason.full : null;
+  const reason = viewerRemoved
+    ? null
+    : passed
+      ? EVENTS_COPY.reason.joinPassed
+      : full
+        ? EVENTS_COPY.reason.full
+        : null;
 
   function press(): void {
     if (reason === null) onJoin();

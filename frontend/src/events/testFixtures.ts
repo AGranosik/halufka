@@ -56,6 +56,7 @@ type PageOptions = {
   maximumUsers?: number;
   isCreator?: boolean;
   isParticipant?: boolean;
+  viewerRemoved?: boolean;
   participants?: EventParticipant[];
   participantCount?: number;
 };
@@ -72,6 +73,7 @@ export function eventPage(options: PageOptions = {}): EventPage {
     participantCount: options.participantCount ?? participants.length,
     isCreator: options.isCreator ?? false,
     isParticipant: options.isParticipant ?? false,
+    viewerRemoved: options.viewerRemoved ?? false,
     participants,
   };
 }

@@ -149,6 +149,7 @@ type eventPageJSON struct {
 	eventJSON
 	IsCreator     bool              `json:"isCreator"`
 	IsParticipant bool              `json:"isParticipant"`
+	ViewerRemoved bool              `json:"viewerRemoved"`
 	Participants  []participantJSON `json:"participants"`
 }
 
@@ -235,6 +236,7 @@ func (rt eventRoutes) page(w http.ResponseWriter, r *http.Request) {
 		eventJSON:     toEventJSON(p.Event, roomID),
 		IsCreator:     p.IsCreator,
 		IsParticipant: p.IsParticipant,
+		ViewerRemoved: p.ViewerRemoved,
 		Participants:  parts,
 	})
 }
