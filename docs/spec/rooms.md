@@ -32,7 +32,7 @@ Out of scope (round 1, answer 2):
 - anything not listed in the in-scope list above.
 
 Later phases (round 1, answer 3): none.
-Events and file interfaces: none (round 2, item 1).
+File interfaces: none (round 2, item 1). Events: removed from this list on 2026-12-03, see section 13.
 
 ## 3. Users and roles
 - Visitor (not signed in): a visitor who opens an invitation link sees the login screen first, and the link is checked after login, and after registration (round 2, item 13; REQ-R008; checkpoint 2 ACCEPT-F2; the link and its fragment are kept through both, ANSWER-R78). The room name is not shown before login (round 1, answer 9). A visitor is never told whether a link is valid (round 2, item 13). A visitor cannot create or join a room (round 1, answer 4).
@@ -248,7 +248,7 @@ Storage: PostgreSQL (REQ-R037). Existing data: none (REQ-R038). Retention: no pu
 - Prefix: `/api/v1` (round 2, item 1; repo: backend/internal/httpapi/router.go; auth REQ-054).
 - Format: JSON request and response bodies. Field names are camelCase, as in the error envelope (repo: backend/internal/httpapi/envelope.go).
 - Error envelope: `{ "error": { "code", "message", "requestId" } }` (repo: backend/internal/httpapi/envelope.go).
-- Events and file interfaces: none (round 2, item 1).
+- File interfaces: none (round 2, item 1). Events: see docs/spec/events.md.
 - Routes, methods and paths: round 2, item 1 (accepted). The field names and the response shapes below are the spec writer's refinement of item 1, which asked for the details to be refined. Success statuses: REQ-R071 (round 4 OQ-R63 for R7 to R11).
 - All routes need a signed-in user. Without a valid session: HTTP 401 unauthenticated (REQ-R048).
 - Data-changing routes R1, R4, R5, R6, R7, R8 and R9, and the invitation routes R10 and R11, need the Origin check (REQ-R033; round 3 OQ-R58(a)).
@@ -349,7 +349,7 @@ Texts the UI design step must provide (round 2, item 15: messages are written in
 
 ## 10. Acceptance criteria
 Sign-off: the user signs off the feature (round 1 answer 40).
-Smoke test (round 1 answer 40; round 2 items 26, 27): runs over HTTPS (REQ-R045), creates its own accounts and rooms with unique names through the API (REQ-R066), each request has a 10-second timeout (REQ-R045), and covers the six cases of AC-R027.
+Smoke test (round 1 answer 40; round 2 items 26, 27): runs over HTTPS (REQ-R045), creates its own accounts and rooms with unique names through the API (REQ-R066), each request has a 10-second timeout (REQ-R045), and covers the six cases of AC-R027. The events cases run in the same test; see docs/spec/events.md, REQ-E061 and AC-E026.
 
 Each criterion is blocked by the open questions in brackets. Do not verify a criterion until its brackets are closed.
 
@@ -379,7 +379,7 @@ Each criterion is blocked by the open questions in brackets. Do not verify a cri
 - AC-R024 (REQ-R057, REQ-R025, ANSWER-R73): Given a room with one free seat under the 50-member cap, When two users join at the same moment, Then no serialising lock is used, and one of these two outcomes is accepted for v1: both joins pass the cap check, and the room holds 51 members; or one join passes and the other is refused with HTTP 409 and "This room is full.".
 - AC-R025 (REQ-R056, REQ-R064): Given a form is being submitted, When the user looks at its submit button, Then the button is disabled. Given a multi-step action that fails part way (for example, creating a new link fails after the old link is revoked), When it fails, Then nothing changes and the user sees an error.
 - AC-R026 (REQ-R042, REQ-R037, REQ-R038, REQ-R067, REQ-R068, REQ-R070, REQ-R077, ACCEPT-B9, ANSWER-R76, ANSWER-AC-R026): Given the migrations of this feature are applied to a database that has the auth tables, Then only new tables are added, no existing table is changed, no down step exists, every foreign key is ON DELETE RESTRICT, every foreign key column has a plain index, the partial unique index of REQ-R077 exists on room_memberships, and no hard delete is part of the feature. Given a room with one creator row in room_memberships, When a second row with role creator is inserted for the same room, Then the insert is refused by the one-creator partial unique index (ACCEPT-B9; ANSWER-R76; ANSWER-AC-R026).
-- AC-R027 (REQ-R045, REQ-R066, round 1 answer 40): Given the rooms smoke test run over HTTPS against the local Docker Compose stack, Then it runs these cases in order, each request within 10 seconds: (1) create a room (AC-R001); (2) create an invitation link, HTTP 201 (AC-R002); (3) a second user joins by the link, HTTP 200 with joined true (AC-R004); (4) a user is in two rooms (AC-R006); (5) a dead link (a revoked link) is refused with HTTP 404 invitation_not_valid at the check call R10 (AC-R008); (6) a member leaves, with HTTP 204 (AC-R012).
+- AC-R027 (REQ-R045, REQ-R066, round 1 answer 40): Given the rooms smoke test run over HTTPS against the local Docker Compose stack, Then it runs these cases in order, each request within 10 seconds: (1) create a room (AC-R001); (2) create an invitation link, HTTP 201 (AC-R002); (3) a second user joins by the link, HTTP 200 with joined true (AC-R004); (4) a user is in two rooms (AC-R006); (5) a dead link (a revoked link) is refused with HTTP 404 invitation_not_valid at the check call R10 (AC-R008); (6) a member leaves, with HTTP 204 (AC-R012). The events cases are in docs/spec/events.md, REQ-E061 and AC-E026.
 - AC-R028 (REQ-R010, REQ-R028 to REQ-R031): Given a user who is not a member of room R, When the user asks for the room page or the member list of R, Then HTTP 404 is returned and no member list is returned.
 - AC-R029 (REQ-R054): Given the admin account, When it asks for a room it is not a member of, Then HTTP 404 is returned; and the admin's rooms list shows only the rooms the admin is a member of.
 - AC-R030 (REQ-R019): Given the configured base address is https://localhost:3443 (the default), When the creator creates a link, Then the url starts with https://localhost:3443# whatever address the request came from.
@@ -583,3 +583,10 @@ Closed in round 2 (accepted recommendations; see section 13): OQ-R-A, OQ-R-B, OQ
   - Limitation 2 (burst of join-failure attempts can pass the limit of 5 failures per window): section 3. REQ-R034 is not changed.
   - Limitation 3 (join racing a room delete can add an active membership row): section 3. REQ-R051 is not changed.
   - Limitation 4 (invitation base address with an empty fragment or query): section 3. REQ-R019 and the config rule are not changed.
+- 2026-12-03, events round 2 (user answer, relayed by the orchestrator, verbatim: "it's all good. proceed"; acceptance of item OQ-E2, option (b), of .orchestrator/events-recommendations.md; source of the change: user, 2026-12-03). Change made:
+  - Section 2, the line that listed "Events and file interfaces: none (round 2, item 1)." now reads "File interfaces: none (round 2, item 1). Events: removed from this list on 2026-12-03, see section 13." Events are specified in docs/spec/events.md. No REQ or AC of this file was changed, and no REQ or AC number or wording was changed.
+  - Not changed by this entry (the instruction of 2026-12-03 was to change nothing else in this file): the Status line, the Sources line, section 7.1 (the line "Events and file interfaces: none (round 2, item 1)."), and section 10 (AC-R027, the rooms smoke test, which does not list the event cases; the event cases are recorded in docs/spec/events.md, REQ-E061).
+- 2026-12-03, events (user answer, verbatim: "go with recommendations for questions, save work and commit"; source: user, 2026-12-03, "go with recommendations for questions, save work and commit" (recommendation: wording pointers only)). Changes made, wording pointers only; no REQ, no AC number, no status and no decision is changed:
+  - a. Section 7.1: the line "Events and file interfaces: none (round 2, item 1)." now reads "File interfaces: none (round 2, item 1). Events: see docs/spec/events.md."
+  - b. Section 10, the smoke test paragraph: one sentence added at its end, "The events cases run in the same test; see docs/spec/events.md, REQ-E061 and AC-E026." The rest of the paragraph is unchanged.
+  - c. AC-R027: the six rooms cases are unchanged; one sentence added at its end, "The events cases are in docs/spec/events.md, REQ-E061 and AC-E026."
