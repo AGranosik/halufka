@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka events - 02 Create event (/rooms/{id}/events/new)</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>/* Specimen page only: long route titles wrap at 360 px. */ .doc-section { grid-template-columns: minmax(0, 1fr); } .doc h1, .doc p, .doc h2 { overflow-wrap: anywhere; }</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>02 Create event (route /rooms/{id}/events/new)</h1>
+    <p>One form, three fields with visible labels (REQ-E041): Name, Date and time, Maximum users. The fields start empty, with no default value (open item 7, D-E7 for the time). Checks run before submit for the name, the time and the maximum (REQ-E075). One primary action: Create event. Cancel goes back to the room page.</p>
+    <p>States: default, name empty, name too long, name character not allowed, time missing, time in the past, maximum out of range, create failed (values kept), network error (values kept), server error (5xx), busy. A non-member of the room sees the rooms page "This room is not available." (screen 06 of rooms, REUSED).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 11: default, empty fields</p>
+    <p class="specimen__note">Each field has its hint. The time hint names the viewer's time zone (open item 3, shown). The time is a native date and time input at one-minute steps (REQ-E010).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c1-n">Name</label><input class="input" id="c1-n" name="name" type="text" autocomplete="off" aria-describedby="c1-nh"><p class="field__hint" id="c1-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c1-t">Date and time</label><input class="input" id="c1-t" name="startsAt" type="datetime-local" aria-describedby="c1-th"><p class="field__hint" id="c1-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c1-m">Maximum users</label><input class="input" id="c1-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" aria-describedby="c1-mh"><p class="field__hint" id="c1-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 11: name empty (error)</p>
+    <p class="specimen__note">The error sits under the field, with an icon and text (not colour alone). The field gets aria-invalid and the 2 px border. The other values are kept.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field field--invalid"><label class="field__label" for="c2-n">Name</label><input class="input" id="c2-n" name="name" type="text" autocomplete="off" aria-invalid="true" aria-describedby="c2-ne c2-nh"><p class="field__error" id="c2-ne">Enter an event name.</p><p class="field__hint" id="c2-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c2-t">Date and time</label><input class="input" id="c2-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c2-th"><p class="field__hint" id="c2-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c2-m">Maximum users</label><input class="input" id="c2-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c2-mh"><p class="field__hint" id="c2-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 11: name longer than 50 characters (error)</p>
+    <p class="specimen__note">The message says the limit and the count, so the user sees how much to remove. The count is the real character count of the value shown.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field field--invalid"><label class="field__label" for="c3-n">Name</label><input class="input" id="c3-n" name="name" type="text" value="Board game night with the whole street and their five dogs" autocomplete="off" aria-invalid="true" aria-describedby="c3-ne c3-nh"><p class="field__error" id="c3-ne">Use 50 characters or fewer. This name has 58.</p><p class="field__hint" id="c3-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c3-t">Date and time</label><input class="input" id="c3-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c3-th"><p class="field__hint" id="c3-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c3-m">Maximum users</label><input class="input" id="c3-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c3-mh"><p class="field__hint" id="c3-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 11: name character not allowed (error)</p>
+    <p class="specimen__note">The message names the fix: remove the characters, and lists the allowed ones.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field field--invalid"><label class="field__label" for="c4-n">Name</label><input class="input" id="c4-n" name="name" type="text" value="Board game # night" autocomplete="off" aria-invalid="true" aria-describedby="c4-ne c4-nh"><p class="field__error" id="c4-ne">Remove the characters that are not allowed. Use letters, digits, spaces and . , ! ? ' - ( ) &amp; :.</p><p class="field__hint" id="c4-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c4-t">Date and time</label><input class="input" id="c4-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c4-th"><p class="field__hint" id="c4-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c4-m">Maximum users</label><input class="input" id="c4-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c4-mh"><p class="field__hint" id="c4-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 11: time missing (error)</p>
+    <p class="specimen__note">The browser has no value for the field, so the message asks for one.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c5-n">Name</label><input class="input" id="c5-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="c5-nh"><p class="field__hint" id="c5-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field field--invalid"><label class="field__label" for="c5-t">Date and time</label><input class="input" id="c5-t" name="startsAt" type="datetime-local" aria-invalid="true" aria-describedby="c5-te c5-th"><p class="field__error" id="c5-te">Enter a date and time.</p><p class="field__hint" id="c5-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c5-m">Maximum users</label><input class="input" id="c5-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c5-mh"><p class="field__hint" id="c5-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 11: time in the past (error)</p>
+    <p class="specimen__note">Past, or equal to now. The time hint stays under the error, so the zone is still visible.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c6-n">Name</label><input class="input" id="c6-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="c6-nh"><p class="field__hint" id="c6-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field field--invalid"><label class="field__label" for="c6-t">Date and time</label><input class="input" id="c6-t" name="startsAt" type="datetime-local" value="2026-11-28T09:00" aria-invalid="true" aria-describedby="c6-te c6-th"><p class="field__error" id="c6-te">Choose a time in the future.</p><p class="field__hint" id="c6-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c6-m">Maximum users</label><input class="input" id="c6-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c6-mh"><p class="field__hint" id="c6-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 11: maximum out of range (error)</p>
+    <p class="specimen__note">Only whole numbers from 2 to 50 are accepted. The message gives the range.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c7-n">Name</label><input class="input" id="c7-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="c7-nh"><p class="field__hint" id="c7-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c7-t">Date and time</label><input class="input" id="c7-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c7-th"><p class="field__hint" id="c7-th">In your time zone, CET.</p></div>
+              <div class="field field--invalid"><label class="field__label" for="c7-m">Maximum users</label><input class="input" id="c7-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="60" aria-invalid="true" aria-describedby="c7-me c7-mh"><p class="field__error" id="c7-me">Enter a number from 2 to 50.</p><p class="field__hint" id="c7-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 11: create failed, values kept</p>
+    <p class="specimen__note">The request failed for a reason the form cannot fix. The alert sits above the fields. Every value is kept, so the user can press the same button again.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body"><p class="alert__text">The event was not created. Try again.</p></div>
+            </div>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c8-n">Name</label><input class="input" id="c8-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="c8-nh"><p class="field__hint" id="c8-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c8-t">Date and time</label><input class="input" id="c8-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c8-th"><p class="field__hint" id="c8-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c8-m">Maximum users</label><input class="input" id="c8-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c8-mh"><p class="field__hint" id="c8-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 11: network error, values kept</p>
+    <p class="specimen__note">No connection. The text names the cause and the next step. Nothing was created.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body"><p class="alert__text">We could not reach the server. Check your connection, then try again.</p></div>
+            </div>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c9-n">Name</label><input class="input" id="c9-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="c9-nh"><p class="field__hint" id="c9-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c9-t">Date and time</label><input class="input" id="c9-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c9-th"><p class="field__hint" id="c9-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c9-m">Maximum users</label><input class="input" id="c9-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c9-mh"><p class="field__hint" id="c9-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st10">
+    <p class="specimen__label" id="st10">State 10 of 11: server error (5xx), values kept</p>
+    <p class="specimen__note">The server failed. The text says it is not the user's fault and what to do. Values are kept.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <div class="alert" role="alert">
+              <span class="alert__icon" aria-hidden="true">!</span>
+              <div class="alert__body"><p class="alert__text">Something went wrong on our side. Try again.</p></div>
+            </div>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c10-n">Name</label><input class="input" id="c10-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="c10-nh"><p class="field__hint" id="c10-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c10-t">Date and time</label><input class="input" id="c10-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="c10-th"><p class="field__hint" id="c10-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c10-m">Maximum users</label><input class="input" id="c10-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="c10-mh"><p class="field__hint" id="c10-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Create event</button>
+                <a class="btn btn--secondary" href="#">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st11">
+    <p class="specimen__label" id="st11">State 11 of 11: busy, creating</p>
+    <p class="specimen__note">While the request is pending the fields, Cancel and the submit are disabled, and the submit reads Creating event... with aria-busy (REQ-E073). No second submit can be sent.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card" aria-busy="true">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false">
+              <div class="field"><label class="field__label" for="c11-n">Name</label><input class="input" id="c11-n" name="name" type="text" value="Board game night" disabled aria-describedby="c11-nh"><p class="field__hint" id="c11-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="c11-t">Date and time</label><input class="input" id="c11-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" disabled aria-describedby="c11-th"><p class="field__hint" id="c11-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="c11-m">Maximum users</label><input class="input" id="c11-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" disabled aria-describedby="c11-mh"><p class="field__hint" id="c11-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="submit" disabled aria-busy="true">Creating event...</button>
+                <button class="btn btn--secondary" type="button" disabled>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

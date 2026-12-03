@@ -330,6 +330,7 @@ func TestSchemaConformsToMigrationRules(t *testing.T) {
 			t.Fatalf("collect tables: %v", err)
 		}
 		want := append([]string{"goose_db_version"}, featureTables...)
+		slices.Sort(want)
 		if !slices.Equal(tables, want) {
 			t.Fatalf("public tables = %v, want %v", tables, want)
 		}
@@ -512,7 +513,7 @@ ORDER BY 1`)
 		if err := rows.Err(); err != nil {
 			t.Fatalf("rows: %v", err)
 		}
-		want := []string{"password_resets_user_id_fkey", "room_invitations_room_id_fkey", "room_memberships_room_id_fkey", "room_memberships_user_id_fkey", "rooms_creator_user_id_fkey", "sessions_user_id_fkey"}
+		want := []string{"event_participations_event_id_fkey", "event_participations_user_id_fkey", "events_room_id_fkey", "password_resets_user_id_fkey", "room_invitations_room_id_fkey", "room_memberships_room_id_fkey", "room_memberships_user_id_fkey", "rooms_creator_user_id_fkey", "sessions_user_id_fkey"}
 		if !slices.Equal(names, want) {
 			t.Fatalf("foreign keys = %v, want %v", names, want)
 		}
@@ -562,6 +563,10 @@ WHERE n.nspname = 'public' AND k.contype = 'f'
 			{"reset by user", `EXPLAIN SELECT token_hash FROM password_resets WHERE user_id = $1`, []any{int64(1)}, "password_resets_pkey"},
 			{"reset by digest", `EXPLAIN SELECT user_id FROM password_resets WHERE token_hash = $1`, []any{hashOf(9)}, "password_resets_token_hash_key"},
 			{"counter by key", `EXPLAIN SELECT failures FROM rate_limit_counters WHERE endpoint = $1 AND client_ip = $2`, []any{"login", "192.0.2.10"}, "rate_limit_counters_pkey"},
+			{"events of a room in time order", `EXPLAIN SELECT id FROM events WHERE room_id = $1 AND deleted_at IS NULL ORDER BY starts_at, id`, []any{int64(1)}, "events_room_id_starts_at_id_idx"},
+			{"participations of an event", `EXPLAIN SELECT user_id FROM event_participations WHERE event_id = $1`, []any{int64(1)}, "event_participations_event_id_idx"},
+			{"active participation of a user in an event", `EXPLAIN SELECT id FROM event_participations WHERE event_id = $1 AND user_id = $2 AND ended_at IS NULL`, []any{int64(1), int64(1)}, "event_participations_one_active_key"},
+			{"participations of a user", `EXPLAIN SELECT event_id FROM event_participations WHERE user_id = $1`, []any{int64(1)}, "event_participations_user_id_idx"},
 		}
 		for _, c := range cases {
 			t.Run(c.name, func(t *testing.T) {

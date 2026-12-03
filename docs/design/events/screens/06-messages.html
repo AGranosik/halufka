@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka events - 06 Messages: every refusal and notice, and where it shows</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>/* Specimen page only: long route titles wrap at 360 px. */ .doc-section { grid-template-columns: minmax(0, 1fr); } .doc h1, .doc p, .doc h2 { overflow-wrap: anywhere; }</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>06 Messages: every refusal and notice, and where it shows</h1>
+    <p>Each text is shown as it looks, with the place where the user meets it (the screen and state of this folder). The keys are those of handoff.md section 5. A text marked NEW was not in section 5 and needs the user's approval. The rules: a refusal is an alert with an icon and text; a field check is a field error; a control refused by the event state is a reason next to the control; a result of an action is a notice above the content (REQ-E071).</p>
+    <p>Codes are the API codes of spec 7.2 (for the designer's reference only; the user sees only the text).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="g1">
+    <h2 id="g1">A. Field checks (before submit, REQ-E075; and the same text when the server refuses the value)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Name empty (client check). Create and edit.</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a1">Name</label><input class="input" id="m-a1" type="text" aria-invalid="true" aria-describedby="m-a1e"><p class="field__error" id="m-a1e">Enter an event name.</p></div>
+        <p class="specimen__note">event.error.name.empty. Create 02 st2; edit 04 st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">Name longer than 50 (client check)</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a2">Name</label><input class="input" id="m-a2" type="text" value="Board game night with the whole street and their five dogs" aria-invalid="true" aria-describedby="m-a2e"><p class="field__error" id="m-a2e">Use 50 characters or fewer. This name has 58.</p></div>
+        <p class="specimen__note">event.error.name.long (REUSED wording). Create 02 st3; edit 04 st6.</p></div>
+      <div class="state-cell"><p class="specimen__label">Name character not allowed (client check)</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a3">Name</label><input class="input" id="m-a3" type="text" value="Board game # night" aria-invalid="true" aria-describedby="m-a3e"><p class="field__error" id="m-a3e">Remove the characters that are not allowed. Use letters, digits, spaces and . , ! ? ' - ( ) &amp; :.</p></div>
+        <p class="specimen__note">event.error.name.chars (REUSED wording). Create 02 st4; edit 04 st7.</p></div>
+      <div class="state-cell"><p class="specimen__label">Time missing (client check)</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a4">Date and time</label><input class="input" id="m-a4" type="datetime-local" aria-invalid="true" aria-describedby="m-a4e"><p class="field__error" id="m-a4e">Enter a date and time.</p></div>
+        <p class="specimen__note">event.error.time.missing. Create 02 st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">Time in the past (client check; server 400 validation_failed, REQ-E034)</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a5">Date and time</label><input class="input" id="m-a5" type="datetime-local" value="2026-11-28T09:00" aria-invalid="true" aria-describedby="m-a5e"><p class="field__error" id="m-a5e">Choose a time in the future.</p></div>
+        <p class="specimen__note">event.error.time.past. Create 02 st6; edit 04 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">Maximum out of range (client check; server 400)</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a6">Maximum users</label><input class="input" id="m-a6" type="number" value="60" aria-invalid="true" aria-describedby="m-a6e"><p class="field__error" id="m-a6e">Enter a number from 2 to 50.</p></div>
+        <p class="specimen__note">event.error.max.range. Create 02 st7; edit 04 st3.</p></div>
+      <div class="state-cell"><p class="specimen__label">Maximum below the people in the event (server 409 max_below_participants, REQ-E035)</p>
+        <div class="field field--invalid"><label class="field__label" for="m-a7">Maximum users</label><input class="input" id="m-a7" type="number" value="2" aria-invalid="true" aria-describedby="m-a7e"><p class="field__error" id="m-a7e">Set the maximum to 3 or more. 3 people are in this event.</p></div>
+        <p class="specimen__note">event.error.max.below. Edit only, 04 st4 (the create form has no such check).</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g2">
+    <h2 id="g2">B. Form and page alerts (refusals and failures)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Create failed (form alert, values kept)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The event was not created. Try again.</p></div></div>
+        <p class="specimen__note">event.create.failed. Create 02 st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">Network (no connection), any action</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">We could not reach the server. Check your connection, then try again.</p></div></div>
+        <p class="specimen__note">common.error.network (REUSED). Create 02 st9; load errors 01 st6, 03 st19.</p></div>
+      <div class="state-cell"><p class="specimen__label">Server error (5xx), any action</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Something went wrong on our side. Try again.</p></div></div>
+        <p class="specimen__note">common.error.server (REUSED). Create 02 st10; load errors 01 st7, 03 st20.</p></div>
+      <div class="state-cell"><p class="specimen__label">Edit, remove or delete failed (nothing changed)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+        <p class="specimen__note">event.error.change (REUSED, rooms REQ-R056). In the dialog: 05 lv3, rm3, dl3. On the page after a failed remove: same place.</p></div>
+      <div class="state-cell"><p class="specimen__label">Not the creator (403 not_creator): edit, remove or delete</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Only the creator of this event can do this.</p></div></div>
+        <p class="specimen__note">event.error.notCreator. Edit dialog 04 st9; on the event page after a remove or delete refused for the role.</p></div>
+      <div class="state-cell"><p class="specimen__label">Session ended (401 unauthenticated)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Your session has ended. Log in again.</p></div></div>
+        <p class="specimen__note">common.error.session (REUSED, auth). The login screen shows the auth notice instead (rooms screen 06).</p></div>
+      <div class="state-cell"><p class="specimen__label">Origin refused (403 origin_forbidden)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">This request was blocked. Reload the page and try again.</p></div></div>
+        <p class="specimen__note">common.error.origin (REUSED, rooms).</p></div>
+      <div class="state-cell"><p class="specimen__label">The creator cannot leave (409 creator_cannot_leave). NOT reachable from the UI: the creator has no Leave control.</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The creator cannot leave this event. Delete the event instead.</p></div></div>
+        <p class="specimen__note">event.error.creatorCannotLeave. Only if a stale page sends it; shown on the event page.</p></div>
+      <div class="state-cell"><p class="specimen__label">The creator cannot be removed (409 cannot_remove_creator). NOT reachable from the UI: no Remove on the creator's row.</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The creator cannot be removed from the event.</p></div></div>
+        <p class="specimen__note">event.error.cannotRemoveCreator. Only if a stale page sends it; shown on the event page.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g3">
+    <h2 id="g3">C. Reasons next to a control refused by the event state (rule B, 409 event_full and event_passed)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Join, full (409 event_full)</p>
+        <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="m-c1">Join event</button><p class="reason" id="m-c1">This event is full.</p></div>
+        <p class="specimen__note">event.reason.full (approved, REQ-E018). 03 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">Join, time passed (409 event_passed, REQ-E020)</p>
+        <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="m-c2">Join event</button><p class="reason" id="m-c2">This event has passed. You can no longer join it.</p></div>
+        <p class="specimen__note">event.reason.joinPassed. 03 st3.</p></div>
+      <div class="state-cell"><p class="specimen__label">Leave, time passed (409 event_passed, REQ-E024)</p>
+        <div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="m-c3">Leave event</button><p class="reason" id="m-c3">This event has passed. You can no longer leave it.</p></div>
+        <p class="specimen__note">event.reason.leavePassed. 03 st7.</p></div>
+      <div class="state-cell"><p class="specimen__label">Remove, time passed (409 event_passed, REQ-E026), once above the list</p>
+        <p class="reason" id="m-c4">This event has passed. Participants can no longer be removed.</p>
+        <div class="actions"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="m-c4">Remove</button></div>
+        <p class="specimen__note">event.reason.removePassed. 03 st10.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g4">
+    <h2 id="g4">D. Notices after an action (status, one line above the content, REQ-E071)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Created</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event created.</p></div>
+        <p class="specimen__note">event.notice.created. Shown on the event page after the create (03 state after create, not drawn separately).</p></div>
+      <div class="state-cell"><p class="specimen__label">Saved</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event saved.</p></div>
+        <p class="specimen__note">event.notice.saved. 03 st11.</p></div>
+      <div class="state-cell"><p class="specimen__label">Joined (not shown when the join changed nothing, REQ-E063)</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>You joined "Board game night".</p></div>
+        <p class="specimen__note">event.notice.joined. 03 st6.</p></div>
+      <div class="state-cell"><p class="specimen__label">Left</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>You left "Board game night".</p></div>
+        <p class="specimen__note">event.notice.left. Shown on the event page after the leave (Join then enabled if the time has not passed and a seat is free).</p></div>
+      <div class="state-cell"><p class="specimen__label">Removed (the creator's action)</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Ben Carter was removed from the event.</p></div>
+        <p class="specimen__note">event.notice.removed. 03 st12.</p></div>
+      <div class="state-cell"><p class="specimen__label">Removal target already gone (404 on remove, REQ-E065)</p>
+        <div class="notice" role="status"><span class="notice__icon" aria-hidden="true">i</span><p>This person is no longer in the event.</p></div>
+        <p class="specimen__note">event.notice.memberGone. 03 st13.</p></div>
+      <div class="state-cell"><p class="specimen__label">Leave refused, not a participant (404, REQ-E024)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">You are no longer in this event.</p></div></div>
+        <p class="specimen__note">event.notice.notParticipant (Q9). Shown as an alert because the action was refused, then the page reloads. 03 st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">Event deleted (on the room page)</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event "Quiz night" was deleted.</p></div>
+        <p class="specimen__note">event.notice.deleted. 01 st8.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g5">
+    <h2 id="g5">E. Removed participant and missing event (the join-404 flow, open item 1, approved)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Removed participant pressed Join, the event is still there (re-read loads)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">You cannot join this event again.</p><p class="alert__text">The event creator removed you from it. You can still see the event and its participants.</p></div></div>
+        <p class="specimen__note">event.alert.removedJoin.title and .text (spec 7.3). Above Join. 03 st16.</p></div>
+      <div class="state-cell"><p class="specimen__label">Event not available (404 on a route, or the re-read after a join 404 is also 404)</p>
+        <div class="result"><span class="result__icon result__icon--error" aria-hidden="true">!</span><h2 class="result__title">This event is not available.</h2><p class="lead">It may have been deleted, or you may no longer be in this room.</p><a class="btn btn--primary btn--block" href="03-event-page.html#st21">Back to the room</a></div>
+        <p class="specimen__note">event.unavailable.title, .body, .action (spec 7.3). Full page: 03 st21.</p></div>
+      <div class="state-cell"><p class="specimen__label">Room not available, create route for a non-member (REUSED rooms text, OQ-E72)</p>
+        <div class="result"><span class="result__icon result__icon--error" aria-hidden="true">!</span><h2 class="result__title">This room is not available.</h2><p class="lead">It may have been deleted, or you may no longer be a member. Check your rooms list.</p><a class="btn btn--primary btn--block" href="#">Go to your rooms</a></div>
+        <p class="specimen__note">Rooms text (rooms screen 06). The rooms page is shown, not the event page.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g6">
+    <h2 id="g6">F. Loading and load errors</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Loading the events list</p>
+        <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading events...</p>
+        <p class="specimen__note">event.list.loading (PROPOSAL, section 5.1). 01 st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">Events could not be loaded (network or 5xx)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The events could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+        <p class="specimen__note">event.list.error.title (PROPOSAL, section 5.1). 01 st6, st7.</p></div>
+      <div class="state-cell"><p class="specimen__label">Loading the event</p>
+        <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading event...</p>
+        <p class="specimen__note"><strong>NEW</strong>: event.load.loading, "Loading event..." (not in section 5; needs approval). 03 st18.</p></div>
+      <div class="state-cell"><p class="specimen__label">The event could not be loaded (network or 5xx)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The event could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+        <p class="specimen__note"><strong>NEW</strong>: event.load.error.title, "The event could not be loaded." (same pattern as the rooms title; not in section 5; needs approval). 03 st19, st20.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g7">
+    <h2 id="g7">G. Field hints (not refusals, shown for the copy check)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Name hint</p><p class="field__hint">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><p class="specimen__note">event.field.name.hint (open item 8). Create and edit.</p></div>
+      <div class="state-cell"><p class="specimen__label">Date and time hint</p><p class="field__hint">In your time zone, CET.</p><p class="specimen__note">event.field.time.hint (open item 3, shown).</p></div>
+      <div class="state-cell"><p class="specimen__label">Maximum hint</p><p class="field__hint">2 to 50 people, including you.</p><p class="specimen__note">event.field.max.hint.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

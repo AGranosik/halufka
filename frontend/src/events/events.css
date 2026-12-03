@@ -1,0 +1,47 @@
+/* Events-only classes (docs/design/events/handoff.md, section 4a), copied from the approved design
+   tokens.css. They use the rooms tokens only; no custom property is added here. */
+
+/* Events section on the room page and the event list: ruled rows, no boxes (rooms D-9, screen 01). */
+.event-section__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.event-rows { list-style: none; margin: 0; padding: 0; min-width: 0; border-top: 1px solid var(--color-divider); }
+.event-row {
+  position: relative; /* the name link's stretched box is laid over this row */
+  display: grid; gap: var(--space-1); align-content: center; min-width: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.event-row:hover, .event-row.is-hover { background: var(--color-hover); }
+.event-row__name {
+  justify-self: start; display: inline-flex; align-items: center; max-width: 100%;
+  min-height: var(--control-min); border-radius: var(--radius);
+  color: var(--color-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.event-row__name::after { content: ""; position: absolute; inset: 0; }
+.event-row:hover .event-row__name, .event-row.is-hover .event-row__name { text-decoration-thickness: 2px; }
+.event-row__name:focus-visible { outline: none; }
+.event-row__name:focus-visible::after, .event-row.is-focus .event-row__name::after { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.event-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.event-row__status { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@container (min-width: 40rem) {
+  .event-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5); }
+  .event-row__meta { justify-content: flex-end; }
+}
+
+/* Reason next to a control disabled because of the event state (REQ-E068, rule B).
+   Text with an icon, linked to the control with aria-describedby. Never colour alone. */
+.reason { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--color-text-muted); }
+.reason::before {
+  content: "i"; flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  border: 1px solid var(--color-text-muted); display: grid; place-items: center;
+  font-size: var(--text-xs); font-weight: 700;
+}
+.control-group { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; }
+.control-group .btn { justify-self: start; }
+
+/* Date and time: native datetime-local input. Its picker follows the colour scheme. */
+.input[type="datetime-local"] { color-scheme: light dark; min-width: 0; }
+
+/* Status words on the event page meta line (Joined, Full, Past). */
+.event-status-line { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+

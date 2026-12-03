@@ -7,6 +7,8 @@ import { NotFoundPage } from '../pages/placeholderPages';
 import { RegisterPage } from '../pages/RegisterPage';
 import { ResetPage } from '../pages/ResetPage';
 import { WelcomePage } from '../pages/WelcomePage';
+import { CreateEventPage } from '../events/CreateEventPage';
+import { EventPage } from '../events/EventPage';
 import { CreateRoomPage } from '../rooms/CreateRoomPage';
 import { JoinPage } from '../rooms/JoinPage';
 import { RoomPage } from '../rooms/RoomPage';
@@ -31,6 +33,8 @@ export function AppRoutes(): ReactElement {
         <Route path={PATHS.rooms} element={<RoomsListPage />} />
         <Route path={PATHS.roomNew} element={<CreateRoomPage />} />
         <Route path={PATHS.room} element={<RoomPage />} />
+        <Route path={PATHS.eventNew} element={<CreateEventPage />} />
+        <Route path={PATHS.event} element={<EventPage />} />
       </Route>
       <Route element={<RequireSession key="admin" access="admin" />}>
         <Route path={PATHS.admin} element={<AdminUsersPage />} />

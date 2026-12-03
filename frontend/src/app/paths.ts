@@ -10,6 +10,8 @@ export const PATHS = {
   rooms: '/rooms',
   roomNew: '/rooms/new',
   room: '/rooms/:roomId',
+  eventNew: '/rooms/:roomId/events/new',
+  event: '/rooms/:roomId/events/:eventId',
 } as const;
 
 export function adminUserPath(userId: number): string {
@@ -18,4 +20,12 @@ export function adminUserPath(userId: number): string {
 
 export function roomPath(roomId: number): string {
   return PATHS.room.replace(':roomId', String(roomId));
+}
+
+export function eventNewPath(roomId: number): string {
+  return PATHS.eventNew.replace(':roomId', String(roomId));
+}
+
+export function eventPath(roomId: number, eventId: number): string {
+  return PATHS.event.replace(':roomId', String(roomId)).replace(':eventId', String(eventId));
 }

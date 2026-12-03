@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka events - 04 Edit event dialog</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>/* Specimen page only: long route titles wrap at 360 px. */ .doc-section { grid-template-columns: minmax(0, 1fr); } .doc h1, .doc p, .doc h2 { overflow-wrap: anywhere; }</style>
+<style>
+  /* Specimen layout only, as the approved rooms dialogs (screen 07): the frame grows with the dialog at 360 px;
+     the dimmed page stays behind it. Only existing tokens. */
+  .modal-demo { display: grid; align-content: center; }
+  .modal-demo__page { position: absolute; inset: 0; overflow: hidden; }
+  .modal-demo__dialog { position: relative; inset: auto; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>04 Edit event dialog (opened from the event page, E-07)</h1>
+    <p>A dialog titled "Edit event", opened from "Edit event" on the creator's event page (REQ-E070). It has no confirmation step: Save event saves at once (REQ-E042). The fields are the create form's fields with the same labels, hints and checks (OQ-E58, OQ-E70). Cancel closes it with no change. Focus returns to Edit event when it closes.</p>
+    <p>States: default, time in the past, maximum out of range, maximum below the participants (server, on the field), name empty, name too long, name character not allowed, saving, creator refusal (alert). A 404 replaces the dialog with the not-available page (screen 03, state 21).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 9: default, values filled</p>
+    <p class="specimen__note">Values are the current ones. Save event is the one primary action.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st1-t">
+          <h2 class="dialog__title" id="st1-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field"><label class="field__label" for="st1-n">Name</label><input class="input" id="st1-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="st1-nh"><p class="field__hint" id="st1-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field"><label class="field__label" for="st1-t">Date and time</label><input class="input" id="st1-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="st1-th"><p class="field__hint" id="st1-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="st1-m">Maximum users</label><input class="input" id="st1-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="st1-mh"><p class="field__hint" id="st1-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 9: time in the past (error on Date and time)</p>
+    <p class="specimen__note">The same message as the create form. Nothing is sent until the time is in the future (REQ-E034).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st2-t">
+          <h2 class="dialog__title" id="st2-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field"><label class="field__label" for="st2-n">Name</label><input class="input" id="st2-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="st2-nh"><p class="field__hint" id="st2-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field field--invalid"><label class="field__label" for="st2-t">Date and time</label><input class="input" id="st2-t" name="startsAt" type="datetime-local" value="2026-11-28T09:00" aria-invalid="true" aria-describedby="st2-te st2-th"><p class="field__error" id="st2-te">Choose a time in the future.</p><p class="field__hint" id="st2-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="st2-m">Maximum users</label><input class="input" id="st2-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="st2-mh"><p class="field__hint" id="st2-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 9: maximum out of range (error)</p>
+    <p class="specimen__note">Whole numbers from 2 to 50 only (REQ-E041, REQ-E075).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st3-t">
+          <h2 class="dialog__title" id="st3-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field"><label class="field__label" for="st3-n">Name</label><input class="input" id="st3-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="st3-nh"><p class="field__hint" id="st3-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field"><label class="field__label" for="st3-t">Date and time</label><input class="input" id="st3-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="st3-th"><p class="field__hint" id="st3-th">In your time zone, CET.</p></div>
+            <div class="field field--invalid"><label class="field__label" for="st3-m">Maximum users</label><input class="input" id="st3-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="60" aria-invalid="true" aria-describedby="st3-me st3-mh"><p class="field__error" id="st3-me">Enter a number from 2 to 50.</p><p class="field__hint" id="st3-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 9: maximum below the participants (server, 409, on the field)</p>
+    <p class="specimen__note">The server refused a maximum that is less than the people already in the event (REQ-E035). The message sits on the Maximum users field and gives the count. Nothing is saved.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st4-t">
+          <h2 class="dialog__title" id="st4-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field"><label class="field__label" for="st4-n">Name</label><input class="input" id="st4-n" name="name" type="text" value="Board game night" autocomplete="off" aria-describedby="st4-nh"><p class="field__hint" id="st4-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field"><label class="field__label" for="st4-t">Date and time</label><input class="input" id="st4-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="st4-th"><p class="field__hint" id="st4-th">In your time zone, CET.</p></div>
+            <div class="field field--invalid"><label class="field__label" for="st4-m">Maximum users</label><input class="input" id="st4-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="2" aria-invalid="true" aria-describedby="st4-me st4-mh"><p class="field__error" id="st4-me">Set the maximum to 3 or more. 3 people are in this event.</p><p class="field__hint" id="st4-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 9: name empty (error)</p>
+    <p class="specimen__note">Same text and checks as the create form (copy 5.2).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st5-t">
+          <h2 class="dialog__title" id="st5-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field field--invalid"><label class="field__label" for="st5-n">Name</label><input class="input" id="st5-n" name="name" type="text" autocomplete="off" aria-invalid="true" aria-describedby="st5-ne st5-nh"><p class="field__error" id="st5-ne">Enter an event name.</p><p class="field__hint" id="st5-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field"><label class="field__label" for="st5-t">Date and time</label><input class="input" id="st5-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="st5-th"><p class="field__hint" id="st5-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="st5-m">Maximum users</label><input class="input" id="st5-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="st5-mh"><p class="field__hint" id="st5-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 9: name longer than 50 characters (error)</p>
+    <p class="specimen__note">The count is the real count of the value shown (58).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st6-t">
+          <h2 class="dialog__title" id="st6-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field field--invalid"><label class="field__label" for="st6-n">Name</label><input class="input" id="st6-n" name="name" type="text" value="Board game night with the whole street and their five dogs" autocomplete="off" aria-invalid="true" aria-describedby="st6-ne st6-nh"><p class="field__error" id="st6-ne">Use 50 characters or fewer. This name has 58.</p><p class="field__hint" id="st6-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field"><label class="field__label" for="st6-t">Date and time</label><input class="input" id="st6-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="st6-th"><p class="field__hint" id="st6-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="st6-m">Maximum users</label><input class="input" id="st6-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="st6-mh"><p class="field__hint" id="st6-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 9: name character not allowed (error)</p>
+    <p class="specimen__note">The name is sent only when it passes these checks (REQ-E075).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st7-t">
+          <h2 class="dialog__title" id="st7-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field field--invalid"><label class="field__label" for="st7-n">Name</label><input class="input" id="st7-n" name="name" type="text" value="Board game # night" autocomplete="off" aria-invalid="true" aria-describedby="st7-ne st7-nh"><p class="field__error" id="st7-ne">Remove the characters that are not allowed. Use letters, digits, spaces and . , ! ? ' - ( ) &amp; :.</p><p class="field__hint" id="st7-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+            <div class="field"><label class="field__label" for="st7-t">Date and time</label><input class="input" id="st7-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" aria-describedby="st7-th"><p class="field__hint" id="st7-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="st7-m">Maximum users</label><input class="input" id="st7-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="st7-mh"><p class="field__hint" id="st7-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 9: saving</p>
+    <p class="specimen__note">While the save is pending the fields, Cancel and Save event are disabled, Save event reads Saving... with aria-busy (REQ-E073). The dialog cannot be closed until the answer comes back.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st8-t" aria-busy="true">
+          <h2 class="dialog__title" id="st8-t">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field"><label class="field__label" for="st8-n">Name</label><input class="input" id="st8-n" name="name" type="text" value="Board game night" disabled></div>
+            <div class="field"><label class="field__label" for="st8-t">Date and time</label><input class="input" id="st8-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" disabled></div>
+            <div class="field"><label class="field__label" for="st8-m">Maximum users</label><input class="input" id="st8-m" name="maximumUsers" type="number" value="5" disabled></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="submit" disabled aria-busy="true">Saving...</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 9: refused, not the creator any more (403 not_creator)</p>
+    <p class="specimen__note">The role changed while the dialog was open, so the save is refused (F-E7). The alert says why. Save event is disabled, and the alert is the only message. Cancel closes the dialog; the event page then shows the refusal in its own alert (screen 06).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st9-t">
+          <h2 class="dialog__title" id="st9-t">Edit event</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Only the creator of this event can do this.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <div class="field"><label class="field__label" for="st9-n">Name</label><input class="input" id="st9-n" name="name" type="text" value="Board game night" disabled></div>
+            <div class="field"><label class="field__label" for="st9-t">Date and time</label><input class="input" id="st9-t" name="startsAt" type="datetime-local" value="2026-12-07T14:30" disabled></div>
+            <div class="field"><label class="field__label" for="st9-m">Maximum users</label><input class="input" id="st9-m" name="maximumUsers" type="number" value="5" disabled></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" disabled>Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st10">
+    <p class="specimen__label" id="st10">Not a dialog state: the event is not found (404) on save</p>
+    <p class="specimen__note">The event was deleted, or the editor is no longer an active room member (REQ-E066, REQ-E064). The dialog closes and the page is replaced by the not-available page, so there is no dialog for this case. See screen 03, state 21.</p>
+    <p class="lead"><a class="link" href="03-event-page.html#st21">Open the not-available page (screen 03, state 21)</a></p>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka events - 01 Room page with events (/rooms/{id})</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>/* Specimen page only: long route titles wrap at 360 px. */ .doc-section { grid-template-columns: minmax(0, 1fr); } .doc h1, .doc p, .doc h2 { overflow-wrap: anywhere; }</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>01 Room page with events (route /rooms/{id})</h1>
+    <p>The approved rooms page with one change: the events section sits directly under the room header, above Members, Invitation link and Room settings (spec 7.1, REQ-E069). "Create event" is the one primary action on the page. For the creator, "Create invitation link" is secondary, not primary (D-E3). Nothing else on the rooms page changes.</p>
+    <p>States: creator with an active link, creator with no link, member, empty events list, loading, error (no connection), error (server, 5xx), notice after a delete. Copy: section 5.1 of handoff.md. Rows: the time, the seats as text, and "Full" or "Past" as text (REQ-E040). A row shows no creator and no joined marker.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 8: creator, default, invitation link active</p>
+    <p class="specimen__note">Rows are sorted by time, earliest first. A past event stays in its place and shows the word "Past". Full events show "Full". The whole row is the click target; the event name is its only link (D-E6).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge badge--creator">Creator</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="ev1">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev1">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <ul class="event-rows" aria-label="Events in Book club">
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Hike to Lookout Hill</a>
+                  <div class="event-row__meta"><span>28 November 2026, 09:00 CET</span><span>2 of 6 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Board game night</a>
+                  <div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Quiz night</a>
+                  <div class="event-row__meta"><span>12 December 2026, 19:30 CET</span><span>4 of 4 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Picnic in the park</a>
+                  <div class="event-row__meta"><span>3 January 2027, 12:00 CET</span><span>6 of 6 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="mem1">
+              <h2 class="section__title" id="mem1">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div>
+                  <div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="inv1">
+              <h2 class="section__title" id="inv1">Invitation link</h2>
+              <div class="panel">
+                <p class="panel__status">Active. Expires on 7 December 2026, 14:30 CET.</p>
+                <div class="actions">
+                  <button class="btn btn--secondary" type="button">Create new link</button>
+                  <button class="btn btn--secondary" type="button">Turn off link</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="set1">
+              <h2 class="section__title" id="set1">Room settings</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Rename room</button>
+                <button class="btn btn--danger" type="button">Delete room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 8: creator, no invitation link</p>
+    <p class="specimen__note">"Create invitation link" is secondary here (D-E3). The one primary action on the page stays Create event.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Weekend hiking</h1>
+            <div class="page-meta"><span class="badge badge--creator">Creator</span><span>4 members</span></div>
+
+            <section class="section" aria-labelledby="ev2">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev2">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <ul class="event-rows" aria-label="Events in Weekend hiking">
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Trail check before the climb</a>
+                  <div class="event-row__meta"><span>13 December 2026, 08:30 CET</span><span>1 of 3 seats taken</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="mem2">
+              <h2 class="section__title" id="mem2">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div>
+                  <div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="inv2">
+              <h2 class="section__title" id="inv2">Invitation link</h2>
+              <div class="panel">
+                <p class="panel__status">No invitation link. Create one.</p>
+                <div class="actions">
+                  <button class="btn btn--secondary" type="button">Create invitation link</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="set2">
+              <h2 class="section__title" id="set2">Room settings</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Rename room</button>
+                <button class="btn btn--danger" type="button">Delete room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 8: member, default</p>
+    <p class="specimen__note">A member who is not the creator sees the same events section, with Create event as the primary action (REQ-E069). No invitation section (rooms REQ-R055). Leave room stays in its own section, as in the approved rooms page.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge">Member</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="ev3">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev3">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <ul class="event-rows" aria-label="Events in Book club">
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Board game night</a>
+                  <div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Quiz night</a>
+                  <div class="event-row__meta"><span>12 December 2026, 19:30 CET</span><span>4 of 4 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="mem3">
+              <h2 class="section__title" id="mem3">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span></div>
+                </li>
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div>
+                  <div class="member-item__badges"><span class="badge badge--you">You</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="ms3">
+              <h2 class="section__title" id="ms3">Membership</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Leave room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 8: empty, no event in the room (creator)</p>
+    <p class="specimen__note">The text of REQ-E072, in the empty box. Create event stays the primary action, so the next step is one press away.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Flat 4B chores</h1>
+            <div class="page-meta"><span class="badge badge--creator">Creator</span><span>1 member</span></div>
+
+            <section class="section" aria-labelledby="ev4">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev4">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <div class="empty"><p>No events yet. Create one.</p></div>
+            </section>
+
+            <section class="section" aria-labelledby="inv4">
+              <h2 class="section__title" id="inv4">Invitation link</h2>
+              <div class="panel">
+                <p class="panel__status">Active. Expires on 6 December 2026, 09:12 CET.</p>
+                <div class="actions">
+                  <button class="btn btn--secondary" type="button">Create new link</button>
+                  <button class="btn btn--secondary" type="button">Turn off link</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="set4">
+              <h2 class="section__title" id="set4">Room settings</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Rename room</button>
+                <button class="btn btn--danger" type="button">Delete room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 8: loading the events</p>
+    <p class="specimen__note">Only the events section waits. The rest of the room page is shown. The rows appear when the list arrives; nothing is guessed. Create event is still usable, because it does not need the list.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge">Member</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="ev5" aria-busy="true">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev5">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading events...</p>
+              <div class="skeleton-stack" aria-hidden="true">
+                <span class="skeleton skeleton--block"></span>
+                <span class="skeleton skeleton--block"></span>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="mem5">
+              <h2 class="section__title" id="mem5">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="ms5">
+              <h2 class="section__title" id="ms5">Membership</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Leave room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 8: error (no connection), events not loaded</p>
+    <p class="specimen__note">The alert is inside the events section, so the rest of the room stays usable. Try again reloads the events list only. Nothing is shown as a list while the list is missing.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge">Member</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="ev6">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev6">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <div class="alert" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__body">
+                  <p class="alert__title">The events could not be loaded.</p>
+                  <p class="alert__text">We could not reach the server. Check your connection, then try again.</p>
+                  <button class="btn btn--secondary" type="button">Try again</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="mem6">
+              <h2 class="section__title" id="mem6">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="ms6">
+              <h2 class="section__title" id="ms6">Membership</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Leave room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 8: error (server, 5xx), events not loaded</p>
+    <p class="specimen__note">The server failed while the list loaded. Same layout as state 6, with the server text (section 5.7).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge">Member</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="ev7">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev7">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <div class="alert" role="alert">
+                <span class="alert__icon" aria-hidden="true">!</span>
+                <div class="alert__body">
+                  <p class="alert__title">The events could not be loaded.</p>
+                  <p class="alert__text">Something went wrong on our side. Try again.</p>
+                  <button class="btn btn--secondary" type="button">Try again</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="mem7">
+              <h2 class="section__title" id="mem7">Members</h2>
+              <ul class="list">
+                <li class="member-item">
+                  <div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div>
+                  <div class="member-item__badges"><span class="badge badge--creator">Creator</span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="ms7">
+              <h2 class="section__title" id="ms7">Membership</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Leave room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 8: notice after a delete (back on the room page)</p>
+    <p class="specimen__note">The creator deleted "Quiz night" on its event page and came back here. One status notice above the content (REQ-E071). The deleted row is gone from the list.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event "Quiz night" was deleted.</p></div>
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Book club</h1>
+            <div class="page-meta"><span class="badge badge--creator">Creator</span><span>12 members</span></div>
+
+            <section class="section" aria-labelledby="ev8">
+              <div class="event-section__head">
+                <h2 class="section__title" id="ev8">Events</h2>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <ul class="event-rows" aria-label="Events in Book club">
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Hike to Lookout Hill</a>
+                  <div class="event-row__meta"><span>28 November 2026, 09:00 CET</span><span>2 of 6 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Board game night</a>
+                  <div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Picnic in the park</a>
+                  <div class="event-row__meta"><span>3 January 2027, 12:00 CET</span><span>6 of 6 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="section" aria-labelledby="inv8">
+              <h2 class="section__title" id="inv8">Invitation link</h2>
+              <div class="panel">
+                <p class="panel__status">Active. Expires on 7 December 2026, 14:30 CET.</p>
+                <div class="actions">
+                  <button class="btn btn--secondary" type="button">Create new link</button>
+                  <button class="btn btn--secondary" type="button">Turn off link</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-labelledby="set8">
+              <h2 class="section__title" id="set8">Room settings</h2>
+              <div class="actions">
+                <button class="btn btn--secondary" type="button">Rename room</button>
+                <button class="btn btn--danger" type="button">Delete room</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

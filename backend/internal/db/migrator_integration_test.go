@@ -13,8 +13,8 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/testutil/dbtest"
 )
 
-// featureTables are the application tables created by 0003 to 0010, sorted.
-var featureTables = []string{"password_resets", "rate_limit_counters", "room_invitations", "room_memberships", "rooms", "sessions", "users"}
+// featureTables are the application tables created by 0003 to 0012, sorted.
+var featureTables = []string{"event_participations", "events", "password_resets", "rate_limit_counters", "room_invitations", "room_memberships", "rooms", "sessions", "users"}
 
 func statusNames(st []Status) []string {
 	out := make([]string, 0, len(st))
@@ -134,6 +134,7 @@ func TestMigrationBaseline(t *testing.T) {
 
 	// (5) the public tables are goose bookkeeping plus exactly the feature tables.
 	wantTables := append([]string{"goose_db_version"}, featureTables...)
+	slices.Sort(wantTables)
 	if got := publicTables(ctx, t, url); !slices.Equal(got, wantTables) {
 		t.Fatalf("public tables = %v, want %v", got, wantTables)
 	}

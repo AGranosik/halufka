@@ -81,6 +81,9 @@ type fakeData struct {
 	memberships []fakeMembership
 	invitations []fakeInvitation
 	lastRoomID  int64
+	// calls records the membership writes in order, so that a test can check which
+	// writes a room change makes. A rollback drops them with the data.
+	calls []string
 }
 
 func (d fakeData) clone() fakeData {
@@ -90,6 +93,7 @@ func (d fakeData) clone() fakeData {
 		memberships: slices.Clone(d.memberships),
 		invitations: slices.Clone(d.invitations),
 		lastRoomID:  d.lastRoomID,
+		calls:       slices.Clone(d.calls),
 	}
 }
 
@@ -539,6 +543,7 @@ func (t fakeTx) EndMembership(_ context.Context, roomID, userID int64, at time.T
 		return rooms.ErrNotFound
 	}
 	d.endRow(i, at, reason)
+	d.calls = append(d.calls, fmt.Sprintf("membership room=%d user=%d reason=%s", roomID, userID, reason))
 	return nil
 }
 
@@ -552,7 +557,14 @@ func (t fakeTx) EndRoomMemberships(_ context.Context, roomID int64, at time.Time
 			d.endRow(i, at, reason)
 		}
 	}
+	d.calls = append(d.calls, fmt.Sprintf("room-memberships room=%d reason=%s", roomID, reason))
 	return nil
+}
+
+// callLog returns the membership writes made so far, in order. A room change writes no event
+// row (REQ-E028 to REQ-E030), so no event write is ever recorded.
+func (f *fakeStore) callLog() []string {
+	return slices.Clone(f.data.calls)
 }
 
 func (t fakeTx) InsertInvitation(_ context.Context, inv rooms.Invitation) error {

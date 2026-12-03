@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { PATHS } from '../app/paths';
+import { EventsSection } from '../events/EventsSection';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useSessionUser } from '../session/useSessionUser';
@@ -90,6 +91,7 @@ function RoomDetails({ roomId }: { roomId: number }): ReactElement {
           <span className={creator ? 'badge badge--creator' : 'badge'}>{roleLabel}</span>
         </p>
         {notice !== null && <Notice kind={notice.kind}>{notice.text}</Notice>}
+        <EventsSection roomId={roomId} />
         {creator && <InvitationSection roomId={roomId} invitation={data.invitation} onNotice={setNotice} />}
         <MembersSection
           roomId={roomId}

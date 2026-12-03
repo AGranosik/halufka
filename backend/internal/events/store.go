@@ -1,0 +1,131 @@
+package events
+
+import (
+	"context"
+	"time"
+)
+
+// Role is a participation's role in an event (section 6). The creator's row is the
+// creator identity of the event (OQ-E75 (ii)).
+type Role string
+
+// The two roles of a participation row.
+const (
+	RoleCreator     Role = "creator"
+	RoleParticipant Role = "participant"
+)
+
+// EndReason says why a participation ended (REQ-E077). A room leave, removal or delete
+// writes no event row, so no room reason is written in v1 (REQ-E028 to REQ-E030).
+type EndReason string
+
+// The end reasons this package writes.
+const (
+	EndLeft         EndReason = "left"
+	EndRemoved      EndReason = "removed"
+	EndEventDeleted EndReason = "event_deleted"
+	// EndRoomMembershipEnded closes an open row that is not counted, when its user joins
+	// the event again (REQ-E082).
+	EndRoomMembershipEnded EndReason = "room_membership_ended"
+)
+
+// Store runs the transactions of the event services. InTx runs fn in one READ
+// COMMITTED transaction: it commits when fn returns nil and rolls back when fn returns
+// an error, so a failed multi-step action changes nothing (REQ-E074). Event transactions
+// are READ COMMITTED, not the REPEATABLE READ of rooms, so that a statement after the
+// event lock sees the commit of the action that held the lock (REQ-E080, OQ-E73).
+type Store interface {
+	InTx(ctx context.Context, fn func(tx Tx) error) error
+}
+
+// Tx is the set of reads and writes inside one transaction. PostgresStore implements
+// it. The storage rules that the services rely on:
+//   - a deleted event (deleted_at set) is hidden from every read (REQ-E064);
+//   - a counted participation is one that the room membership counts (REQ-E081). Every count,
+//     list and check below counts participations that way, and no other rule decides it;
+//   - at most one open participation (ended_at null) per user and event (REQ-E023), and one
+//     open creator row per event (REQ-E031).
+//
+// Times are passed in by the services, from the application clock.
+type Tx interface {
+	// ActiveMember returns ErrNotFound unless userID is an active member of roomID: the
+	// room is live, the membership has no end, and the account is active (REQ-E015, REQ-E066).
+	ActiveMember(ctx context.Context, roomID, userID int64) error
+	// Event returns the live event eventID of roomID, with its seat count. It returns
+	// ErrNotFound when the event is missing, deleted, or in another room.
+	Event(ctx context.Context, roomID, eventID int64) (Event, error)
+	// LockEvent is Event, and it holds the row lock until the transaction ends. Every event
+	// action takes it before it checks membership or participation (REQ-E080).
+	LockEvent(ctx context.Context, roomID, eventID int64) (Event, error)
+	// CountedParticipation returns the counted participation of userID in eventID (REQ-E081).
+	// It returns ErrNotFound when there is none.
+	CountedParticipation(ctx context.Context, eventID, userID int64) (Participation, error)
+	// Removed reports whether userID has a participation of eventID that ended as removed,
+	// which blocks a join again (REQ-E021).
+	Removed(ctx context.Context, eventID, userID int64) (bool, error)
+	// Seats returns the number of counted participations of eventID (REQ-E006, REQ-E081).
+	Seats(ctx context.Context, eventID int64) (int, error)
+	// Participants returns the counted participations of eventID, in the order of REQ-E067:
+	// the creator first, then by join time, then by user ID.
+	Participants(ctx context.Context, eventID int64) ([]Participant, error)
+	// Events returns the live events of roomID in the order of REQ-E040, each with its seat count.
+	Events(ctx context.Context, roomID int64) ([]Event, error)
+	// InsertEvent stores a new event and returns its ID (REQ-E053).
+	InsertEvent(ctx context.Context, in NewEvent) (int64, error)
+	// InsertParticipation stores a new participation row (REQ-E022). The database refuses it
+	// while the user has another open row in the event (REQ-E023).
+	InsertParticipation(ctx context.Context, p Participation) error
+	// UpdateEvent stores the name, time and maximum of a live event (REQ-E033 to REQ-E036).
+	UpdateEvent(ctx context.Context, e Event) error
+	// EndParticipation ends the counted participation of userID in eventID with reason. It
+	// returns ErrNotFound when there is none.
+	EndParticipation(ctx context.Context, eventID, userID int64, at time.Time, reason EndReason) error
+	// EndUncountedParticipation closes the open row of userID in eventID when that row is not
+	// counted, with reason (REQ-E082). It does nothing when there is no such row. Rows of
+	// soft-deleted accounts are left alone (REQ-E032).
+	EndUncountedParticipation(ctx context.Context, eventID, userID int64, at time.Time, reason EndReason) error
+	// EndOpenParticipations ends every open participation (ended_at null) of eventID, of
+	// accounts that are not soft-deleted, with reason (REQ-E038). Soft-deleted accounts keep
+	// their rows (REQ-E032).
+	EndOpenParticipations(ctx context.Context, eventID int64, at time.Time, reason EndReason) error
+	// HideEvent sets deleted_at on a live event (REQ-E038). The row is kept.
+	HideEvent(ctx context.Context, eventID int64, at time.Time) error
+}
+
+// Event is a stored event as the services use it (REQ-E001, section 6). ParticipantCount
+// is the seat count: the active participations of active accounts (REQ-E006, REQ-E032).
+type Event struct {
+	ID               int64
+	RoomID           int64
+	Name             string
+	StartsAt         time.Time
+	MaximumUsers     int
+	ParticipantCount int
+}
+
+// NewEvent is the input of InsertEvent. Name is already normalised (REQ-E008).
+type NewEvent struct {
+	RoomID       int64
+	Name         string
+	StartsAt     time.Time
+	MaximumUsers int
+	CreatedAt    time.Time
+}
+
+// Participation is a participation row: a user's seat in an event (section 6). It is
+// counted or not as REQ-E081 says; the store decides that, not the row.
+type Participation struct {
+	EventID  int64
+	UserID   int64
+	Role     Role
+	JoinedAt time.Time
+}
+
+// Participant is a participation as the participant list shows it (REQ-E067).
+type Participant struct {
+	UserID  int64
+	Login   string
+	Name    string
+	Surname string
+	Role    Role
+}

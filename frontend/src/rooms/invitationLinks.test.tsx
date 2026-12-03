@@ -62,7 +62,10 @@ describe('invitation link section for the creator (RM-03, REQ-R013, REQ-R055)', 
     setup();
 
     expect(await screen.findByText(NO_LINK)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Create invitation link' })).toBeEnabled();
+    const create = screen.getByRole('button', { name: 'Create invitation link' });
+    expect(create).toBeEnabled();
+    expect(create).toHaveClass('btn--secondary');
+    expect(create).not.toHaveClass('btn--primary');
     expect(screen.queryByRole('button', { name: 'Turn off link' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create new link' })).not.toBeInTheDocument();
   });

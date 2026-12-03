@@ -55,7 +55,19 @@ func TestRoomRoutesThroughTheRouterOnARealDatabase(t *testing.T) {
 
 	t.Run("an empty room list is served to a signed-in user", func(t *testing.T) {
 		t.Parallel()
-		rec := serve(router, newRoomsRequest(http.MethodGet, "/api/v1/rooms", "", token, ""))
+		// This subtest runs in parallel with the one that creates "Trip" for anna_k, so it
+		// signs in its own user, who has no rooms.
+		ben, err := account.NewService(account.NewPostgresStore(pool)).Register(ctx, account.Registration{
+			Login: "ben_m", Password: "battery-staple-42", Name: "Ben", Surname: "Marek",
+		})
+		if err != nil {
+			t.Fatalf("Register: %v", err)
+		}
+		benToken, err := sessions.Create(ctx, ben.ID)
+		if err != nil {
+			t.Fatalf("Create session: %v", err)
+		}
+		rec := serve(router, newRoomsRequest(http.MethodGet, "/api/v1/rooms", "", benToken, ""))
 		if rec.Code != http.StatusOK {
 			t.Fatalf("status = %d, want 200; body %q", rec.Code, rec.Body.String())
 		}

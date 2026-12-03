@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka events - components and states (S2 style check)</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<main class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>halufka events - components and states</h1>
+    <p>Style check, step S2 (2026-12-03). Events-only components in every state they can be in, and the event page built from them. Shared parts (buttons, fields, alerts, dialogs, badges, the header) are the approved rooms components and are reused unchanged from <code>docs/design/rooms/components.html</code>.</p>
+    <p>Look: the approved rooms look (auth style A, Plain, rooms tokens). Colours follow the operating system (light or dark). Source of all values: <code>tokens.css</code> (a copy of the rooms tokens plus the events-only classes listed in <code>handoff.md</code>).</p>
+    <p>Copy: every text here is a PROPOSAL unless its label says GIVEN (spec wording) or REUSED (approved rooms or auth wording). The keys and tags are in <code>handoff.md</code>, section 5. Nothing here is approved.</p>
+    <p>Rules: every control has a 44 by 44 px hit area. Focus ring 3 px. Errors and status use an icon and text, never colour alone. A control disabled because of the event state keeps focus (it uses <code>aria-disabled</code>, not <code>disabled</code>) so that its reason is read with it.</p>
+  </header>
+
+  <!-- 1. Events section and event rows -->
+  <section class="doc-section" aria-labelledby="e-rows">
+    <h2 id="e-rows">1. Events section and event row (room page)</h2>
+    <p class="specimen__note">Rows are ruled lines with no boxes, as the rooms list (D-9). The whole row is the click target; the event name is the only link in the row. The row shows name, time with zone, seats as text, and the words Full and Past when they apply. No creator and no joined marker on the row (EV2 has no such field).</p>
+
+    <div class="specimen__frame specimen__frame--page">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h2 class="result__title">Book club</h2>
+            <section class="section" aria-labelledby="sec-list">
+              <div class="event-section__head">
+                <h3 class="section__title" id="sec-list">Events</h3>
+                <a class="btn btn--primary" href="#">Create event</a>
+              </div>
+              <ul class="event-rows" aria-label="Events in Book club">
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Board game night</a>
+                  <div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Quiz night</a>
+                  <div class="event-row__meta"><span>12 December 2026, 19:30 CET</span><span>4 of 4 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Hike to Lookout Hill</a>
+                  <div class="event-row__meta"><span>28 November 2026, 09:00 CET</span><span>2 of 6 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div>
+                </li>
+                <li class="event-row">
+                  <a class="event-row__name" href="#">Picnic in the park</a>
+                  <div class="event-row__meta"><span>3 January 2027, 12:00 CET</span><span>6 of 6 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div>
+                </li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="sec-next">
+              <h2 class="section__title" id="sec-next">Membership</h2>
+              <div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="specimen__note">Specimen of the events section in place: the section sits directly under the room header, above Members, Invitation link and Room settings (spec 7.1). Two rows are Full, one is Past; the Full and Past words sit after the seats or time as text.</p>
+  </section>
+
+  <section class="doc-section" aria-labelledby="e-row-states">
+    <h2 id="e-row-states">1a. Event row in each state</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Row: default</p>
+        <ul class="event-rows"><li class="event-row"><a class="event-row__name" href="#">Board game night</a><div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: hover (whole row)</p>
+        <ul class="event-rows"><li class="event-row is-hover"><a class="event-row__name" href="#">Board game night</a><div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: focus (ring on the row)</p>
+        <ul class="event-rows"><li class="event-row is-focus"><a class="event-row__name" href="#">Board game night</a><div class="event-row__meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: full</p>
+        <ul class="event-rows"><li class="event-row"><a class="event-row__name" href="#">Quiz night</a><div class="event-row__meta"><span>12 December 2026, 19:30 CET</span><span>4 of 4 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: past</p>
+        <ul class="event-rows"><li class="event-row"><a class="event-row__name" href="#">Hike to Lookout Hill</a><div class="event-row__meta"><span>28 November 2026, 09:00 CET</span><span>2 of 6 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: full and past</p>
+        <ul class="event-rows"><li class="event-row"><a class="event-row__name" href="#">Hike to Lookout Hill</a><div class="event-row__meta"><span>28 November 2026, 09:00 CET</span><span>6 of 6 seats taken</span><span class="event-row__status"><span class="badge">Full</span><span class="badge">Past</span></span></div></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="e-list-states">
+    <h2 id="e-list-states">1b. Events section in each state (room page)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Empty (no event in the room)</p>
+        <div class="event-section__head"><h3 class="section__title">Events</h3><a class="btn btn--primary" href="#">Create event</a></div>
+        <div class="empty"><p>No events yet. Create one.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Loading</p>
+        <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading events...</p>
+        <div class="skeleton-stack" aria-hidden="true"><span class="skeleton skeleton--short"></span><span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error (no connection): Try again</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The events could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error (server, 5xx)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The events could not be loaded.</p><p class="alert__text">Something went wrong on our side. Try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Action buttons, one set per event label -->
+  <section class="doc-section" aria-labelledby="e-buttons">
+    <h2 id="e-buttons">2. Event action buttons in each state</h2>
+    <p class="specimen__note">The shared button classes of rooms, with the event labels (GIVEN in spec 7.3). Primary: Join event, when it can be used (one primary per screen). Secondary: Leave event, Edit event, and Remove on each row. Danger: Delete event. Pending: the label changes to the -ing form and the button is disabled and busy (REQ-E073).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Join event: default</p><button class="btn btn--primary" type="button">Join event</button></div>
+      <div class="state-cell"><p class="specimen__label">Join event: hover</p><button class="btn btn--primary is-hover" type="button">Join event</button></div>
+      <div class="state-cell"><p class="specimen__label">Join event: focus</p><button class="btn btn--primary is-focus" type="button">Join event</button></div>
+      <div class="state-cell"><p class="specimen__label">Join event: active</p><button class="btn btn--primary is-active" type="button">Join event</button></div>
+      <div class="state-cell"><p class="specimen__label">Join event: pending</p><button class="btn btn--primary" type="button" disabled aria-busy="true">Joining...</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Leave event: default</p><button class="btn btn--secondary" type="button">Leave event</button></div>
+      <div class="state-cell"><p class="specimen__label">Leave event: hover</p><button class="btn btn--secondary is-hover" type="button">Leave event</button></div>
+      <div class="state-cell"><p class="specimen__label">Leave event: focus</p><button class="btn btn--secondary is-focus" type="button">Leave event</button></div>
+      <div class="state-cell"><p class="specimen__label">Leave event: active</p><button class="btn btn--secondary is-active" type="button">Leave event</button></div>
+      <div class="state-cell"><p class="specimen__label">Leave event: pending</p><button class="btn btn--secondary" type="button" disabled aria-busy="true">Leaving...</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Edit event: default</p><button class="btn btn--secondary" type="button">Edit event</button></div>
+      <div class="state-cell"><p class="specimen__label">Edit event: focus</p><button class="btn btn--secondary is-focus" type="button">Edit event</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Delete event: default</p><button class="btn btn--danger" type="button">Delete event</button></div>
+      <div class="state-cell"><p class="specimen__label">Delete event: hover</p><button class="btn btn--danger is-hover" type="button">Delete event</button></div>
+      <div class="state-cell"><p class="specimen__label">Delete event: focus</p><button class="btn btn--danger is-focus" type="button">Delete event</button></div>
+      <div class="state-cell"><p class="specimen__label">Delete event: active</p><button class="btn btn--danger is-active" type="button">Delete event</button></div>
+      <div class="state-cell"><p class="specimen__label">Delete event: pending</p><button class="btn btn--danger" type="button" disabled aria-busy="true">Deleting...</button></div>
+
+      <div class="state-cell"><p class="specimen__label">Remove on a row: default</p>
+        <div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Remove on a row: focus</p>
+        <div class="member-item__action"><button class="btn btn--secondary is-focus" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Remove on a row: pending</p>
+        <div class="member-item__action"><button class="btn btn--secondary" type="button" disabled aria-busy="true">Removing...<span class="visually-hidden"> Ben Carter</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Controls disabled because of the event state (rule B) -->
+  <section class="doc-section" aria-labelledby="e-reasons">
+    <h2 id="e-reasons">3. Disabled because of the event state, with the reason as text (rule B)</h2>
+    <p class="specimen__note">The control is shown, not hidden (REQ-E068). It is aria-disabled, so it keeps focus and reads its reason through aria-describedby. The product must not run the action while it is aria-disabled. The reason is text with an icon, placed next to the control. A Remove after the event time shows its reason once above the participant list (section 4), not on each row.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Join event: event full</p>
+        <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="r-full">Join event</button><p class="reason" id="r-full">This event is full.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Join event: time has passed</p>
+        <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="r-pj">Join event</button><p class="reason" id="r-pj">This event has passed. You can no longer join it.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Leave event: time has passed</p>
+        <div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="r-pl">Leave event</button><p class="reason" id="r-pl">This event has passed. You can no longer leave it.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Join event: removed participant (enabled, press gives 404)</p>
+        <div class="control-group"><button class="btn btn--primary" type="button">Join event</button></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Reason text alone (focus does not reach it)</p>
+        <p class="reason">This event has passed. Participants can no longer be removed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Participant list -->
+  <section class="doc-section" aria-labelledby="e-people">
+    <h2 id="e-people">4. Participant rows and labels</h2>
+    <p class="specimen__note">Rows reuse the rooms member row. Labels: Creator on the creator row, You on the viewer row (GIVEN, REQ-E067). Remove is on each row except the creator's own row, and only for the creator of the event (REQ-E068). The order is set by the server: creator first, then join time, then user ID.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Row: other participant, creator viewing</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: creator, viewer is the creator</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: viewer, not the creator (no Remove)</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: removal after the time (Remove disabled, reason above the list)</p>
+        <p class="reason" id="r-rm-past">This event has passed. Participants can no longer be removed.</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="r-rm-past">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Row: removal in progress</p>
+        <ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" disabled aria-busy="true">Removing...<span class="visually-hidden"> Lukas Novak</span></button></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Badges: role and status</p>
+        <div class="event-status-line"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span><span class="badge">Joined</span><span class="badge">Full</span><span class="badge">Past</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Notices and alerts -->
+  <section class="doc-section" aria-labelledby="e-notices">
+    <h2 id="e-notices">5. Notices after an action, and event alerts</h2>
+    <p class="specimen__note">One notice above the content, in a status region, dismissed by the next action (REQ-E071). An alert (role alert) is used when the user must read a refusal before they act. Each notice has an icon and text.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Notice: event created</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event created.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Notice: you joined</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>You joined "Board game night".</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Notice: you left</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>You left "Board game night".</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Notice: participant removed</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Ben Carter was removed from the event.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Notice: person no longer in the event (neutral)</p>
+        <div class="notice" role="status"><span class="notice__icon" aria-hidden="true">i</span><p>This person is no longer in the event.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Notice: you are no longer in this event (leave, not a participant)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">You are no longer in this event.</p></div></div></div>
+      <div class="state-cell"><p class="specimen__label">Alert: removed participant presses Join (404)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">You cannot join this event again.</p><p class="alert__text">The event creator removed you from it. You can still see the event and its participants.</p></div></div></div>
+      <div class="state-cell"><p class="specimen__label">Alert: action failed, nothing changed</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The change was not saved. Nothing changed. Try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div></div>
+      <div class="state-cell"><p class="specimen__label">Alert: not the creator (403)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">Only the creator of this event can do this.</p></div></div></div>
+    </div>
+  </section>
+
+  <!-- 6. Fields: create form and edit dialog -->
+  <section class="doc-section" aria-labelledby="e-fields">
+    <h2 id="e-fields">6. Event fields: name, date and time, maximum</h2>
+    <p class="specimen__note">Labels are GIVEN (REQ-E041): Name, Date and time, Maximum users. The date and time field is a native datetime-local input at one-minute steps (REQ-E010); the browser draws the picker and the keyboard. Its hint names the viewer's time zone. Errors set aria-invalid, the 2 px border, and an error line with an icon. The server checks the same rules again (REQ-E075).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Name: default with hint</p>
+        <div class="field"><label class="field__label" for="f-n1">Name</label><input class="input" id="f-n1" type="text" value="Board game night" aria-describedby="f-n1-h"><p class="field__hint" id="f-n1-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Name: empty (error)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-n2">Name</label><input class="input" id="f-n2" type="text" aria-invalid="true" aria-describedby="f-n2-e"><p class="field__error" id="f-n2-e">Enter an event name.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Name: 58 characters (error)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-n3">Name</label><input class="input" id="f-n3" type="text" value="Board game night with the whole street and their five dogs" aria-invalid="true" aria-describedby="f-n3-e"><p class="field__error" id="f-n3-e">Use 50 characters or fewer. This name has 58.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Name: character not allowed (error)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-n4">Name</label><input class="input" id="f-n4" type="text" value="Board game # night" aria-invalid="true" aria-describedby="f-n4-e"><p class="field__error" id="f-n4-e">Remove the characters that are not allowed. Use letters, digits, spaces and . , ! ? ' - ( ) &amp; :.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Date and time: default with zone hint</p>
+        <div class="field"><label class="field__label" for="f-t1">Date and time</label><input class="input" id="f-t1" type="datetime-local" value="2026-12-07T14:30" aria-describedby="f-t1-h"><p class="field__hint" id="f-t1-h">In your time zone, CET.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Date and time: focus</p>
+        <div class="field"><label class="field__label" for="f-t2">Date and time</label><input class="input is-focus" id="f-t2" type="datetime-local" value="2026-12-07T14:30" aria-describedby="f-t2-h"><p class="field__hint" id="f-t2-h">In your time zone, CET.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Date and time: in the past (error)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-t3">Date and time</label><input class="input" id="f-t3" type="datetime-local" value="2026-11-28T09:00" aria-invalid="true" aria-describedby="f-t3-e f-t3-h"><p class="field__error" id="f-t3-e">Choose a time in the future.</p><p class="field__hint" id="f-t3-h">In your time zone, CET.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Date and time: missing (error)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-t4">Date and time</label><input class="input" id="f-t4" type="datetime-local" aria-invalid="true" aria-describedby="f-t4-e"><p class="field__error" id="f-t4-e">Enter a date and time.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Maximum users: default with hint</p>
+        <div class="field"><label class="field__label" for="f-m1">Maximum users</label><input class="input" id="f-m1" type="number" inputmode="numeric" min="2" max="50" step="1" value="5" aria-describedby="f-m1-h"><p class="field__hint" id="f-m1-h">2 to 50 people, including you.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Maximum users: out of range (error)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-m2">Maximum users</label><input class="input" id="f-m2" type="number" inputmode="numeric" min="2" max="50" step="1" value="60" aria-invalid="true" aria-describedby="f-m2-e"><p class="field__error" id="f-m2-e">Enter a number from 2 to 50.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Maximum users: below the current participants (server, on the field)</p>
+        <div class="field field--invalid"><label class="field__label" for="f-m3">Maximum users</label><input class="input" id="f-m3" type="number" inputmode="numeric" min="2" max="50" step="1" value="2" aria-invalid="true" aria-describedby="f-m3-e"><p class="field__error" id="f-m3-e">Set the maximum to 3 or more. 3 people are in this event.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Dialogs -->
+  <section class="doc-section" aria-labelledby="e-dialogs">
+    <h2 id="e-dialogs">7. Dialogs: edit event and confirmations</h2>
+    <p class="specimen__note">Modal dialogs (focus in, Tab stays inside, Escape closes unless busy). The edit dialog has no confirmation step (REQ-E042); its fields are the create-form fields (REQ-E070). Leave, remove and delete each ask first (REQ-E042). Texts of the confirmations are GIVEN (spec 7.3, OQ-E59).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Edit event: default</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d-e1">
+          <h3 class="dialog__title" id="d-e1">Edit event</h3>
+          <div class="form">
+            <div class="field"><label class="field__label" for="d-e1-n">Name</label><input class="input" id="d-e1-n" type="text" value="Board game night" aria-describedby="d-e1-nh"><p class="field__hint" id="d-e1-nh">1 to 50 characters.</p></div>
+            <div class="field"><label class="field__label" for="d-e1-t">Date and time</label><input class="input" id="d-e1-t" type="datetime-local" value="2026-12-07T14:30" aria-describedby="d-e1-th"><p class="field__hint" id="d-e1-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="d-e1-m">Maximum users</label><input class="input" id="d-e1-m" type="number" min="2" max="50" value="5" aria-describedby="d-e1-mh"><p class="field__hint" id="d-e1-mh">2 to 50 people, including you.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Save event</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Edit event: time in the past (error on the field)</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d-e2">
+          <h3 class="dialog__title" id="d-e2">Edit event</h3>
+          <div class="form">
+            <div class="field"><label class="field__label" for="d-e2-n">Name</label><input class="input" id="d-e2-n" type="text" value="Board game night"></div>
+            <div class="field field--invalid"><label class="field__label" for="d-e2-t">Date and time</label><input class="input" id="d-e2-t" type="datetime-local" value="2026-11-28T09:00" aria-invalid="true" aria-describedby="d-e2-te d-e2-th"><p class="field__error" id="d-e2-te">Choose a time in the future.</p><p class="field__hint" id="d-e2-th">In your time zone, CET.</p></div>
+            <div class="field"><label class="field__label" for="d-e2-m">Maximum users</label><input class="input" id="d-e2-m" type="number" min="2" max="50" value="5"></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Save event</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Edit event: saving</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d-e3">
+          <h3 class="dialog__title" id="d-e3">Edit event</h3>
+          <div class="form">
+            <div class="field"><label class="field__label" for="d-e3-n">Name</label><input class="input" id="d-e3-n" type="text" value="Board game night" disabled></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="button" disabled aria-busy="true">Saving...</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Confirm: leave event</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c-l">
+          <h3 class="dialog__title" id="c-l">Leave "Board game night"?</h3>
+          <div class="dialog__body"><p>You will no longer take part in this event. You can join it again while it has a free seat and its time has not passed.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--secondary" type="button">Leave event</button></div>
+        </div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Confirm: remove participant</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c-r">
+          <h3 class="dialog__title" id="c-r">Remove participant</h3>
+          <div class="dialog__body"><p>Ben Carter will no longer take part in this event. They cannot join it again.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Remove participant</button></div>
+        </div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Confirm: delete event</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c-d">
+          <h3 class="dialog__title" id="c-d">Delete "Board game night"?</h3>
+          <div class="dialog__body"><p>Every member will stop seeing this event, and everyone who joined it will leave it.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Delete event</button></div>
+        </div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Confirm: delete, request pending</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c-dp">
+          <h3 class="dialog__title" id="c-dp">Delete "Board game night"?</h3>
+          <div class="dialog__body"><p>Every member will stop seeing this event, and everyone who joined it will leave it.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Create form, composed -->
+  <section class="doc-section" aria-labelledby="e-create">
+    <h2 id="e-create">8. Create event form, composed</h2>
+    <p class="specimen__note">The create-event page (route /rooms/{id}/events/new). One primary action. Cancel returns to the room page. Busy: the submit button is disabled and reads Creating event... while the request is pending (REQ-E073).</p>
+    <div class="specimen__frame specimen__frame--narrow">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Book club</a>
+            <h1>Create event</h1>
+            <div class="form">
+              <div class="field"><label class="field__label" for="cf-n">Name</label><input class="input" id="cf-n" type="text" aria-describedby="cf-nh"><p class="field__hint" id="cf-nh">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p></div>
+              <div class="field"><label class="field__label" for="cf-t">Date and time</label><input class="input" id="cf-t" type="datetime-local" aria-describedby="cf-th"><p class="field__hint" id="cf-th">In your time zone, CET.</p></div>
+              <div class="field"><label class="field__label" for="cf-m">Maximum users</label><input class="input" id="cf-m" type="number" min="2" max="50" value="2" aria-describedby="cf-mh"><p class="field__hint" id="cf-mh">2 to 50 people, including you.</p></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="button">Create event</button>
+                <button class="btn btn--secondary" type="button">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <div class="specimen__frame specimen__frame--narrow">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card" aria-busy="true">
+            <a class="back-link" href="#">Back to Book club</a>
+            <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The event was not created. Try again.</p><p class="alert__text">Something went wrong on our side. Try again.</p></div></div>
+            <h1>Create event</h1>
+            <div class="form">
+              <div class="field"><label class="field__label" for="cf2-n">Name</label><input class="input" id="cf2-n" type="text" value="Board game night" disabled></div>
+              <div class="actions">
+                <button class="btn btn--primary" type="button" disabled aria-busy="true">Creating event...</button>
+                <button class="btn btn--secondary" type="button" disabled>Cancel</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Not available -->
+  <section class="doc-section" aria-labelledby="e-unavail">
+    <h2 id="e-unavail">9. Event not available (404 on an event route)</h2>
+    <p class="specimen__note">One page for every 404 on an event route: a deleted event, an event of a room the user is not in, or a former creator's 404 on edit or delete (spec 7.1). The layout is the approved rooms not-available layout. A missing room keeps the rooms page; the create route for a non-member shows the rooms page "This room is not available." (REUSED).</p>
+    <div class="specimen__frame specimen__frame--narrow">
+      <div class="screen">
+        <header class="app-header">
+          <a class="brand" href="#">halufka</a>
+          <nav class="nav" aria-label="Main"><a class="nav-link" href="#">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav>
+        </header>
+        <main class="main">
+          <div class="card">
+            <div class="result">
+              <span class="result__icon result__icon--error" aria-hidden="true">!</span>
+              <h2 class="result__title">This event is not available.</h2>
+              <p class="lead">It may have been deleted, or you may no longer be in this room.</p>
+              <a class="btn btn--primary btn--block" href="#">Back to the room</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Event page composed from the components above -->
+  <section class="doc-section" aria-labelledby="e-page">
+    <h2 id="e-page">10. Event page, composed (route /rooms/{id}/events/{eventId})</h2>
+    <p class="specimen__note">The event page in the rooms look. Two sections: Your seat (Join, or Leave) and, for the creator, Manage event (Edit, Delete). Then the participant list. The primary action is Join event when it can be used; otherwise there is no primary. Each frame is one state; the same header and page as the approved room page.</p>
+
+    <div class="specimen-grid">
+
+      <div class="specimen__frame specimen__frame--page">
+        <div class="screen">
+          <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+          <main class="main">
+            <div class="card card--wide">
+              <a class="back-link" href="#">Back to Book club</a>
+              <h1>Board game night</h1>
+              <div class="page-meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+              <section class="section" aria-labelledby="pa-seat"><h2 class="section__title" id="pa-seat">Your seat</h2>
+                <div class="actions"><button class="btn btn--primary" type="button">Join event</button></div>
+              </section>
+              <section class="section" aria-labelledby="pa-p"><h2 class="section__title" id="pa-p">Participants</h2>
+                <ul class="list">
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                </ul>
+              </section>
+            </div>
+          </main>
+        </div>
+        <p class="specimen__note">A. Not joined, seats free (member view). Join event is the one primary.</p>
+      </div>
+
+      <div class="specimen__frame specimen__frame--page">
+        <div class="screen">
+          <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+          <main class="main">
+            <div class="card card--wide">
+              <a class="back-link" href="#">Back to Book club</a>
+              <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>You joined "Board game night".</p></div>
+              <h1>Board game night</h1>
+              <div class="page-meta"><span>7 December 2026, 14:30 CET</span><span>4 of 5 seats taken</span><span class="badge">Joined</span></div>
+              <section class="section" aria-labelledby="pb-seat"><h2 class="section__title" id="pb-seat">Your seat</h2>
+                <div class="actions"><button class="btn btn--secondary" type="button">Leave event</button></div>
+              </section>
+              <section class="section" aria-labelledby="pb-p"><h2 class="section__title" id="pb-p">Participants</h2>
+                <ul class="list">
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                </ul>
+              </section>
+            </div>
+          </main>
+        </div>
+        <p class="specimen__note">B. Participant, after a join. Leave event is secondary. The notice is shown once.</p>
+      </div>
+
+      <div class="specimen__frame specimen__frame--page">
+        <div class="screen">
+          <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+          <main class="main">
+            <div class="card card--wide">
+              <a class="back-link" href="#">Back to Book club</a>
+              <h1>Board game night</h1>
+              <div class="page-meta"><span class="badge badge--creator">Creator</span><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+              <section class="section" aria-labelledby="pc-m"><h2 class="section__title" id="pc-m">Manage event</h2>
+                <div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div>
+              </section>
+              <section class="section" aria-labelledby="pc-p"><h2 class="section__title" id="pc-p">Participants</h2>
+                <ul class="list">
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Anna Kovacs</span></button></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                </ul>
+              </section>
+            </div>
+          </main>
+        </div>
+        <p class="specimen__note">C. Creator, event open. Edit and Delete are not hidden. No Remove on the creator's own row.</p>
+      </div>
+
+      <div class="specimen__frame specimen__frame--page">
+        <div class="screen">
+          <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+          <main class="main">
+            <div class="card card--wide">
+              <a class="back-link" href="#">Back to Book club</a>
+              <h1>Hike to Lookout Hill</h1>
+              <div class="page-meta"><span class="badge badge--creator">Creator</span><span>28 November 2026, 09:00 CET</span><span>2 of 6 seats taken</span><span class="badge">Past</span></div>
+              <section class="section" aria-labelledby="pd-m"><h2 class="section__title" id="pd-m">Manage event</h2>
+                <div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div>
+              </section>
+              <section class="section" aria-labelledby="pd-p"><h2 class="section__title" id="pd-p">Participants</h2>
+                <p class="reason" id="pd-reason">This event has passed. Participants can no longer be removed.</p>
+                <ul class="list">
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="pd-reason">Remove<span class="visually-hidden"> Anna Kovacs</span></button></div></li>
+                </ul>
+              </section>
+            </div>
+          </main>
+        </div>
+        <p class="specimen__note">D. Creator, event passed. Edit and Delete stay enabled (REQ-E034, REQ-E037). Remove is disabled with its reason shown once above the list.</p>
+      </div>
+
+      <div class="specimen__frame specimen__frame--page">
+        <div class="screen">
+          <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+          <main class="main">
+            <div class="card card--wide">
+              <a class="back-link" href="#">Back to Book club</a>
+              <h1>Quiz night</h1>
+              <div class="page-meta"><span>12 December 2026, 19:30 CET</span><span>4 of 4 seats taken</span><span class="badge">Full</span></div>
+              <section class="section" aria-labelledby="pe-seat"><h2 class="section__title" id="pe-seat">Your seat</h2>
+                <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="pe-reason">Join event</button><p class="reason" id="pe-reason">This event is full.</p></div>
+              </section>
+              <section class="section" aria-labelledby="pe-p"><h2 class="section__title" id="pe-p">Participants</h2>
+                <ul class="list">
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                </ul>
+              </section>
+            </div>
+          </main>
+        </div>
+        <p class="specimen__note">E. Member, not joined, event full. Join event is shown disabled with the reason as text (REQ-E068, AC-E035).</p>
+      </div>
+
+      <div class="specimen__frame specimen__frame--page">
+        <div class="screen">
+          <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+          <main class="main">
+            <div class="card card--wide">
+              <a class="back-link" href="#">Back to Book club</a>
+              <h1>Board game night</h1>
+              <div class="page-meta"><span>7 December 2026, 14:30 CET</span><span>3 of 5 seats taken</span></div>
+              <section class="section" aria-labelledby="pf-seat"><h2 class="section__title" id="pf-seat">Your seat</h2>
+                <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">You cannot join this event again.</p><p class="alert__text">The event creator removed you from it. You can still see the event and its participants.</p></div></div>
+                <div class="actions"><button class="btn btn--primary" type="button">Join event</button></div>
+              </section>
+              <section class="section" aria-labelledby="pf-p"><h2 class="section__title" id="pf-p">Participants</h2>
+                <ul class="list">
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                  <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                </ul>
+              </section>
+            </div>
+          </main>
+        </div>
+        <p class="specimen__note">F. Removed participant, Join enabled as OQ-E54 says. The press gives 404; the alert above it explains why. See handoff.md, open item 1, for the copy that depends on the cause of the 404.</p>
+      </div>
+
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -47,7 +47,7 @@ describe('joining by a valid link (REQ-R002, REQ-R007, REQ-R017, REQ-R018)', () 
     const { api } = setup(checkReply(3, 'Book club'), joinReply(3, 'Book club', true));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Book club' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('You joined "Book club".');
+    expect(screen.getByText('You joined "Book club".')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /join/i })).not.toBeInTheDocument();
     expect(api.bodies(CHECK)).toEqual([{ token: TOKEN }]);
     expect(api.bodies(JOIN)).toEqual([{ token: TOKEN }]);

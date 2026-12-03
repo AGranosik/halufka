@@ -146,24 +146,28 @@ func (s *RoomService) Rename(ctx context.Context, userID, roomID int64, name str
 
 // Delete deletes the room (REQ-R030, REQ-R051). Only the creator may delete. The
 // room is hidden, its links are revoked and its memberships end as room_deleted,
-// all in one transaction (REQ-R056). The rows are kept (REQ-R070).
+// all in one transaction (REQ-R056). The rows are kept (REQ-R070). A serialization
+// failure of the transaction runs the delete again, up to three attempts in all.
 func (s *RoomService) Delete(ctx context.Context, userID, roomID int64) error {
-	err := s.store.InTx(ctx, func(tx Tx) error {
-		m, err := tx.ActiveMembership(ctx, roomID, userID)
-		if err != nil {
-			return err
-		}
-		if err := requireCreator(m); err != nil {
-			return err
-		}
-		at := s.now()
-		if err := tx.SetRoomDeleted(ctx, roomID, at); err != nil {
-			return err
-		}
-		if err := tx.RevokeInvitations(ctx, roomID, at); err != nil {
-			return err
-		}
-		return tx.EndRoomMemberships(ctx, roomID, at, EndRoomDeleted)
+	err := retryOnSerializationFailure(func() error {
+		return s.store.InTx(ctx, func(tx Tx) error {
+			m, err := tx.ActiveMembership(ctx, roomID, userID)
+			if err != nil {
+				return err
+			}
+			if err := requireCreator(m); err != nil {
+				return err
+			}
+			at := s.now()
+			if err := tx.SetRoomDeleted(ctx, roomID, at); err != nil {
+				return err
+			}
+			if err := tx.RevokeInvitations(ctx, roomID, at); err != nil {
+				return err
+			}
+			// The delete writes no event row, and sets no deleted_at on the events (REQ-E030).
+			return tx.EndRoomMemberships(ctx, roomID, at, EndRoomDeleted)
+		})
 	})
 	if err != nil {
 		return fmt.Errorf("deleting room: %w", err)

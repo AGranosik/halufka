@@ -12,6 +12,7 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/account"
 	"github.com/AGranosik/halufka/backend/internal/config"
 	"github.com/AGranosik/halufka/backend/internal/db"
+	"github.com/AGranosik/halufka/backend/internal/events"
 	"github.com/AGranosik/halufka/backend/internal/httpapi"
 	"github.com/AGranosik/halufka/backend/internal/ratelimit"
 	"github.com/AGranosik/halufka/backend/internal/reset"
@@ -84,6 +85,7 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, logger *slog.L
 		RoomStore:          rooms.NewPostgresStore(pool),
 		JoinLimiter:        joinLimiter,
 		InvitationBaseURL:  cfg.InvitationBaseURL,
+		EventStore:         events.NewPostgresStore(pool),
 	}), logger)
 
 	serveErr := make(chan error, 1)

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/AGranosik/halufka/backend/internal/account"
+	"github.com/AGranosik/halufka/backend/internal/events"
 	"github.com/AGranosik/halufka/backend/internal/rooms"
 	"github.com/AGranosik/halufka/backend/internal/session"
 )
@@ -49,6 +50,8 @@ type Deps struct {
 	JoinLimiter rooms.JoinLimiter
 	// InvitationBaseURL is the base address of the invitation links (REQ-R019).
 	InvitationBaseURL string
+	// EventStore serves the event routes EV1 to EV8, mounted when Resolver is set too.
+	EventStore events.Store
 }
 
 // NewRouter builds the handler. Middleware, outermost first: request id,
@@ -82,6 +85,7 @@ func NewRouter(d Deps) http.Handler {
 	mountResets(mux, d, logger)
 	mountAdminActions(mux, d, logger)
 	mountRooms(mux, d, logger)
+	mountEvents(mux, d, logger)
 	mux.HandleFunc("/", notFound)
 
 	return requestID(accessLog(logger, cors(d.CORSAllowedOrigins, recoverer(logger, mux))))

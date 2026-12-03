@@ -20,6 +20,16 @@ const (
 	constraintOneActiveMember = "room_memberships_one_active_key"
 )
 
+// sqlSerializationFailure is the SQLSTATE of a serialization failure. At REPEATABLE READ,
+// a write of a row that a concurrent transaction changed and committed after this
+// transaction's snapshot fails with it.
+const sqlSerializationFailure = "40001"
+
+// maxRoomTxAttempts is how many times a room leave, removal or delete runs its transaction
+// in all, when the transaction fails with a serialization failure. The next attempt takes
+// a new snapshot, so it sees the committed change that made the previous attempt fail.
+const maxRoomTxAttempts = 3
+
 // PostgresStore is the Store of the room services. It keeps rooms, memberships and
 // invitation links in the tables of migrations 0008 to 0010.
 type PostgresStore struct {
@@ -51,6 +61,21 @@ func (s *PostgresStore) InTx(ctx context.Context, fn func(tx Tx) error) error {
 		return fmt.Errorf("committing transaction: %w", err)
 	}
 	return nil
+}
+
+// retryOnSerializationFailure runs attempt, and runs it again while it fails with a
+// serialization failure, up to maxRoomTxAttempts times in all. It returns the error of the
+// last attempt, and it does not sleep. Each attempt runs the whole action, so a failed
+// attempt changes nothing (REQ-R056), and the retry starts from its first read.
+func retryOnSerializationFailure(attempt func() error) error {
+	var err error
+	for range maxRoomTxAttempts {
+		err = attempt()
+		if !isSerializationFailure(err) {
+			return err
+		}
+	}
+	return err
 }
 
 // activeMembershipsFrom is the join behind every active membership (section 6): the
@@ -335,6 +360,12 @@ func (t pgTx) RemovalTime(ctx context.Context, roomID, userID int64) (time.Time,
 func isUniqueViolation(err error, constraint string) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == sqlUniqueViolation && pgErr.ConstraintName == constraint
+}
+
+// isSerializationFailure reports whether err carries the serialization failure SQLSTATE.
+func isSerializationFailure(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == sqlSerializationFailure
 }
 
 // readError maps a query with no row to ErrNotFound and wraps any other error.

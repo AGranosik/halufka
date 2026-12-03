@@ -199,6 +199,10 @@ type roomsFlow struct {
 
 	beta, alpha roomBody
 	token       string
+
+	// eventStarts and event are the start text and the stored event of the event cases (REQ-E061).
+	eventStarts string
+	event       eventBody
 }
 
 func newRoomsFlow(t *testing.T) *roomsFlow {
@@ -212,8 +216,9 @@ func newRoomsFlow(t *testing.T) *roomsFlow {
 	}
 }
 
-// TestRoomsSmoke runs the six cases of AC-R027 in order, after a health check. A
-// failed step stops the rest, because each one needs the state of the one before.
+// TestRoomsSmoke runs the six cases of AC-R027 in order, after a health check, and then
+// the event cases of REQ-E061 with the same room and accounts. A failed step stops the
+// rest, because each one needs the state of the one before.
 func TestRoomsSmoke(t *testing.T) {
 	f := newRoomsFlow(t)
 	steps := []struct {
@@ -228,7 +233,7 @@ func TestRoomsSmoke(t *testing.T) {
 		{"AC-R008 a dead link is refused at the check", f.deadLink},
 		{"AC-R012 a member leaves the room", f.leave},
 	}
-	for _, step := range steps {
+	for _, step := range append(steps, f.eventSteps()...) {
 		if !t.Run(step.name, step.run) {
 			t.Fatalf("%s failed; the later steps depend on it", step.name)
 		}

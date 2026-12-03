@@ -81,7 +81,7 @@ export function InvitationSection({ roomId, invitation, onNotice }: InvitationSe
             <button
               type="button"
               ref={firstAction}
-              className="btn btn--primary"
+              className="btn btn--secondary"
               disabled={create.isPending}
               onClick={startCreate}
             >

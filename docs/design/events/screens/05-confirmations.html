@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka events - 05 Confirmations (leave, remove, delete)</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>/* Specimen page only: long route titles wrap at 360 px. */ .doc-section { grid-template-columns: minmax(0, 1fr); } .doc h1, .doc p, .doc h2 { overflow-wrap: anywhere; }</style>
+<style>
+  /* Specimen layout only, as the approved rooms dialogs (screen 07). Only existing tokens. */
+  .modal-demo { display: grid; align-content: center; }
+  .modal-demo__page { position: absolute; inset: 0; overflow: hidden; }
+  .modal-demo__dialog { position: relative; inset: auto; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-section doc-section--top">
+    <h1>05 Confirmations: leave, remove participant, delete event</h1>
+    <p>Each destructive or leaving action asks first (REQ-E042). Each dialog has a title that names the action, a body that says what happens, the confirm button with the verb, and Cancel. The confirm is primary for Leave event and danger for Remove participant and Delete event: the colour is never the only cue, the words say the action.</p>
+    <p>States for each dialog: default, busy ("Working...", REUSED from rooms; open item 6 keeps it for dialogs), error (the change was not saved, nothing changed; the confirm stays for a retry). Escape and Cancel close a dialog that is not busy (components section 7).</p>
+  </header>
+
+  <!-- Leave -->
+  <section class="doc-section" aria-labelledby="lv1">
+    <p class="specimen__label" id="lv1">Leave event: default</p>
+    <p class="specimen__note">Opened from Leave event on the participant's event page (screen 03, state 5). The body tells the user they can join again while there is a seat and the time has not passed (OQ-E59).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv1-t" aria-describedby="lv1-b">
+          <h2 class="dialog__title" id="lv1-t">Leave "Board game night"?</h2>
+          <div class="dialog__body" id="lv1-b"><p>You will no longer take part in this event. You can join it again while it has a free seat and its time has not passed.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Leave event</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="lv2">
+    <p class="specimen__label" id="lv2">Leave event: busy</p>
+    <p class="specimen__note">Pending: Cancel and the confirm are disabled, and the confirm reads Working... (REUSED). The dialog cannot be closed until the answer comes back.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv2-t" aria-busy="true">
+          <h2 class="dialog__title" id="lv2-t">Leave "Board game night"?</h2>
+          <div class="dialog__body"><p>You will no longer take part in this event. You can join it again while it has a free seat and its time has not passed.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="lv3">
+    <p class="specimen__label" id="lv3">Leave event: error (nothing changed)</p>
+    <p class="specimen__note">The alert is inside the dialog, above the buttons. The participant is still in the event. Leave event retries.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lv3-t">
+          <h2 class="dialog__title" id="lv3-t">Leave "Board game night"?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>You will no longer take part in this event. You can join it again while it has a free seat and its time has not passed.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Leave event</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Remove participant -->
+  <section class="doc-section" aria-labelledby="rm1">
+    <p class="specimen__label" id="rm1">Remove participant: default</p>
+    <p class="specimen__note">Opened from Remove on a row of the creator's event page (screen 03, state 9). The body names the person (REQ-E042, OQ-E59). Remove participant is danger: it is destructive and the words say so.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div><div class="member-item__action"><span class="btn btn--secondary">Remove</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rm1-t" aria-describedby="rm1-b">
+          <h2 class="dialog__title" id="rm1-t">Remove participant</h2>
+          <div class="dialog__body" id="rm1-b"><p>Ben Carter will no longer take part in this event. They cannot join it again.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Remove participant</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rm2">
+    <p class="specimen__label" id="rm2">Remove participant: busy</p>
+    <p class="specimen__note">Pending: the dialog is busy as above. The row behind it reads Removing... (screen 03, state 14).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div><div class="member-item__action"><span class="btn btn--secondary">Remove</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rm2-t" aria-busy="true">
+          <h2 class="dialog__title" id="rm2-t">Remove participant</h2>
+          <div class="dialog__body"><p>Ben Carter will no longer take part in this event. They cannot join it again.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rm3">
+    <p class="specimen__label" id="rm3">Remove participant: error (nothing changed)</p>
+    <p class="specimen__note">The removal failed for a reason other than "already gone" (which closes the dialog with the notice of screen 03, state 13). Ben Carter is still in the event.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div><div class="member-item__action"><span class="btn btn--secondary">Remove</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rm3-t">
+          <h2 class="dialog__title" id="rm3-t">Remove participant</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>Ben Carter will no longer take part in this event. They cannot join it again.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Remove participant</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Delete event -->
+  <section class="doc-section" aria-labelledby="dl1">
+    <p class="specimen__label" id="dl1">Delete event: default</p>
+    <p class="specimen__note">Opened from Delete event on the creator's page (screen 03, state 9). The body says what the deletion does to everyone (REQ-E042, OQ-E59). Delete event is danger. A delete after the time is allowed (OQ-E56).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dl1-t" aria-describedby="dl1-b">
+          <h2 class="dialog__title" id="dl1-t">Delete "Board game night"?</h2>
+          <div class="dialog__body" id="dl1-b"><p>Every member will stop seeing this event, and everyone who joined it will leave it.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Delete event</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="dl2">
+    <p class="specimen__label" id="dl2">Delete event: busy</p>
+    <p class="specimen__note">Pending. On success the page goes back to the room page with the notice "Event "Board game night" was deleted." (screen 01, state 8).</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dl2-t" aria-busy="true">
+          <h2 class="dialog__title" id="dl2-t">Delete "Board game night"?</h2>
+          <div class="dialog__body"><p>Every member will stop seeing this event, and everyone who joined it will leave it.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--danger" type="button" disabled aria-busy="true">Working...</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="dl3">
+    <p class="specimen__label" id="dl3">Delete event: error (nothing changed)</p>
+    <p class="specimen__note">The event is still there and still shown. Delete event retries.</p>
+    <div class="specimen__frame modal-demo">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Board game night</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dl3-t">
+          <h2 class="dialog__title" id="dl3-t">Delete "Board game night"?</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+          <div class="dialog__body"><p>Every member will stop seeing this event, and everyone who joined it will leave it.</p></div>
+          <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--danger" type="button">Delete event</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
