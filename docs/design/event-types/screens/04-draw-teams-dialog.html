@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka event types - 04 Draw teams dialog</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>04 Draw teams dialog (opened from the Teams section, T-04)</h1>
+    <p>A dialog titled "Draw teams", opened by the event creator from "Draw teams" or "Draw again" (REQ-T044). It has no confirmation step: "Draw teams" draws at once. Cancel closes it with no change, and the focus returns to the control that opened it. Sample event: "Thursday hall ball", team size 10, 11 participants.</p>
+    <p>Copy: handoff.md section 6. Decisions: DT-9, DT-10; U1 to U4, U7, U11.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 9: opened, every participant checked, more people than the team size</p>
+    <p class="specimen__note">The dialog lists the current participants in the order of the page (U7), each with a checkbox, all checked (REQ-T021). "You" marks the creator's own row. The count reads "11 of 10 selected" (REQ-T044); the check text "Select exactly 10 people." describes "Draw teams", which is aria-disabled: it keeps the focus, so the reason is read, and a press does nothing (U1, D-E5). The list scrolls inside the dialog; the count and the buttons stay in view (DT-9). "Draw again" opens the same dialog, with everyone checked again.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s1-dt" aria-describedby="s1-c">
+          <h2 class="dialog__title" id="s1-dt">Draw teams</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="mira.patel" checked><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="leila.haddad" checked><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="tomasz.zielinski" checked><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s1-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count" id="s1-c" aria-live="polite">11 of 10 selected</p><p class="reason" id="s1-chk">Select exactly 10 people.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit" aria-disabled="true" aria-describedby="s1-chk">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 9: ready, the count equals the team size</p>
+    <p class="specimen__note">Mira is unchecked: "10 of 10 selected" with a check mark, the check text is gone and "Draw teams" is enabled. The count is a polite live region, so each change is read out.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s2-dt" aria-describedby="s2-c">
+          <h2 class="dialog__title" id="s2-dt">Draw teams</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="mira.patel"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="leila.haddad" checked><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="tomasz.zielinski" checked><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s2-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count draw-count--done" id="s2-c" aria-live="polite">10 of 10 selected</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 9: fewer participants than the team size (U2)</p>
+    <p class="specimen__note">7 participants and team size 10: "7 of 10 selected", the check text, and a second line (NEW) that says how to draw now. The text is true before and after the event time (after the time nobody can join, so it does not ask to wait for joins). "Draw teams" stays aria-disabled (REQ-T022, AC-T034).</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s3-dt" aria-describedby="s3-c">
+          <h2 class="dialog__title" id="s3-dt">Draw teams</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="mira.patel" checked><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s3-user" value="leila.haddad" checked><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count" id="s3-c" aria-live="polite">7 of 10 selected</p><p class="reason" id="s3-chk">Select exactly 10 people.</p><p class="reason" id="s3-few">Only 7 people are in this event. To draw now, edit the event and lower the team size.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit" aria-disabled="true" aria-describedby="s3-chk s3-few">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 9: drawing (pending)</p>
+    <p class="specimen__note">"Draw teams" reads "Drawing..." (NEW) and is disabled with aria-busy until the answer comes (REQ-T044, AC-T025). Cancel and the checkboxes are disabled, and Escape does nothing while busy (built Dialog).</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s4-dt" aria-describedby="s4-c" aria-busy="true">
+          <h2 class="dialog__title" id="s4-dt">Draw teams</h2>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="anna.kovacs" checked disabled><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="ben.carter" checked disabled><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="mira.patel" disabled><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="lukas.novak" checked disabled><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="sofia.rossi" checked disabled><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="jonas.berg" checked disabled><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="leila.haddad" checked disabled><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="tomasz.zielinski" checked disabled><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="diego.alvarez" checked disabled><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="hana.sato" checked disabled><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s4-user" value="omar.farouk" checked disabled><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count draw-count--done" id="s4-c" aria-live="polite">10 of 10 selected</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="submit" disabled aria-busy="true">Drawing...</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 9: refused, someone selected left the event (409 selected_not_participant, U3)</p>
+    <p class="specimen__note">Nothing was stored. The dialog stays open, shows the alert (spec text) and re-reads the event (spec section 5). Leila left: her row is gone. Everyone still in the event keeps their check, so the count is now "9 of 10 selected" and the user picks one more (here: Mira again, or Katrin). The alert stays until the next draw or until the dialog closes. If the re-read is 404, the page shows "This event is not available." (F-E7).</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s5-dt" aria-describedby="s5-c">
+          <h2 class="dialog__title" id="s5-dt">Draw teams</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Someone you selected is no longer in the event. Check the list and draw again.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="mira.patel"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="tomasz.zielinski" checked><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5-user" value="katrin.vogel"><span class="pick-row__who"><span class="pick-row__name">Katrin Vogel</span><span class="pick-row__login">katrin.vogel</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count" id="s5-c" aria-live="polite">9 of 10 selected</p><p class="reason" id="s5-chk">Select exactly 10 people.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit" aria-disabled="true" aria-describedby="s5-chk">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <p class="specimen__note">The end of the same list, scrolled down: Katrin, who joined while the dialog was open, is added unchecked at her place in the participant order.</p>
+    <div class="specimen__frame specimen__frame--plain specimen__frame--narrow"><ul class="pick-list" aria-label="Participants (end of the list)">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5e-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5e-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5e-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s5e-user" value="katrin.vogel"><span class="pick-row__who"><span class="pick-row__name">Katrin Vogel</span><span class="pick-row__login">katrin.vogel</span></span></label></li>
+    </ul></div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 9: refused, the team size changed meanwhile (400 validation_failed, U4)</p>
+    <p class="specimen__note">The team size was changed to 8 (in another tab) after the dialog opened, so the server refused 10 people. The dialog re-reads the event as in state 5: the count now uses the new size, "10 of 8 selected", with "Select exactly 8 people." The alert is NEW. When the re-read shows the same team size, the alert is "The teams were not drawn. Try again." instead (state 9 text).</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s6-dt" aria-describedby="s6-c">
+          <h2 class="dialog__title" id="s6-dt">Draw teams</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The team size has changed. Check the list and draw again.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="mira.patel"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="leila.haddad" checked><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="tomasz.zielinski" checked><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s6-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count" id="s6-c" aria-live="polite">10 of 8 selected</p><p class="reason" id="s6-chk">Select exactly 8 people.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit" aria-disabled="true" aria-describedby="s6-chk">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 9: refused, not the creator any more (403 not_creator, U11)</p>
+    <p class="specimen__note">The same refusal as the edit dialog (events screen 04, state 9): the REUSED alert, "Draw teams" disabled, the checkboxes disabled. Cancel closes the dialog and the page reloads without the draw control.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s7-dt" aria-describedby="s7-c">
+          <h2 class="dialog__title" id="s7-dt">Draw teams</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Only the creator of this event can do this.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="anna.kovacs" checked disabled><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="ben.carter" checked disabled><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="mira.patel" disabled><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="lukas.novak" checked disabled><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="sofia.rossi" checked disabled><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="jonas.berg" checked disabled><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="leila.haddad" checked disabled><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="tomasz.zielinski" checked disabled><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="diego.alvarez" checked disabled><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="hana.sato" checked disabled><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s7-user" value="omar.farouk" checked disabled><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count draw-count--done" id="s7-c" aria-live="polite">10 of 10 selected</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit" disabled>Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 9: no connection</p>
+    <p class="specimen__note">Nothing was drawn. The selection is kept and "Draw teams" can be pressed again. The text is the REUSED network text. An Origin refusal (403 origin_forbidden) shows the REUSED origin text in the same place.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s8-dt" aria-describedby="s8-c">
+          <h2 class="dialog__title" id="s8-dt">Draw teams</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">We could not reach the server. Check your connection, then try again.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="mira.patel"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="leila.haddad" checked><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="tomasz.zielinski" checked><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s8-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count draw-count--done" id="s8-c" aria-live="polite">10 of 10 selected</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 9: the draw failed on the server (5xx, or a refusal with no text of its own)</p>
+    <p class="specimen__note">NEW text, the pattern of "The event was not created. Try again.": it says what did not happen. The selection is kept. A 404 is not a dialog state: the dialog closes and the page is read again (F-E7). 409 not_football_match cannot happen from this dialog (the control exists only on a football match, and the type cannot change); its spec text is on screen 06.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s9-dt" aria-describedby="s9-c">
+          <h2 class="dialog__title" id="s9-dt">Draw teams</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The teams were not drawn. Try again.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="anna.kovacs" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="ben.carter" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="mira.patel"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="lukas.novak" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="sofia.rossi" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="jonas.berg" checked><span class="pick-row__who"><span class="pick-row__name">Jonas Berg</span><span class="pick-row__login">jonas.berg</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="leila.haddad" checked><span class="pick-row__who"><span class="pick-row__name">Leila Haddad</span><span class="pick-row__login">leila.haddad</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="tomasz.zielinski" checked><span class="pick-row__who"><span class="pick-row__name">Tomasz Zielinski</span><span class="pick-row__login">tomasz.zielinski</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="diego.alvarez" checked><span class="pick-row__who"><span class="pick-row__name">Diego Alvarez</span><span class="pick-row__login">diego.alvarez</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="hana.sato" checked><span class="pick-row__who"><span class="pick-row__name">Hana Sato</span><span class="pick-row__login">hana.sato</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" name="s9-user" value="omar.farouk" checked><span class="pick-row__who"><span class="pick-row__name">Omar Farouk</span><span class="pick-row__login">omar.farouk</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count draw-count--done" id="s9-c" aria-live="polite">10 of 10 selected</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Draw teams</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

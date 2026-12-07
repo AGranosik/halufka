@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka event types - 06 Messages</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>06 Messages: every new text, and where it shows (T-06)</h1>
+    <p>Each text as it looks, with its EVENTS_COPY key, its tag and the screen and state where the user meets it. PROPOSAL = spec 7.3 text, kept word for word. NEW = written in this step (not in the spec). REUSED = an approved events, rooms or auth text. Every PROPOSAL and NEW text needs the user's approval at Gate A (REQ-T047).</p>
+    <p>Full table: handoff.md section 6. API codes are for reference; the user sees only the text.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="g1">
+    <h2 id="g1">A. Team size checks (create page and edit dialog; the same text when the server refuses the value)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Team size empty (check before submit; server 400)</p>
+        <div class="field field--invalid"><label class="field__label" for="m1">Team size</label><input class="input" id="m1" type="number" aria-invalid="true" aria-describedby="m1e"><p class="field__error" id="m1e">Enter the team size.</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.error.teamSizeEmpty. Create 02 st4; edit 05 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">Team size not an even whole number from 2 to 50</p>
+        <div class="field field--invalid"><label class="field__label" for="m2">Team size</label><input class="input" id="m2" type="number" value="7" aria-invalid="true" aria-describedby="m2e"><p class="field__error" id="m2e">Enter an even number from 2 to 50.</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.error.teamSizeRange. Create 02 st5; edit 05 st3.</p></div>
+      <div class="state-cell"><p class="specimen__label">Team size above Maximum users (only when Maximum users is valid)</p>
+        <div class="field field--invalid"><label class="field__label" for="m3">Team size</label><input class="input" id="m3" type="number" value="14" aria-invalid="true" aria-describedby="m3e"><p class="field__error" id="m3e">The team size cannot be more than the maximum users.</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.error.teamSizeAboveMaximum. On Team size, create and edit (U5). Create 02 st6; edit 05 st4.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g2">
+    <h2 id="g2">B. Draw dialog: count, check text and pending label</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Count, more selected than the team size</p>
+        <div class="draw-status"><p class="draw-count">11 of 10 selected</p><p class="reason">Select exactly 10 people.</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.draw.count and EVENTS_COPY.draw.check. 04 st1.</p></div>
+      <div class="state-cell"><p class="specimen__label">Count equals the team size</p>
+        <div class="draw-status"><p class="draw-count draw-count--done">10 of 10 selected</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.draw.count; the check text is hidden. 04 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">Fewer participants than the team size (NEW, U2)</p>
+        <div class="draw-status"><p class="draw-count">7 of 10 selected</p><p class="reason">Select exactly 10 people.</p><p class="reason">Only 7 people are in this event. To draw now, edit the event and lower the team size.</p></div>
+        <p class="specimen__note">NEW, EVENTS_COPY.draw.tooFew(7). 04 st3.</p></div>
+      <div class="state-cell"><p class="specimen__label">Fewer participants, only the creator (NEW, singular)</p>
+        <div class="draw-status"><p class="draw-count">1 of 2 selected</p><p class="reason">Select exactly 2 people.</p><p class="reason">Only 1 person is in this event. To draw now, edit the event and lower the team size.</p></div>
+        <p class="specimen__note">NEW, EVENTS_COPY.draw.tooFew(1).</p></div>
+      <div class="state-cell"><p class="specimen__label">Pending (NEW, U1)</p>
+        <button class="btn btn--primary" type="button" disabled aria-busy="true">Drawing...</button>
+        <p class="specimen__note">NEW, EVENTS_COPY.draw.drawing. 04 st4.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g3">
+    <h2 id="g3">C. Draw refusals and failures (an alert at the top of the dialog)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Someone selected left (409 selected_not_participant)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Someone you selected is no longer in the event. Check the list and draw again.</p></div></div>
+        <p class="specimen__note">PROPOSAL (spec 7.3), EVENTS_COPY.error.selectedNotParticipant. In the dialog, 04 st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">Team size changed meanwhile (400 validation_failed, re-read shows a new size)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The team size has changed. Check the list and draw again.</p></div></div>
+        <p class="specimen__note">NEW, EVENTS_COPY.error.teamSizeChanged (U4). In the dialog, 04 st6.</p></div>
+      <div class="state-cell"><p class="specimen__label">Draw failed (5xx; 400 with the same team size; any other code)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The teams were not drawn. Try again.</p></div></div>
+        <p class="specimen__note">NEW, EVENTS_COPY.error.drawFailed. In the dialog, 04 st9.</p></div>
+      <div class="state-cell"><p class="specimen__label">Not the creator (403 not_creator)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Only the creator of this event can do this.</p></div></div>
+        <p class="specimen__note">REUSED, EVENTS_COPY.error.notCreator (U11). In the dialog, 04 st7.</p></div>
+      <div class="state-cell"><p class="specimen__label">No connection</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">We could not reach the server. Check your connection, then try again.</p></div></div>
+        <p class="specimen__note">REUSED, ROOMS_COPY network text. In the dialog, 04 st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">Origin refused (403 origin_forbidden)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">This request was blocked. Reload the page and try again.</p></div></div>
+        <p class="specimen__note">REUSED, ROOMS_COPY origin text. In the dialog.</p></div>
+      <div class="state-cell"><p class="specimen__label">Not a football match (409 not_football_match). NOT reachable from the UI</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Teams can be drawn only for a football match.</p></div></div>
+        <p class="specimen__note">PROPOSAL (spec 7.3), EVENTS_COPY.error.notFootballMatch. The control exists only on a football match and the type cannot change.</p></div>
+      <div class="state-cell"><p class="specimen__label">Event gone or not a member any more (404)</p>
+        <p class="lead">The dialog closes; the page is read again; "This event is not available." with "Back to your rooms".</p>
+        <p class="specimen__note">REUSED (events E-09, F-E7). U11.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g4">
+    <h2 id="g4">D. Event page and room page texts</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Room row type text</p>
+        <ul class="event-rows"><li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span></div></li></ul>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.type.footballMatch. 01 st1.</p></div>
+      <div class="state-cell"><p class="specimen__label">Event page meta line</p>
+        <p class="page-meta"><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span></p>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.meta.footballMatch(5). 03.</p></div>
+      <div class="state-cell"><p class="specimen__label">Teams section before a draw</p>
+        <div class="event-section__head"><h3 class="section__title">Teams</h3><button class="btn btn--primary" type="button">Draw teams</button></div><div class="empty"><p>No teams yet.</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.teams.heading, .empty, .draw. 03 st1.</p></div>
+      <div class="state-cell"><p class="specimen__label">Teams section after a draw</p>
+        <div class="event-section__head"><h3 class="section__title">Teams</h3><button class="btn btn--secondary" type="button">Draw again</button></div><p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.teams.drawAgain, .drawnAt(time). 03 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">Team names and labels</p>
+        <div class="team"><h3 class="team__title">Team A</h3><ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.teams.teamA, .teamB, .notInEvent. 03 st6.</p></div>
+      <div class="state-cell"><p class="specimen__label">Not in a team</p>
+        <div class="team"><h3 class="team__title">Not in a team</h3><ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Katrin Vogel</span><span class="team-member__login">katrin.vogel</span></div></li></ul></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.teams.notInTeam. 03 st2, st6.</p></div>
+      <div class="state-cell"><p class="specimen__label">A team with nobody to show (NEW)</p>
+        <div class="team"><h3 class="team__title">Team A</h3><p class="team__empty">No players to show.</p></div>
+        <p class="specimen__note">NEW, EVENTS_COPY.teams.noMembers. 03 st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">Notice after a draw</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Teams drawn.</p></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.notice.teamsDrawn. Above the content (spec), or at the top of the Teams section (PSC-1). 03 st2, st3.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g5">
+    <h2 id="g5">E. Labels of the create page, the edit dialog and the dialog</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Event type group</p>
+        <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="m-e1-type" value="" checked>No type</label><label class="choice"><input class="choice__input" type="radio" name="m-e1-type" value="football_match">Football match</label></fieldset>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.form.type, .typeNone; EVENTS_COPY.type.footballMatch. 02.</p></div>
+      <div class="state-cell"><p class="specimen__label">Team size field with its hint</p>
+        <div class="field"><label class="field__label" for="m-e2">Team size</label><p class="field__hint" id="m-e2-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="m-e2" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" aria-describedby="m-e2-h"></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.form.teamSize, .teamSizeHint. 02 st2; 05 st1.</p></div>
+      <div class="state-cell"><p class="specimen__label">Dialog title, submit and cancel</p>
+        <p class="dialog__title">Draw teams</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Draw teams</button></div>
+        <p class="specimen__note">PROPOSAL, EVENTS_COPY.draw.title, .submit; Cancel is ROOMS_COPY.form.cancel (the same text). 04.</p></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

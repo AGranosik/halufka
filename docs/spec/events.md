@@ -36,6 +36,8 @@ Later phases: none (round 3 item 10).
 
 Anything else: not stated. It is not specified here.
 
+Event types: see docs/spec/event-types.md. [user, 2026-12-05, event types OQ-T25 (a)]
+
 ## 3. Users and roles
 - Visitor (not signed in): no event action. Every event route needs a signed-in user (REQ-E045; accepted OQ-E3, sign-in same as rooms REQ-R001, REQ-R002).
 - Active room member: may create an event in the room (REQ-E003; button REQ-E069); may join an event of the room (REQ-E015); may see the events of the room and the participant list of each event (REQ-E039, REQ-E067).

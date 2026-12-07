@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka event types - 03 Event page (/rooms/{id}/events/{eventId})</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>03 Event page of a football match (route /rooms/{id}/events/{eventId}, T-03)</h1>
+    <p>The built event page with three additions for a football match: the type and team size in the meta line (REQ-T042), the Teams section below Participants (REQ-T043), and the draw control for the creator only. Everything above the Teams section is the built page (U12). Loading, errors and the not-available page are unchanged (events screen 03, states 18 to 21; action "Back to your rooms").</p>
+    <p>Copy: handoff.md section 6. Decisions: DT-5 to DT-8, DT-10; U8, U10, F10; PSC-1 (state 3).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 10: creator, football match, no teams yet</p>
+    <p class="specimen__note">Meta line: "Football match, 5 v 5" after the Creator badge (DT-5, REQ-T042). The Teams section is the last section, below Participants (REQ-T043). Before any draw it shows "No teams yet." and, for the creator only, "Draw teams" (primary, DT-6). "Draw teams" opens the dialog (screen 04).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></p>
+            <section class="section" aria-labelledby="s1-m"><h2 class="section__title" id="s1-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s1-p"><h2 class="section__title" id="s1-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Leila Haddad</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Tomasz Zielinski</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Diego Alvarez</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Omar Farouk</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s1-teams" aria-labelledby="s1-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s1-tm">Teams</h2><button class="btn btn--primary" type="button">Draw teams</button></div>
+              <div class="empty"><p>No teams yet.</p></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 10: creator, just drew the teams (notice above the content, as the spec says)</p>
+    <p class="specimen__note">After the draw the dialog closes and the page shows "Teams drawn." above the content (REQ-T045, events REQ-E071). The focus returns to the draw control, which now reads "Draw again" (secondary). "Drawn 5 December 2026, 18:42 CET" uses the event time format, to the minute (F10). Team A and Team B: same style, side by side from 40rem (DT-7). Members are sorted by name, then surname (REQ-T032). Mira was not selected, so she is under "Not in a team". Note: on a long page this notice is out of view while the user is at the Teams section; see state 3 (PSC-1).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></p>
+            <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Teams drawn.</p></div>
+            <section class="section" aria-labelledby="s2-m"><h2 class="section__title" id="s2-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s2-p"><h2 class="section__title" id="s2-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Leila Haddad</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Tomasz Zielinski</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Diego Alvarez</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Omar Farouk</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s2-teams" aria-labelledby="s2-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s2-tm">Teams</h2><button class="btn btn--secondary" type="button">Draw again</button></div>
+              <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s2-ta"><h3 class="team__title" id="s2-ta">Team A</h3><ul class="team__list" aria-labelledby="s2-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Diego Alvarez</span><span class="team-member__login">diego.alvarez</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Omar Farouk</span><span class="team-member__login">omar.farouk</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s2-tb"><h3 class="team__title" id="s2-tb">Team B</h3><ul class="team__list" aria-labelledby="s2-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Tomasz Zielinski</span><span class="team-member__login">tomasz.zielinski</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s2-tn"><h3 class="team__title" id="s2-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s2-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 10: PROPOSED SPEC CHANGE PSC-1 (not the spec): the notice at the top of the Teams section</p>
+    <p class="specimen__note">Alternative for the user to choose at Gate A. The same notice, "Teams drawn.", shows inside the Teams section, above the draw time, where the focus returns after the dialog closes. It changes the position that REQ-T045 takes from events REQ-E071 ("above the content"), so it needs the user's approval. Recommendation: approve PSC-1.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></p>
+            <section class="section" aria-labelledby="s3-m"><h2 class="section__title" id="s3-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s3-p"><h2 class="section__title" id="s3-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Leila Haddad</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Tomasz Zielinski</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Diego Alvarez</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Omar Farouk</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s3-teams" aria-labelledby="s3-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s3-tm">Teams</h2><button class="btn btn--secondary" type="button">Draw again</button></div>
+              <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Teams drawn.</p></div>
+              <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s3-ta"><h3 class="team__title" id="s3-ta">Team A</h3><ul class="team__list" aria-labelledby="s3-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Diego Alvarez</span><span class="team-member__login">diego.alvarez</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Omar Farouk</span><span class="team-member__login">omar.farouk</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s3-tb"><h3 class="team__title" id="s3-tb">Team B</h3><ul class="team__list" aria-labelledby="s3-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Tomasz Zielinski</span><span class="team-member__login">tomasz.zielinski</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s3-tn"><h3 class="team__title" id="s3-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s3-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 10: participant (not the creator), no teams yet</p>
+    <p class="specimen__note">Same Teams section with "No teams yet." and no draw control (rule A, REQ-T043). Everything above Teams is the built page (Your seat, Joined badge).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span><span class="event-status-line"><span class="badge">Joined</span></span></p>
+            <section class="section" aria-labelledby="s4-s"><h2 class="section__title" id="s4-s">Your seat</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave event</button></div></section>
+            <section class="section" aria-labelledby="s4-p"><h2 class="section__title" id="s4-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s4-teams" aria-labelledby="s4-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s4-tm">Teams</h2></div>
+              <div class="empty"><p>No teams yet.</p></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 10: participant, teams drawn (member view)</p>
+    <p class="specimen__note">Every active room member sees the latest draw (REQ-T032). The viewer's own row has "You" (Ben, Team A; DT-8, U8). No "Creator" label in the teams. No draw control.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span><span class="event-status-line"><span class="badge">Joined</span></span></p>
+            <section class="section" aria-labelledby="s5-s"><h2 class="section__title" id="s5-s">Your seat</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave event</button></div></section>
+            <section class="section" aria-labelledby="s5-p"><h2 class="section__title" id="s5-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s5-teams" aria-labelledby="s5-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s5-tm">Teams</h2></div>
+              <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s5-ta"><h3 class="team__title" id="s5-ta">Team A</h3><ul class="team__list" aria-labelledby="s5-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Diego Alvarez</span><span class="team-member__login">diego.alvarez</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Omar Farouk</span><span class="team-member__login">omar.farouk</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s5-tb"><h3 class="team__title" id="s5-tb">Team B</h3><ul class="team__list" aria-labelledby="s5-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Tomasz Zielinski</span><span class="team-member__login">tomasz.zielinski</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s5-tn"><h3 class="team__title" id="s5-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s5-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 10: after the draw, someone left and someone joined</p>
+    <p class="specimen__note">The stored draw does not change (REQ-T030). Leila left the event: she stays in Team A with the label "Not in the event". Katrin joined after the draw: she is under "Not in a team", after Mira, in the participant order of the page (U8). "Not in a team" is not shown when nobody is outside the teams.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></p>
+            <section class="section" aria-labelledby="s6-m"><h2 class="section__title" id="s6-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s6-p"><h2 class="section__title" id="s6-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Tomasz Zielinski</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Diego Alvarez</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Omar Farouk</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Katrin Vogel</span><span class="member-item__login">katrin.vogel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Katrin Vogel</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s6-teams" aria-labelledby="s6-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s6-tm">Teams</h2><button class="btn btn--secondary" type="button">Draw again</button></div>
+              <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s6-ta"><h3 class="team__title" id="s6-ta">Team A</h3><ul class="team__list" aria-labelledby="s6-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Diego Alvarez</span><span class="team-member__login">diego.alvarez</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Omar Farouk</span><span class="team-member__login">omar.farouk</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s6-tb"><h3 class="team__title" id="s6-tb">Team B</h3><ul class="team__list" aria-labelledby="s6-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Tomasz Zielinski</span><span class="team-member__login">tomasz.zielinski</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s6-tn"><h3 class="team__title" id="s6-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s6-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Katrin Vogel</span><span class="team-member__login">katrin.vogel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 10: the team size was changed after the draw (U10)</p>
+    <p class="specimen__note">The creator changed the team size from 10 to 8 in Edit event ("Event saved.", unchanged). The meta line shows the new size, "4 v 4"; the teams are the earlier draw, 5 and 5, until the next draw (REQ-T019, REQ-T030). Proposal: no extra text (U10).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 4 v 4</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></p>
+            <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event saved.</p></div>
+            <section class="section" aria-labelledby="s7-m"><h2 class="section__title" id="s7-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s7-p"><h2 class="section__title" id="s7-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Leila Haddad</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Tomasz Zielinski</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Diego Alvarez</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Omar Farouk</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s7-teams" aria-labelledby="s7-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s7-tm">Teams</h2><button class="btn btn--secondary" type="button">Draw again</button></div>
+              <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s7-ta"><h3 class="team__title" id="s7-ta">Team A</h3><ul class="team__list" aria-labelledby="s7-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Diego Alvarez</span><span class="team-member__login">diego.alvarez</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Omar Farouk</span><span class="team-member__login">omar.farouk</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s7-tb"><h3 class="team__title" id="s7-tb">Team B</h3><ul class="team__list" aria-labelledby="s7-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Tomasz Zielinski</span><span class="team-member__login">tomasz.zielinski</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s7-tn"><h3 class="team__title" id="s7-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s7-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 10: a team with nobody to show (rare)</p>
+    <p class="specimen__note">Team A's only member has deleted their account, so the server leaves them out (REQ-T030); the team shows "No players to show." (NEW). The teams can then show a different number of people (spec section 5).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Tuesday one-on-one</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 1 v 1</span><span>8 December 2026, 20:00 CET</span><span>2 of 4 seats taken</span></p>
+            <section class="section" aria-labelledby="s8-m"><h2 class="section__title" id="s8-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s8-p"><h2 class="section__title" id="s8-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s8-teams" aria-labelledby="s8-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s8-tm">Teams</h2><button class="btn btn--secondary" type="button">Draw again</button></div>
+              <p class="teams-drawn">Drawn 1 December 2026, 21:05 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s8-ta"><h3 class="team__title" id="s8-ta">Team A</h3><p class="team__empty">No players to show.</p></section>
+                <section class="team" aria-labelledby="s8-tb"><h3 class="team__title" id="s8-tb">Team B</h3><ul class="team__list" aria-labelledby="s8-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s8-tn"><h3 class="team__title" id="s8-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s8-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 10: an event with no type (unchanged)</p>
+    <p class="specimen__note">No type text in the meta line and no Teams section (REQ-T043; events created before this feature look the same, REQ-T012).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Christmas dinner</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></p>
+            <section class="section" aria-labelledby="s9-m"><h2 class="section__title" id="s9-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s9-p"><h2 class="section__title" id="s9-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st10">
+    <p class="specimen__label" id="st10">State 10 of 10: creator, time passed, no teams yet</p>
+    <p class="specimen__note">A draw is allowed after the event time (REQ-T023), so "Draw teams" stays enabled. Remove stays refused with its reason, as before (REQ-E026). After the time nobody can join or leave, so the dialog's checkboxes are how the creator leaves out people who did not come.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Kickabout in the park</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 4 v 4</span><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s10-m"><h2 class="section__title" id="s10-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s10-p"><h2 class="section__title" id="s10-p">Participants</h2><p class="reason" id="s10-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Leila Haddad</span><span class="member-item__login">leila.haddad</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Leila Haddad</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Tomasz Zielinski</span><span class="member-item__login">tomasz.zielinski</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rr">Remove<span class="visually-hidden"> Tomasz Zielinski</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s10-teams" aria-labelledby="s10-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s10-tm">Teams</h2><button class="btn btn--primary" type="button">Draw teams</button></div>
+              <div class="empty"><p>No teams yet.</p></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

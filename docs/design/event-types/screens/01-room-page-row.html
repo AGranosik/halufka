@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka event types - 01 Room page row (/rooms/{id})</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>01 Room page, events row with the type (route /rooms/{id}, T-01)</h1>
+    <p>The approved room page with one change in the events rows: a football match shows the text "Football match" after the event name (REQ-T041). Nothing else on the room page changes. Sections below Events (Invitation link, Members, Membership) are unchanged; only Members is drawn here, shortened.</p>
+    <p>Copy: handoff.md section 6. Decisions: DT-4 (U9).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 3: room page, events with and without a type (creator)</p>
+    <p class="specimen__note">A football match shows "Football match" on the name line, right after the name link (DT-4, REQ-T041). The row shows no team size. "Christmas dinner" has no type and shows no type text. Time, seats and Full or Past are unchanged (REQ-E040). A member who is not the room creator sees the same rows.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>9 members</span></p>
+            <section class="section" aria-labelledby="s1-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s1-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s1-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s1-mem"><h2 class="section__title" id="s1-mem">Members</h2>
+              <ul class="list">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 3: hover and keyboard focus on a football match row</p>
+    <p class="specimen__note">The whole row is the click target and the name is its only link (D-E6). The type text sits under the stretched link, so a press on it opens the event too. Row 2 shows hover; row 4 shows the focus ring (specimen classes).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>9 members</span></p>
+            <section class="section" aria-labelledby="s2-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s2-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s2-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row is-hover"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row is-focus"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s2-mem"><h2 class="section__title" id="s2-mem">Members</h2>
+              <ul class="list">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 3: a long name (50 characters) with the type text</p>
+    <p class="specimen__note">The name wraps; "Football match" follows the last word, or goes to the next line when it does not fit. At 360 px the meta line goes under the name line, as before. Loading, empty, error and the notice after a delete are unchanged (events screen 01) and not drawn again.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>9 members</span></p>
+            <section class="section" aria-labelledby="s3-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s3-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s3-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Hall ball with the neighbours from the third floor</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>12 December 2026, 18:00 CET</span><span>3 of 20 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s3-mem"><h2 class="section__title" id="s3-mem">Members</h2>
+              <ul class="list">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

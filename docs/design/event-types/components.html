@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka event types - components and states (call 1, for Gate A)</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<main class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>halufka event types - components and states</h1>
+    <p>Design call 1 (started 2026-12-05, finished 2026-12-06), for Gate A. The new parts of the football match feature, each in every state it can be in. Everything else (buttons, fields, alerts, notices, dialogs, badges, participant rows, the header) is the approved events and rooms set, reused unchanged from <code>docs/design/events/components.html</code>.</p>
+    <p>Look: the approved events look (D-E1). Colours follow the operating system (light or dark). Source of every value: <code>tokens.css</code>, a byte-identical copy of the events tokens plus one class block (handoff.md section 4a). No custom property was added or changed.</p>
+    <p>Copy: every text is tagged in handoff.md section 6 (PROPOSAL = spec 7.3 text, word for word; NEW = written in this step; REUSED = approved events, rooms or auth text). Nothing here is approved yet.</p>
+    <p>Rules kept: 44 by 44 px hit areas (the whole option or row is the label). Focus ring 3 px. Meaning is carried by words, never by colour alone (Team A and Team B look the same, REQ-T027). A control refused because of the state keeps focus (aria-disabled with its reason as the description, D-E5); a pending request uses disabled with aria-busy (REQ-E073).</p>
+  </header>
+
+  <!-- 1. Event type radio group -->
+  <section class="doc-section" aria-labelledby="c1">
+    <h2 id="c1">1. Event type: radio group (create page only, DT-2)</h2>
+    <p class="specimen__note">A fieldset with the legend "Event type" and two options, one per line. Each option is a label 44 px high: a press anywhere on it chooses it. The native radio shows the choice and the 2 px primary border repeats it. Arrow keys move between the options (native radio group). "No type" is chosen at the start (REQ-T040). The edit dialog shows no type (REQ-T046).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Default ("No type" chosen at the start)</p>
+        <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="c1a" value="" checked>No type</label><label class="choice"><input class="choice__input" type="radio" name="c1a" value="football_match">Football match</label></fieldset>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Hover on "Football match"</p>
+        <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="c1b" value="" checked>No type</label><label class="choice is-hover"><input class="choice__input" type="radio" name="c1b" value="football_match">Football match</label></fieldset>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Keyboard focus on "No type"</p>
+        <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input is-focus" type="radio" name="c1c" value="" checked>No type</label><label class="choice"><input class="choice__input" type="radio" name="c1c" value="football_match">Football match</label></fieldset>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Checked: "Football match" (Team size appears, section 2)</p>
+        <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="c1d" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="c1d" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="c1d-ts">Team size</label><p class="field__hint" id="c1d-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c1d-ts" type="number" inputmode="numeric" min="2" max="50" step="2" aria-describedby="c1d-ts-h"></div></div></fieldset>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Checked with hover and focus</p>
+        <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="c1e" value="">No type</label><label class="choice is-hover"><input class="choice__input is-focus" type="radio" name="c1e" value="football_match" checked>Football match</label></fieldset>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Disabled and busy (the create request is pending)</p>
+        <fieldset class="choice-group" disabled><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="c1f" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="c1f" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="c1f-ts">Team size</label><p class="field__hint" id="c1f-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c1f-ts" type="number" value="10" aria-describedby="c1f-ts-h" disabled></div></div></fieldset>
+        <button class="btn btn--primary" type="button" disabled aria-busy="true">Creating event...</button>
+        <p class="specimen__note">The whole fieldset is disabled with the other fields; the submit reads "Creating event..." (REUSED). The radios have no busy state of their own.</p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error: none</p>
+        <p class="specimen__note">The group has no error state: one option is always chosen ("No type" at the start), and the form can send only these two values. A server refusal of the type (400) is the form alert "The event was not created. Try again." (screen 02, state 10). The errors of the Team size field are in section 2.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Team size field -->
+  <section class="doc-section" aria-labelledby="c2">
+    <h2 id="c2">2. Team size field (create page under "Football match"; edit dialog of a football match, DT-3)</h2>
+    <p class="specimen__note">On the create page the field sits under the "Football match" option, indented with a rule on its left, so it reads as part of that choice. It is in the form only while "Football match" is chosen. In the edit dialog it is the fourth field, after Maximum users, filled with the stored team size. The spinner steps by 2. Errors set aria-invalid, the 2 px error border and an error line with "!" (the events field pattern). Checks before submit (REQ-T040): empty; not an even whole number from 2 to 50; above Maximum users (only when Maximum users is itself valid, U5).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Default: empty with hint (create page)</p>
+        <div class="field"><label class="field__label" for="c2a">Team size</label><p class="field__hint" id="c2a-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2a" type="number" inputmode="numeric" min="2" max="50" step="2" aria-describedby="c2a-h"></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Hover</p>
+        <div class="field"><label class="field__label" for="c2b">Team size</label><p class="field__hint" id="c2b-h">Players in both teams together. An even number from 2 to 50.</p><input class="input is-hover" id="c2b" type="number" inputmode="numeric" min="2" max="50" step="2" aria-describedby="c2b-h"></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Focus</p>
+        <div class="field"><label class="field__label" for="c2c">Team size</label><p class="field__hint" id="c2c-h">Players in both teams together. An even number from 2 to 50.</p><input class="input is-focus" id="c2c" type="number" inputmode="numeric" min="2" max="50" step="2" value="10" aria-describedby="c2c-h"></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Filled (edit dialog: the stored value)</p>
+        <div class="field"><label class="field__label" for="c2d">Team size</label><p class="field__hint" id="c2d-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2d" type="number" inputmode="numeric" min="2" max="50" step="2" value="10" aria-describedby="c2d-h"></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error: empty</p>
+        <div class="field field--invalid"><label class="field__label" for="c2e">Team size</label><p class="field__hint" id="c2e-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2e" type="number" inputmode="numeric" min="2" max="50" step="2" aria-invalid="true" aria-describedby="c2e-h c2e-e"><p class="field__error" id="c2e-e">Enter the team size.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error: odd, 0, above 50, not whole</p>
+        <div class="field field--invalid"><label class="field__label" for="c2f">Team size</label><p class="field__hint" id="c2f-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2f" type="number" inputmode="numeric" min="2" max="50" step="2" value="7" aria-invalid="true" aria-describedby="c2f-h c2f-e"><p class="field__error" id="c2f-e">Enter an even number from 2 to 50.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error: above Maximum users (12)</p>
+        <div class="field field--invalid"><label class="field__label" for="c2g">Team size</label><p class="field__hint" id="c2g-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2g" type="number" inputmode="numeric" min="2" max="50" step="2" value="14" aria-invalid="true" aria-describedby="c2g-h c2g-e"><p class="field__error" id="c2g-e">The team size cannot be more than the maximum users.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Disabled (create or save pending)</p>
+        <div class="field"><label class="field__label" for="c2h">Team size</label><p class="field__hint" id="c2h-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2h" type="number" value="10" aria-describedby="c2h-h" disabled></div>
+      </div>
+    </div>
+    <p class="specimen__label">Composed at the width of the create form: the field revealed under its option, with an error</p>
+    <div class="specimen__frame specimen__frame--plain specimen__frame--narrow">
+      <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="c2z" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="c2z" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field field--invalid"><label class="field__label" for="c2z-ts">Team size</label><p class="field__hint" id="c2z-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="c2z-ts" type="number" inputmode="numeric" min="2" max="50" step="2" value="14" aria-invalid="true" aria-describedby="c2z-ts-h c2z-ts-e"><p class="field__error" id="c2z-ts-e">The team size cannot be more than the maximum users.</p></div></div></fieldset>
+    </div>
+  </section>
+
+  <!-- 3. Room row type text -->
+  <section class="doc-section" aria-labelledby="c3">
+    <h2 id="c3">3. Room page row: the type text (DT-4, REQ-T041)</h2>
+    <p class="specimen__note">"Football match" follows the event name on the name line, in the muted small bold style. It is plain text, not a badge (badges in the row mean a state: Full, Past), and not a second link: the row's stretched name link covers it, so a press on it opens the event. No team size in the row. A row with no type shows no type text.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Football match: default</p>
+        <ul class="event-rows"><li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Hover (whole row)</p>
+        <ul class="event-rows"><li class="event-row is-hover"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Focus (ring on the row)</p>
+        <ul class="event-rows"><li class="event-row is-focus"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Football match, full</p>
+        <ul class="event-rows"><li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Football match, past</p>
+        <ul class="event-rows"><li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">No type (unchanged)</p>
+        <ul class="event-rows"><li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Long name (50 characters): the type wraps after it</p>
+        <ul class="event-rows"><li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Hall ball with the neighbours from the third floor</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>12 December 2026, 18:00 CET</span><span>3 of 20 seats taken</span></div></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Meta line -->
+  <section class="doc-section" aria-labelledby="c4">
+    <h2 id="c4">4. Event page meta line: "Football match, {half} v {half}" (DT-5, REQ-T042)</h2>
+    <p class="specimen__note">One meta item, after the Creator badge and before the time (the built order: Creator, time, seats, then Joined, Full, Past). Half is the team size divided by 2: team size 10 reads "5 v 5". An event with no type shows no type item.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Creator</p>
+        <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span></p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Participant (Joined)</p>
+        <p class="page-meta"><span>Football match, 5 v 5</span><span>10 December 2026, 19:00 CET</span><span>11 of 12 seats taken</span><span class="event-status-line"><span class="badge">Joined</span></span></p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Member, full and past</p>
+        <p class="page-meta"><span>Football match, 5 v 5</span><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-status-line"><span class="badge">Full</span><span class="badge">Past</span></span></p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Smallest team size (2)</p>
+        <p class="page-meta"><span>Football match, 1 v 1</span><span>8 December 2026, 20:00 CET</span><span>2 of 4 seats taken</span></p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Largest team size (50)</p>
+        <p class="page-meta"><span>Football match, 25 v 25</span><span>9 January 2027, 10:00 CET</span><span>50 of 50 seats taken</span><span class="event-status-line"><span class="badge">Full</span></span></p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">No type (unchanged)</p>
+        <p class="page-meta"><span class="badge badge--creator">Creator</span><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Teams section -->
+  <section class="doc-section" aria-labelledby="c5">
+    <h2 id="c5">5. Teams section (event page of a football match, DT-6 to DT-8, DT-10)</h2>
+    <p class="specimen__note">The last section, below Participants (REQ-T043). The head is the events section head: the title "Teams" and, for the event creator only, the draw control (rule A: others see none). Before any draw: "Draw teams" (primary) and "No teams yet.". After a draw: "Draw again" (secondary), the line "Drawn {time}" in the event time format, Team A and Team B in two cards of the same style (side by side from 40rem, stacked below), then "Not in a team" when someone is outside the teams. The draw control only opens the dialog; it has no pending state of its own.</p>
+
+    <h3 class="section__title">5a. Draw control in each state</h3>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Draw teams: default</p><button class="btn btn--primary" type="button">Draw teams</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw teams: hover</p><button class="btn btn--primary is-hover" type="button">Draw teams</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw teams: focus</p><button class="btn btn--primary is-focus" type="button">Draw teams</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw teams: active</p><button class="btn btn--primary is-active" type="button">Draw teams</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw again: default</p><button class="btn btn--secondary" type="button">Draw again</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw again: hover</p><button class="btn btn--secondary is-hover" type="button">Draw again</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw again: focus</p><button class="btn btn--secondary is-focus" type="button">Draw again</button></div>
+      <div class="state-cell"><p class="specimen__label">Draw again: active</p><button class="btn btn--secondary is-active" type="button">Draw again</button></div>
+      <div class="state-cell"><p class="specimen__label">Disabled: none</p><p class="specimen__note">The control is never disabled on the page: a draw is allowed before and after the event time (REQ-T023), and the dialog checks the selection. With fewer participants than the team size the dialog says so (section 7).</p></div>
+    </div>
+
+    <h3 class="section__title">5b. Section before any draw</h3>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Creator: no teams yet</p>
+        <section class="section" aria-labelledby="c5b1"><div class="event-section__head"><h3 class="section__title" id="c5b1">Teams</h3><button class="btn btn--primary" type="button">Draw teams</button></div><div class="empty"><p>No teams yet.</p></div></section>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Any other member: no teams yet (no control)</p>
+        <section class="section" aria-labelledby="c5b2"><div class="event-section__head"><h3 class="section__title" id="c5b2">Teams</h3></div><div class="empty"><p>No teams yet.</p></div></section>
+      </div>
+    </div>
+
+    <h3 class="section__title">5c. Team member rows and labels</h3>
+    <p class="specimen__note">Name in bold, login under it (the participant row pattern, with no action). Labels are text badges: "You" on the viewer's own row; "Not in the event" on a member who is no longer a current participant (REQ-T030). No "Creator" label inside the teams (U8): the creator is named in the Participants section above.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Member: default</p>
+        <ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">The viewer's own row: "You"</p>
+        <ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Left after the draw: "Not in the event"</p>
+        <ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">The viewer left after the draw: both labels</p>
+        <ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div><div class="team-member__badges"><span class="badge badge--you">You</span><span class="badge">Not in the event</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Long name and login wrap</p>
+        <ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Maximiliana Oyelaran-Featherstonehaugh</span><span class="team-member__login">maximiliana.oyelaran.featherstonehaugh</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">A team with nobody to show (every member's account deleted)</p>
+        <section class="team" aria-labelledby="c5c6"><h3 class="team__title" id="c5c6">Team A</h3><p class="team__empty">No players to show.</p></section>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Draw time line</p>
+        <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+        <p class="specimen__note">Event time format, to the minute (F10). Two draws in the same minute show the same time; the teams themselves show which draw is the latest.</p>
+      </div>
+    </div>
+
+    <h3 class="section__title">5d. Section after a draw, composed (creator view; side by side from 40rem, stacked on a narrow screen)</h3>
+    <div class="specimen__frame specimen__frame--plain specimen__frame--page">
+      <section class="section" aria-labelledby="c5d">
+        <div class="event-section__head"><h3 class="section__title" id="c5d">Teams</h3><button class="btn btn--secondary" type="button">Draw again</button></div>
+        <p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p>
+        <div class="teams">
+          <section class="team" aria-labelledby="c5d-a"><h3 class="team__title" id="c5d-a">Team A</h3><ul class="team__list" aria-labelledby="c5d-a"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Diego Alvarez</span><span class="team-member__login">diego.alvarez</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Leila Haddad</span><span class="team-member__login">leila.haddad</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul></section>
+          <section class="team" aria-labelledby="c5d-b"><h3 class="team__title" id="c5d-b">Team B</h3><ul class="team__list" aria-labelledby="c5d-b"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section>
+        </div>
+        <section class="team" aria-labelledby="c5d-n"><h3 class="team__title" id="c5d-n">Not in a team</h3><ul class="team__list" aria-labelledby="c5d-n"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Katrin Vogel</span><span class="team-member__login">katrin.vogel</span></div></li></ul></section>
+      </section>
+    </div>
+    <p class="specimen__note">Teams: members in the server's order (name, surname, user ID; REQ-T032). "Not in a team": current participants in no team of the latest draw, in the order of the Participants list (creator first, then join order); the group is not shown when it is empty (U8). Narrow frames stack the cards: screen 03 at 360 px.</p>
+  </section>
+
+  <!-- 6. Checkbox list row -->
+  <section class="doc-section" aria-labelledby="c6">
+    <h2 id="c6">6. Checkbox list row (draw dialog, DT-9)</h2>
+    <p class="specimen__note">One row per current participant. The whole row is the label, at least 44 px high, so a press anywhere on it toggles the checkbox. Name in bold, login under it, "You" on the creator's own row. Rows are separated by a divider; the list scrolls inside the dialog. Space toggles the focused checkbox; Tab moves to the next row.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Checked (start)</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Unchecked</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Hover</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label is-hover"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Keyboard focus</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label"><input class="pick-row__input is-focus" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">The creator's own row: "You"</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Disabled (draw pending, or refused for good)</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked disabled><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Long name and login wrap</p>
+        <ul class="pick-list" aria-label="Sample"><li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Maximiliana Oyelaran-Featherstonehaugh</span><span class="pick-row__login">maximiliana.oyelaran.featherstonehaugh</span></span></label></li></ul>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Error: none on a row</p>
+        <p class="specimen__note">A row has no error of its own. The selection check is the count line (section 7); refusals are an alert at the top of the dialog (section 8).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Count line and check text -->
+  <section class="doc-section" aria-labelledby="c7">
+    <h2 id="c7">7. Count line, check text and the Draw teams button (DT-9, U1, U2)</h2>
+    <p class="specimen__note">The count is a polite live region: each change is read out. When the count is not the team size, the check text shows under it and "Draw teams" is aria-disabled with the check text as its description: it keeps focus, its reason is read, and a press does nothing (D-E5). When the count equals the team size, a check mark is added before the count (the words carry the meaning), the check text goes, and the button is enabled. While the request is pending the button is disabled with aria-busy and reads "Drawing...".</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">More selected than the team size (start)</p>
+        <div class="draw-status"><p class="draw-count" id="c7a-c">11 of 10 selected</p><p class="reason" id="c7a-r">Select exactly 10 people.</p></div>
+        <button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c7a-r">Draw teams</button>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Fewer selected than the team size</p>
+        <div class="draw-status"><p class="draw-count" id="c7b-c">9 of 10 selected</p><p class="reason" id="c7b-r">Select exactly 10 people.</p></div>
+        <button class="btn btn--primary is-focus" type="button" aria-disabled="true" aria-describedby="c7b-r">Draw teams</button>
+        <p class="specimen__note">Shown with focus: the aria-disabled button can be reached and reads its reason.</p>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Exactly the team size: ready</p>
+        <div class="draw-status"><p class="draw-count draw-count--done" id="c7c-c">10 of 10 selected</p></div>
+        <button class="btn btn--primary" type="button">Draw teams</button>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Ready: hover and focus</p>
+        <div class="draw-status"><p class="draw-count draw-count--done">10 of 10 selected</p></div>
+        <div class="actions"><button class="btn btn--primary is-hover" type="button">Draw teams</button><button class="btn btn--primary is-focus" type="button">Draw teams</button></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Busy: the draw is pending</p>
+        <div class="draw-status"><p class="draw-count draw-count--done">10 of 10 selected</p></div>
+        <button class="btn btn--primary" type="button" disabled aria-busy="true">Drawing...</button>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Fewer participants than the team size</p>
+        <div class="draw-status"><p class="draw-count" id="c7f-c">7 of 10 selected</p><p class="reason" id="c7f-r">Select exactly 10 people.</p><p class="reason" id="c7f-f">Only 7 people are in this event. To draw now, edit the event and lower the team size.</p></div>
+        <button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c7f-r c7f-f">Draw teams</button>
+      </div>
+      <div class="state-cell"><p class="specimen__label">Fewer participants: one person (singular)</p>
+        <div class="draw-status"><p class="draw-count" id="c7g-c">1 of 2 selected</p><p class="reason" id="c7g-r">Select exactly 2 people.</p><p class="reason" id="c7g-f">Only 1 person is in this event. To draw now, edit the event and lower the team size.</p></div>
+        <button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c7g-r c7g-f">Draw teams</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Draw dialog -->
+  <section class="doc-section" aria-labelledby="c8">
+    <h2 id="c8">8. Draw teams dialog (REQ-T044; every state in screen 04)</h2>
+    <p class="specimen__note">The built modal Dialog (focus moves in, Tab stays inside, Escape and Cancel close it unless busy, the focus returns to the control that opened it). Order: title, alert (only after a refusal), the participant list, the count and check text, then Cancel and Draw teams. No confirmation step: "Draw teams" draws at once. Sample: team size 4, 5 participants.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Default: opened, everyone checked</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c8a-t" aria-describedby="c8a-c">
+          <h3 class="dialog__title" id="c8a-t">Draw teams</h3>
+          <div class="form">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count" id="c8a-c" aria-live="polite">5 of 4 selected</p><p class="reason" id="c8a-r">Select exactly 4 people.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c8a-r">Draw teams</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="specimen"><p class="specimen__label">Busy: drawing</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c8b-t" aria-busy="true">
+          <h3 class="dialog__title" id="c8b-t">Draw teams</h3>
+          <div class="form">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked disabled><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked disabled><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" disabled><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked disabled><span class="pick-row__who"><span class="pick-row__name">Lukas Novak</span><span class="pick-row__login">lukas.novak</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked disabled><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count draw-count--done" aria-live="polite">4 of 4 selected</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="button" disabled aria-busy="true">Drawing...</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="specimen"><p class="specimen__label">Error: refused, someone selected left (alert at the top; list read again)</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c8c-t" aria-describedby="c8c-c">
+          <h3 class="dialog__title" id="c8c-t">Draw teams</h3>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Someone you selected is no longer in the event. Check the list and draw again.</p></div></div>
+          <div class="form">
+            <ul class="pick-list" aria-label="Participants">
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Anna Kovacs</span><span class="pick-row__login">anna.kovacs</span></span><span class="badge badge--you">You</span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Ben Carter</span><span class="pick-row__login">ben.carter</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox"><span class="pick-row__who"><span class="pick-row__name">Mira Patel</span><span class="pick-row__login">mira.patel</span></span></label></li>
+              <li class="pick-row"><label class="pick-row__label"><input class="pick-row__input" type="checkbox" checked><span class="pick-row__who"><span class="pick-row__name">Sofia Rossi</span><span class="pick-row__login">sofia.rossi</span></span></label></li>
+            </ul>
+            <div class="draw-status"><p class="draw-count" id="c8c-c" aria-live="polite">3 of 4 selected</p><p class="reason" id="c8c-r">Select exactly 4 people.</p></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c8c-r">Draw teams</button></div>
+          </div>
+        </div>
+        <p class="specimen__note">Lukas left while the dialog was open: his row is gone, everyone still in the event keeps their check (U3).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Notice after a draw -->
+  <section class="doc-section" aria-labelledby="c9">
+    <h2 id="c9">9. Notice after a draw (REQ-T045)</h2>
+    <p class="specimen__note">The events success notice (role status), with the text "Teams drawn.". Spec position: one notice above the content (events REQ-E071), as in screen 03 state 2. Proposed spec change PSC-1: the same notice at the top of the Teams section, where the focus returns (screen 03 state 3).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Above the content (spec)</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Teams drawn.</p></div>
+      </div>
+      <div class="state-cell"><p class="specimen__label">At the top of the Teams section (PSC-1)</p>
+        <section class="section" aria-labelledby="c9b"><div class="event-section__head"><h3 class="section__title" id="c9b">Teams</h3><button class="btn btn--secondary is-focus" type="button">Draw again</button></div><div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Teams drawn.</p></div><p class="teams-drawn">Drawn 5 December 2026, 18:42 CET</p></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Contrast -->
+  <section class="doc-section" aria-labelledby="c10">
+    <h2 id="c10">10. Contrast of the new pairs (computed from the token values, light / dark)</h2>
+    <p class="specimen__note">WCAG 2.2 AA: 4.5:1 for text, 3:1 for control boundaries, focus rings and meaningful icons. Computed 2026-12-06 from tokens.css with the WCAG relative luminance formula. Every pair passes in both schemes. Full list: handoff.md section 7.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Text (4.5:1)</p>
+        <p>Type text, login, draw time, "No players to show.", check text (muted) on surface: 7.55 / 8.27. Type text on row hover: 6.71 / 7.31.</p>
+        <p>Option labels, member names, count line (text) on surface: 15.65 / 13.93; on hover: 13.92 / 12.31. Pick row login on hover: 6.71 / 7.31.</p>
+        <p>"Not in the event" badge text on surface: 15.65 / 13.93. "You" badge text on its fill: 13.92 / 12.31. "Teams drawn." on the success fill: 14.02 / 12.19.</p>
+        <p>Team size error text: 6.57 / 8.03. Draw teams (primary) text: 6.09 / 7.91. Draw again (secondary) text: 15.65 / 13.93.</p>
+        <p>Disabled option and row text (exempt from 4.5:1): 4.79 / 5.03 on the disabled fill; 5.63 / 5.63 on surface.</p>
+      </div>
+      <div class="specimen"><p class="specimen__label">Boundaries, focus and icons (3:1)</p>
+        <p>Option border on surface: 4.61 / 5.42 (on page 4.26 / 6.01). Option hover border: 6.71 / 7.31. Checked option border (primary) on surface: 6.09 / 6.88; on hover: 5.42 / 6.07.</p>
+        <p>Radio and checkbox checked fill (accent = primary) on surface: 6.09 / 6.88; on hover: 5.42 / 6.07. The unchecked native box and circle are drawn by the browser (not a token); they follow color-scheme.</p>
+        <p>Focus ring on surface: 10.04 / 10.52; on hover: 8.93 / 9.30; on page: 9.28 / 11.67.</p>
+        <p>Check mark (success) on the dialog surface: 7.66 / 9.11. Team size input border: 4.61 / 5.42; error border: 6.57 / 8.03. Reason icon ring: 7.55 / 8.27.</p>
+        <p>Decorative only (no minimum): team card border (divider) 1.39 / 1.36; the cards are named by their headings, not by the border. Reveal rule 4.61 / 5.42.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka event types - 02 Create event (/rooms/{id}/events/new)</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>02 Create event (route /rooms/{id}/events/new, T-02)</h1>
+    <p>The approved create page with two new fields: Event type (radio group, fourth field) and, only while "Football match" is chosen, Team size (fifth field, under the option). Name, Date and time and Maximum users are unchanged, drawn as in the built page (label, hint, input, error; U12).</p>
+    <p>Copy: handoff.md section 6. Decisions: DT-2, DT-3; U5, U6.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 10: default, "No type" chosen</p>
+    <p class="specimen__note">Event type is the fourth field, after Maximum users, with "No type" chosen at the start (REQ-T040). There is no Team size field. Fields start empty, as before (events open item 7).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s1-n">Name</label><p class="field__hint" id="s1-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s1-n" name="name" type="text" autocomplete="off" aria-describedby="s1-n-h"></div>
+              <div class="field"><label class="field__label" for="s1-t">Date and time</label><p class="field__hint" id="s1-t-h">In your time zone, CET.</p><input class="input" id="s1-t" name="startsAt" type="datetime-local" aria-describedby="s1-t-h"></div>
+              <div class="field"><label class="field__label" for="s1-m">Maximum users</label><p class="field__hint" id="s1-m-h">2 to 50 people, including you.</p><input class="input" id="s1-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" aria-describedby="s1-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s1-type" value="" checked>No type</label><label class="choice"><input class="choice__input" type="radio" name="s1-type" value="football_match">Football match</label></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 10: "Football match" chosen, Team size shown and empty</p>
+    <p class="specimen__note">Choosing "Football match" adds the fifth field, Team size, under the option, empty, with its hint (REQ-T040, DT-3). The focus stays on the radio; Tab goes to Team size next. The spinner steps by 2 (step="2").</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s2-n">Name</label><p class="field__hint" id="s2-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s2-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s2-n-h"></div>
+              <div class="field"><label class="field__label" for="s2-t">Date and time</label><p class="field__hint" id="s2-t-h">In your time zone, CET.</p><input class="input" id="s2-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s2-t-h"></div>
+              <div class="field"><label class="field__label" for="s2-m">Maximum users</label><p class="field__hint" id="s2-m-h">2 to 50 people, including you.</p><input class="input" id="s2-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s2-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s2-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s2-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="s2-ts">Team size</label><p class="field__hint" id="s2-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s2-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" aria-describedby="s2-ts-h"></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 10: football match filled in, ready to create</p>
+    <p class="specimen__note">Team size 10 with Maximum users 12. After Create event: the event page of the new event with "Event created." (unchanged notice), meta line "Football match, 5 v 5" (screen 03).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s3-n">Name</label><p class="field__hint" id="s3-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s3-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s3-n-h"></div>
+              <div class="field"><label class="field__label" for="s3-t">Date and time</label><p class="field__hint" id="s3-t-h">In your time zone, CET.</p><input class="input" id="s3-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s3-t-h"></div>
+              <div class="field"><label class="field__label" for="s3-m">Maximum users</label><p class="field__hint" id="s3-m-h">2 to 50 people, including you.</p><input class="input" id="s3-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s3-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s3-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s3-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="s3-ts">Team size</label><p class="field__hint" id="s3-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s3-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="10" aria-describedby="s3-ts-h"></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 10: Team size empty (check before submit)</p>
+    <p class="specimen__note">Create event with an empty Team size: "Enter the team size." on the field, and the focus moves to the first field with an error (REQ-T040; events REQ-E075 pattern). Nothing is sent.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s4-n">Name</label><p class="field__hint" id="s4-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s4-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s4-n-h"></div>
+              <div class="field"><label class="field__label" for="s4-t">Date and time</label><p class="field__hint" id="s4-t-h">In your time zone, CET.</p><input class="input" id="s4-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s4-t-h"></div>
+              <div class="field"><label class="field__label" for="s4-m">Maximum users</label><p class="field__hint" id="s4-m-h">2 to 50 people, including you.</p><input class="input" id="s4-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s4-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s4-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s4-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field field--invalid"><label class="field__label" for="s4-ts">Team size</label><p class="field__hint" id="s4-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s4-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" aria-invalid="true" aria-describedby="s4-ts-h s4-ts-e"><p class="field__error" id="s4-ts-e">Enter the team size.</p></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 10: Team size not allowed (odd, 0, above 50, not a whole number)</p>
+    <p class="specimen__note">Any value that is not an even whole number from 2 to 50: "Enter an even number from 2 to 50." (REQ-T016).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s5-n">Name</label><p class="field__hint" id="s5-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s5-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s5-n-h"></div>
+              <div class="field"><label class="field__label" for="s5-t">Date and time</label><p class="field__hint" id="s5-t-h">In your time zone, CET.</p><input class="input" id="s5-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s5-t-h"></div>
+              <div class="field"><label class="field__label" for="s5-m">Maximum users</label><p class="field__hint" id="s5-m-h">2 to 50 people, including you.</p><input class="input" id="s5-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s5-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s5-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s5-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field field--invalid"><label class="field__label" for="s5-ts">Team size</label><p class="field__hint" id="s5-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s5-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="7" aria-invalid="true" aria-describedby="s5-ts-h s5-ts-e"><p class="field__error" id="s5-ts-e">Enter an even number from 2 to 50.</p></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 10: Team size above Maximum users</p>
+    <p class="specimen__note">Team size 14 with Maximum users 12: "The team size cannot be more than the maximum users." on Team size (REQ-T018, U5). A change of either field clears this message; the check runs again on submit.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s6-n">Name</label><p class="field__hint" id="s6-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s6-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s6-n-h"></div>
+              <div class="field"><label class="field__label" for="s6-t">Date and time</label><p class="field__hint" id="s6-t-h">In your time zone, CET.</p><input class="input" id="s6-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s6-t-h"></div>
+              <div class="field"><label class="field__label" for="s6-m">Maximum users</label><p class="field__hint" id="s6-m-h">2 to 50 people, including you.</p><input class="input" id="s6-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s6-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s6-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s6-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field field--invalid"><label class="field__label" for="s6-ts">Team size</label><p class="field__hint" id="s6-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s6-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="14" aria-invalid="true" aria-describedby="s6-ts-h s6-ts-e"><p class="field__error" id="s6-ts-e">The team size cannot be more than the maximum users.</p></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 10: Maximum users not valid, Team size checked on its own (U5)</p>
+    <p class="specimen__note">Maximum users 60 shows its own error. The team size cannot be compared with a maximum that is not valid, so the "more than the maximum" check is skipped; Team size 14 passes its own check (even, 2 to 50) and shows no error. When Maximum users is fixed (for example to 12), the comparison runs on the next submit.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s7-n">Name</label><p class="field__hint" id="s7-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s7-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s7-n-h"></div>
+              <div class="field"><label class="field__label" for="s7-t">Date and time</label><p class="field__hint" id="s7-t-h">In your time zone, CET.</p><input class="input" id="s7-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s7-t-h"></div>
+              <div class="field field--invalid"><label class="field__label" for="s7-m">Maximum users</label><p class="field__hint" id="s7-m-h">2 to 50 people, including you.</p><input class="input" id="s7-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="60" aria-invalid="true" aria-describedby="s7-m-h s7-m-e"><p class="field__error" id="s7-m-e">Enter a number from 2 to 50.</p></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s7-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s7-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="s7-ts">Team size</label><p class="field__hint" id="s7-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s7-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="14" aria-describedby="s7-ts-h"></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 10: "No type" chosen again after typing a team size (U6)</p>
+    <p class="specimen__note">The Team size field is removed from the form and its error, if any, is cleared. The request carries no team size (null). The typed value (10) is kept in the form: choosing "Football match" again shows Team size with 10 in it.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s8-n">Name</label><p class="field__hint" id="s8-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s8-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s8-n-h"></div>
+              <div class="field"><label class="field__label" for="s8-t">Date and time</label><p class="field__hint" id="s8-t-h">In your time zone, CET.</p><input class="input" id="s8-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s8-t-h"></div>
+              <div class="field"><label class="field__label" for="s8-m">Maximum users</label><p class="field__hint" id="s8-m-h">2 to 50 people, including you.</p><input class="input" id="s8-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s8-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s8-type" value="" checked>No type</label><label class="choice"><input class="choice__input" type="radio" name="s8-type" value="football_match">Football match</label></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 10: creating (pending)</p>
+    <p class="specimen__note">Every field, both radios, Create event and Cancel are disabled; Create event reads "Creating event..." with aria-busy (unchanged, REQ-E073).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s9-n">Name</label><p class="field__hint" id="s9-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s9-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s9-n-h" disabled></div>
+              <div class="field"><label class="field__label" for="s9-t">Date and time</label><p class="field__hint" id="s9-t-h">In your time zone, CET.</p><input class="input" id="s9-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s9-t-h" disabled></div>
+              <div class="field"><label class="field__label" for="s9-m">Maximum users</label><p class="field__hint" id="s9-m-h">2 to 50 people, including you.</p><input class="input" id="s9-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s9-m-h" disabled></div>
+              <fieldset class="choice-group" disabled><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s9-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s9-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="s9-ts">Team size</label><p class="field__hint" id="s9-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s9-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="10" aria-describedby="s9-ts-h" disabled></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit" disabled aria-busy="true">Creating event...</button><button class="btn btn--secondary" type="button" disabled>Cancel</button></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st10">
+    <p class="specimen__label" id="st10">State 10 of 10: create failed (alert, values kept)</p>
+    <p class="specimen__note">Unchanged refusal pattern: the form keeps every value, including the type and the team size, and the same button can be pressed again. A server 400 for the team size cannot happen after the checks above; if it does, this alert shows.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Create event</h1>
+            <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The event was not created. Try again.</p></div></div>
+            <form class="form" action="#" onsubmit="return false" novalidate>
+              <div class="field"><label class="field__label" for="s10-n">Name</label><p class="field__hint" id="s10-n-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s10-n" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s10-n-h"></div>
+              <div class="field"><label class="field__label" for="s10-t">Date and time</label><p class="field__hint" id="s10-t-h">In your time zone, CET.</p><input class="input" id="s10-t" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s10-t-h"></div>
+              <div class="field"><label class="field__label" for="s10-m">Maximum users</label><p class="field__hint" id="s10-m-h">2 to 50 people, including you.</p><input class="input" id="s10-m" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="12" aria-describedby="s10-m-h"></div>
+              <fieldset class="choice-group"><legend class="choice-group__legend">Event type</legend><label class="choice"><input class="choice__input" type="radio" name="s10-type" value="">No type</label><label class="choice"><input class="choice__input" type="radio" name="s10-type" value="football_match" checked>Football match</label><div class="choice-reveal"><div class="field"><label class="field__label" for="s10-ts">Team size</label><p class="field__hint" id="s10-ts-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s10-ts" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="10" aria-describedby="s10-ts-h"></div></div></fieldset>
+              <div class="actions"><button class="btn btn--primary" type="submit">Create event</button><a class="btn btn--secondary" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
