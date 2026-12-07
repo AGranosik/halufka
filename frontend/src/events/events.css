@@ -45,3 +45,87 @@
 /* Status words on the event page meta line (Joined, Full, Past). */
 .event-status-line { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
+/* Event-types classes (docs/design/event-types/handoff.md, section 4a), copied verbatim from the approved design tokens.css. */
+
+/* Room page row: the type text on the name line, right after the name link (DT-4, REQ-T041).
+   The wrapper is not positioned, so the name link's stretched box still covers the whole row. */
+.event-row__title { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); min-width: 0; }
+.event-type { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 600; }
+
+/* Choice group: a fieldset of radio options, one per line (Event type, DT-2). Each option is a label
+   with a 44 px hit area. The native radio shows the choice; the thicker border repeats it. */
+.choice-group { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: var(--space-2); }
+.choice-group__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; font-size: var(--text-sm); }
+.choice {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--control-min); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius);
+  background: var(--color-surface); color: var(--color-text); font-weight: 600; cursor: pointer;
+  transition: background var(--motion);
+}
+.choice:hover, .choice.is-hover { background: var(--color-hover); border-color: var(--color-border-strong); }
+.choice:has(input:checked) { border: 2px solid var(--color-primary); padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
+.choice:has(input:disabled) { background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: transparent; cursor: not-allowed; }
+.choice__input, .pick-row__input {
+  flex: none; width: 1.25rem; height: 1.25rem; margin: 0;
+  accent-color: var(--color-primary); color-scheme: light dark; cursor: inherit;
+}
+
+/* The field a choice reveals (Team size under Football match, DT-3): indented under the options with a
+   rule on its left. It is in the form only while its choice is chosen (removed, not visually hidden). */
+.choice-reveal {
+  display: grid; gap: var(--space-2); min-width: 0;
+  margin-left: calc(var(--space-3) + var(--space-2));
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  border-left: 3px solid var(--color-border);
+}
+
+/* Checkbox list of the draw dialog (DT-9): one row per current participant; the whole row is the label
+   (44 px hit area). The list scrolls inside the dialog, so the count and the buttons stay in view. */
+.pick-list {
+  list-style: none; margin: 0; padding: 0; min-width: 0;
+  max-height: min(22rem, 50vh); overflow-y: auto; overscroll-behavior: contain;
+  border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider);
+}
+.pick-row + .pick-row { border-top: 1px solid var(--color-divider); }
+.pick-row__label {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--control-min); padding: var(--space-2);
+  cursor: pointer; transition: background var(--motion);
+}
+.pick-row__label:hover, .pick-row__label.is-hover { background: var(--color-hover); }
+.pick-row__label:has(input:disabled) { color: var(--color-disabled-text); cursor: not-allowed; }
+.pick-row__who { flex: 1; display: grid; min-width: 0; }
+.pick-row__name { font-weight: 700; overflow-wrap: anywhere; }
+.pick-row__login { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+
+/* Count line and check text of the draw dialog (DT-9). The count is a polite live region. When the
+   count equals the team size a check mark is added; the words carry the meaning, not the colour. */
+.draw-status { display: grid; gap: var(--space-2); min-width: 0; }
+.draw-count { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-weight: 700; }
+.draw-count--done::before { content: "\2713"; content: "\2713" / ""; color: var(--color-success); }
+
+/* Teams section of the event page (DT-6, DT-7). The head reuses .event-section__head. Team A and Team B
+   have the same style (no colour meaning, REQ-T027): side by side from 40rem, stacked below. */
+.teams-drawn { color: var(--color-text-muted); font-size: var(--text-sm); }
+.teams { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.team {
+  display: grid; gap: var(--space-2); align-content: start; min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider); border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.team__title { font-size: var(--text-base); }
+.team__list { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.team-member {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0; border-top: 1px solid var(--color-divider);
+}
+.team-member__who { display: grid; min-width: 0; }
+.team-member__name { font-weight: 700; overflow-wrap: anywhere; }
+.team-member__login { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.team-member__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.team__empty { padding: var(--space-2) 0; border-top: 1px solid var(--color-divider); color: var(--color-text-muted); font-size: var(--text-sm); }
+@container (min-width: 40rem) {
+  .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

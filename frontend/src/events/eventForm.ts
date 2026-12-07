@@ -1,6 +1,6 @@
 import { formatExpiry } from '../rooms/format';
 import { checkRoomName, type RoomNameError } from '../rooms/roomName';
-import type { EventDraft } from './api';
+import type { EventChanges, EventDraft, EventType } from './api';
 
 /**
  * The event form rules, checked before submit for feedback. The server checks them again and is
@@ -25,6 +25,36 @@ export function checkMaximumUsers(raw: string): MaximumCheck {
   if (!/^\d+$/.test(text)) return { ok: false, error: 'invalid' };
   const value = Number(text);
   if (value < MIN_MAXIMUM_USERS || value > MAX_MAXIMUM_USERS) return { ok: false, error: 'invalid' };
+  return { ok: true, value };
+}
+
+/**
+ * The team size of a football match: the players of both teams together, an even whole number from
+ * 2 to 50 (REQ-T016), and not above the maximum users (REQ-T018).
+ */
+export const MIN_TEAM_SIZE = 2;
+export const MAX_TEAM_SIZE = 50;
+
+/**
+ * `missing`: nothing entered (REQ-T015). `invalid`: not an even whole number from 2 to 50
+ * (REQ-T016). `above_maximum`: more than the maximum users (REQ-T018); which field shows it is the
+ * screen's choice.
+ */
+export type TeamSizeError = 'missing' | 'invalid' | 'above_maximum';
+
+export type TeamSizeCheck = { ok: true; value: number } | { ok: false; error: TeamSizeError };
+
+/**
+ * Checks a team size as typed. `maximumUsers` is the checked maximum of the same form, or null when
+ * the maximum is not valid: then only the team size's own rules are checked.
+ */
+export function checkTeamSize(raw: string, maximumUsers: number | null): TeamSizeCheck {
+  const text = raw.trim();
+  if (text === '') return { ok: false, error: 'missing' };
+  if (!/^\d+$/.test(text)) return { ok: false, error: 'invalid' };
+  const value = Number(text);
+  if (value < MIN_TEAM_SIZE || value > MAX_TEAM_SIZE || value % 2 !== 0) return { ok: false, error: 'invalid' };
+  if (maximumUsers !== null && value > maximumUsers) return { ok: false, error: 'above_maximum' };
   return { ok: true, value };
 }
 
@@ -88,28 +118,88 @@ export function formatEventTime(startsAt: string): string {
 
 export type EventFormValues = { name: string; startsAt: string; maximumUsers: string };
 
+/**
+ * The type part of the form (REQ-T040, REQ-T046): no type, or a football match with its team size
+ * as typed. On the create page it is the chosen type; in the edit dialog, the stored one.
+ */
+export type EventKindValues = { type: null } | { type: EventType; teamSize: string };
+
 /** The first error of each field; a field with no error has no key. */
 export type EventFieldErrors = {
   name?: { error: RoomNameError; count: number };
   startsAt?: StartsAtError;
   maximumUsers?: 'invalid';
+  teamSize?: TeamSizeError;
 };
 
 export type EventFormCheck = { ok: true; draft: EventDraft } | { ok: false; errors: EventFieldErrors };
 
+/** A field of the form, in the order of the form (the focus goes to the first one with an error). */
+export type EventField = keyof EventFieldErrors;
+
+const FIELD_ORDER: readonly EventField[] = ['name', 'startsAt', 'maximumUsers', 'teamSize'];
+
+/** The first field, in the order of the form, that has an error; undefined when none has. */
+export function firstErrorField(errors: EventFieldErrors): EventField | undefined {
+  return FIELD_ORDER.find((field) => errors[field] !== undefined);
+}
+
+/**
+ * The errors after a change of `field`: its own error is dropped. A team size above the maximum can
+ * be fixed in either field, so a change of the maximum drops it too (U5); the other team size errors
+ * stay until the team size changes. The given errors are not changed.
+ */
+export function clearFieldError(errors: EventFieldErrors, field: EventField): EventFieldErrors {
+  const next = { ...errors };
+  delete next[field];
+  if (field === 'maximumUsers' && next.teamSize === 'above_maximum') delete next.teamSize;
+  return next;
+}
+
 export type EventFormContext = { now: Date; storedStartsAt?: string };
 
-/** Checks the whole form and reports every wrong field, so the screen can show them all at once. */
-export function checkEventForm(values: EventFormValues, context: EventFormContext): EventFormCheck {
+type KindCheck =
+  | { ok: true; kind: { type: null } | { type: EventType; teamSize: number } }
+  | { ok: false; error: TeamSizeError };
+
+/** No team size is checked while no type is chosen; a football match checks it against the maximum. */
+function checkKind(kind: EventKindValues, maximum: MaximumCheck): KindCheck {
+  if (kind.type === null) return { ok: true, kind: { type: null } };
+  const teamSize = checkTeamSize(kind.teamSize, maximum.ok ? maximum.value : null);
+  return teamSize.ok ? { ok: true, kind: { type: kind.type, teamSize: teamSize.value } } : teamSize;
+}
+
+/**
+ * Checks the whole form and reports every wrong field, so the screen can show them all at once.
+ * `kind` is the type part; with none given the event has no type, as before event types.
+ */
+export function checkEventForm(
+  values: EventFormValues,
+  context: EventFormContext,
+  kind: EventKindValues = { type: null },
+): EventFormCheck {
   const name = checkEventName(values.name);
   const maximum = checkMaximumUsers(values.maximumUsers);
   const startsAt = checkStartsAt(values.startsAt, context.now, context.storedStartsAt);
-  if (name.ok && maximum.ok && startsAt.ok) {
-    return { ok: true, draft: { name: name.name, startsAt: startsAt.startsAt, maximumUsers: maximum.value } };
+  const typed = checkKind(kind, maximum);
+  if (name.ok && maximum.ok && startsAt.ok && typed.ok) {
+    const fields = { name: name.name, startsAt: startsAt.startsAt, maximumUsers: maximum.value };
+    return { ok: true, draft: { ...fields, ...typed.kind } };
   }
   const errors: EventFieldErrors = {};
   if (!name.ok) errors.name = { error: name.error, count: name.count };
   if (!startsAt.ok) errors.startsAt = startsAt.error;
   if (!maximum.ok) errors.maximumUsers = maximum.error;
+  if (!typed.ok) errors.teamSize = typed.error;
   return { ok: false, errors };
+}
+
+/**
+ * The change (EV4) of a checked edit form: every field, and the team size of a football match.
+ * Never the type, which cannot be changed (REQ-T011, REQ-T051); no team size for an event with no
+ * type (REQ-T017).
+ */
+export function toEventChanges(draft: EventDraft): EventChanges {
+  const fields = { name: draft.name, startsAt: draft.startsAt, maximumUsers: draft.maximumUsers };
+  return draft.type === null ? fields : { ...fields, teamSize: draft.teamSize };
 }

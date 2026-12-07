@@ -13,8 +13,8 @@ import (
 	"github.com/AGranosik/halufka/backend/internal/testutil/dbtest"
 )
 
-// featureTables are the application tables created by 0003 to 0012, sorted.
-var featureTables = []string{"event_participations", "events", "password_resets", "rate_limit_counters", "room_invitations", "room_memberships", "rooms", "sessions", "users"}
+// featureTables are the application tables created by 0003 to 0016, sorted.
+var featureTables = []string{"event_participations", "event_team_draw_members", "event_team_draws", "events", "password_resets", "rate_limit_counters", "room_invitations", "room_memberships", "rooms", "sessions", "users"}
 
 func statusNames(st []Status) []string {
 	out := make([]string, 0, len(st))

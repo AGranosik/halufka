@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactElement } from 'react';
+import { useRef, useState, type FormEvent, type ReactElement, type RefObject } from 'react';
 import { Link, useParams } from 'react-router';
 import { PATHS, roomPath } from '../app/paths';
 import { Alert } from '../components/Alert';
@@ -7,9 +7,20 @@ import { FailureAlert } from '../rooms/FailureAlert';
 import { ROOMS_COPY } from '../rooms/copy';
 import { ResultCard } from '../rooms/ResultCard';
 import { useRoom } from '../rooms/queries';
+import { FOOTBALL_MATCH, type EventType } from './api';
 import { EVENTS_COPY } from './copy';
-import { checkEventForm, type EventFieldErrors, type EventFormValues } from './eventForm';
-import { createFailureText, loadFailureText } from './failureMessages';
+import {
+  MAX_TEAM_SIZE,
+  MIN_TEAM_SIZE,
+  checkEventForm,
+  clearFieldError,
+  firstErrorField,
+  type EventField,
+  type EventFieldErrors,
+  type EventFormValues,
+  type EventKindValues,
+} from './eventForm';
+import { createFailureText, loadFailureText, teamSizeErrorText } from './failureMessages';
 import { failureOf } from './failures';
 import { FormField } from './FormField';
 import { parsePositiveId } from './routeIds';
@@ -41,44 +52,65 @@ function startsAtMessage(error: NonNullable<EventFieldErrors['startsAt']>): stri
   return error === 'past' ? EVENTS_COPY.error.timePast : EVENTS_COPY.error.timeMissing;
 }
 
-/** Drops the error of one field, so that a corrected field stops showing its message. */
-function clearError(current: EventFieldErrors, field: keyof EventFormValues): EventFieldErrors {
-  const next = { ...current };
-  delete next[field];
-  return next;
-}
-
 type CreateEventFormProps = { roomId: number; roomName: string };
 
 /**
- * The form of the create page (REQ-E041, REQ-E075). The fields start empty (no default is given by
- * the spec, open item 7). The checks run before submit and the server checks again. A failed create
- * keeps every value, so the same button can be pressed again.
+ * The form of the create page (REQ-E041, REQ-E075, REQ-T040). The fields start empty (no default is
+ * given by the spec, open item 7) and the event type starts as "No type". The checks run before
+ * submit and the server checks again. A failed create keeps every value, so the same button can be
+ * pressed again.
  */
 function CreateEventForm({ roomId, roomName }: CreateEventFormProps): ReactElement {
   const now = useNow();
   const { create, busy, failure, reset } = useCreateEvent(roomId);
   const [values, setValues] = useState<EventFormValues>({ name: '', startsAt: '', maximumUsers: '' });
+  const [type, setType] = useState<EventType | null>(null);
+  // Kept while "No type" is chosen, so choosing "Football match" again shows it (U6).
+  const [teamSize, setTeamSize] = useState('');
   const [errors, setErrors] = useState<EventFieldErrors>({});
   const nameRef = useRef<HTMLInputElement>(null);
   const startsAtRef = useRef<HTMLInputElement>(null);
   const maximumRef = useRef<HTMLInputElement>(null);
+  const teamSizeRef = useRef<HTMLInputElement>(null);
+  const fieldRefs: Record<EventField, RefObject<HTMLInputElement | null>> = {
+    name: nameRef,
+    startsAt: startsAtRef,
+    maximumUsers: maximumRef,
+    teamSize: teamSizeRef,
+  };
 
   if (failure === 'not_found') return <RoomUnavailable />;
 
+  /** A change clears the field's own error, and the alert of a failed create. */
+  function changed(field: EventField): void {
+    setErrors((current) => clearFieldError(current, field));
+    if (failure !== null) reset();
+  }
+
   function edit(field: keyof EventFormValues, value: string): void {
     setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => clearError(current, field));
-    if (failure !== null) reset();
+    changed(field);
+  }
+
+  function editTeamSize(value: string): void {
+    setTeamSize(value);
+    changed('teamSize');
+  }
+
+  /** Either choice removes the team size error: the field is removed, or shown again without it (U6). */
+  function chooseType(next: EventType | null): void {
+    setType(next);
+    changed('teamSize');
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const checked = checkEventForm(values, { now: new Date() });
+    const kind: EventKindValues = type === null ? { type: null } : { type, teamSize };
+    const checked = checkEventForm(values, { now: new Date() }, kind);
     if (!checked.ok) {
       setErrors(checked.errors);
-      const first = checked.errors.name ? nameRef : checked.errors.startsAt ? startsAtRef : maximumRef;
-      first.current?.focus();
+      const first = firstErrorField(checked.errors);
+      if (first !== undefined) fieldRefs[first].current?.focus();
       return;
     }
     create(checked.draft);
@@ -132,6 +164,50 @@ function CreateEventForm({ roomId, roomName }: CreateEventFormProps): ReactEleme
             error={errors.maximumUsers ? EVENTS_COPY.error.maximumRange : undefined}
             disabled={busy}
           />
+          <fieldset className="choice-group" disabled={busy}>
+            <legend className="choice-group__legend">{EVENTS_COPY.form.type}</legend>
+            <label className="choice">
+              <input
+                className="choice__input"
+                type="radio"
+                name="type"
+                value=""
+                checked={type === null}
+                onChange={() => chooseType(null)}
+              />
+              {EVENTS_COPY.form.typeNone}
+            </label>
+            <label className="choice">
+              <input
+                className="choice__input"
+                type="radio"
+                name="type"
+                value={FOOTBALL_MATCH}
+                checked={type === FOOTBALL_MATCH}
+                onChange={() => chooseType(FOOTBALL_MATCH)}
+              />
+              {EVENTS_COPY.type.footballMatch}
+            </label>
+            {type === FOOTBALL_MATCH && (
+              <div className="choice-reveal">
+                <FormField
+                  ref={teamSizeRef}
+                  label={EVENTS_COPY.form.teamSize}
+                  name="teamSize"
+                  type="number"
+                  inputMode="numeric"
+                  min={MIN_TEAM_SIZE}
+                  max={MAX_TEAM_SIZE}
+                  step={2}
+                  value={teamSize}
+                  onChange={editTeamSize}
+                  hint={EVENTS_COPY.form.teamSizeHint}
+                  error={errors.teamSize ? teamSizeErrorText(errors.teamSize) : undefined}
+                  disabled={busy}
+                />
+              </div>
+            )}
+          </fieldset>
           <div className="actions">
             <button type="submit" className="btn btn--primary" disabled={busy} aria-busy={busy}>
               {busy ? EVENTS_COPY.form.submitting : EVENTS_COPY.form.submit}

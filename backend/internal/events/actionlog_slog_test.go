@@ -93,6 +93,33 @@ func TestSlogActionLogger(t *testing.T) {
 		}
 	})
 
+	t.Run("the draw line adds draw_id, and carries no name and no team list (AC-T016, REQ-T057)", func(t *testing.T) {
+		t.Parallel()
+		lines := logLines(t, events.ActionEntry{UserID: 1, Action: events.ActionDrawTeams, RoomID: 3, EventID: 9, DrawID: 12, At: testNow})
+		if len(lines) != 1 {
+			t.Fatalf("lines = %d, want 1", len(lines))
+		}
+		rec := lines[0]
+		if rec["action"] != "draw_teams" || rec["draw_id"] != float64(12) || rec["event_id"] != float64(9) || rec["room_id"] != float64(3) || rec["user_id"] != float64(1) {
+			t.Fatalf("draw line = %v, want action draw_teams with user, room, event and draw IDs", rec)
+		}
+		if rec["time"] != "2026-12-03T10:00:00Z" {
+			t.Fatalf("time = %v, want the draw time in RFC 3339", rec["time"])
+		}
+		want := []string{"action", "draw_id", "event_id", "room_id", "user_id"}
+		if got := keysOf(rec); !slices.Equal(got, want) {
+			t.Fatalf("draw line keys = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("only the draw line carries draw_id", func(t *testing.T) {
+		t.Parallel()
+		lines := logLines(t, events.ActionEntry{UserID: 1, Action: events.ActionEdit, RoomID: 3, EventID: 9, DrawID: 12, At: testNow})
+		if _, ok := lines[0]["draw_id"]; ok {
+			t.Fatalf("edit line = %v, want no draw_id", lines[0])
+		}
+	})
+
 	t.Run("a nil logger drops every line without a panic", func(t *testing.T) {
 		t.Parallel()
 		events.NewSlogActionLogger(nil).LogAction(t.Context(), events.ActionEntry{Action: events.ActionCreate, At: testNow})

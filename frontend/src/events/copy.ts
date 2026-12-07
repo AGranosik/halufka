@@ -1,6 +1,6 @@
 /**
- * Event texts: the copy keys of docs/design/events/handoff.md, sections 5 and 10.2, as approved.
- * Placeholders are arguments of functions. Texts that are reused from rooms or auth are taken from
+ * Event texts: the copy keys of docs/design/events/handoff.md, sections 5 and 10.2, and of
+ * docs/design/event-types/handoff.md, section 10.1, as approved. Placeholders are arguments of functions. Texts that are reused from rooms or auth are taken from
  * their own copy tables (ROOMS_COPY, COPY), not copied here.
  */
 export const EVENTS_COPY = {
@@ -19,7 +19,11 @@ export const EVENTS_COPY = {
     errorTitle: 'The event could not be loaded.',
   },
   back: (roomName: string): string => `Back to ${roomName}`,
-  meta: { creator: 'Creator', joined: 'Joined' },
+  meta: {
+    creator: 'Creator',
+    joined: 'Joined',
+    footballMatch: (half: number): string => `Football match, ${half} v ${half}`,
+  },
   form: {
     title: 'Create event',
     name: 'Name',
@@ -31,7 +35,12 @@ export const EVENTS_COPY = {
     submit: 'Create event',
     submitting: 'Creating event...',
     failed: 'The event was not created. Try again.',
+    type: 'Event type',
+    typeNone: 'No type',
+    teamSize: 'Team size',
+    teamSizeHint: 'Players in both teams together. An even number from 2 to 50.',
   },
+  type: { footballMatch: 'Football match' },
   error: {
     nameEmpty: 'Enter an event name.',
     nameLong: (count: number): string => `Use 50 characters or fewer. This name has ${count}.`,
@@ -45,6 +54,13 @@ export const EVENTS_COPY = {
     notCreator: 'Only the creator of this event can do this.',
     creatorCannotLeave: 'The creator cannot leave this event. Delete the event instead.',
     cannotRemoveCreator: 'The creator cannot be removed from the event.',
+    teamSizeEmpty: 'Enter the team size.',
+    teamSizeRange: 'Enter an even number from 2 to 50.',
+    teamSizeAboveMaximum: 'The team size cannot be more than the maximum users.',
+    notFootballMatch: 'Teams can be drawn only for a football match.',
+    selectedNotParticipant: 'Someone you selected is no longer in the event. Check the list and draw again.',
+    teamSizeChanged: 'The team size has changed. Check the list and draw again.',
+    drawFailed: 'The teams were not drawn. Try again.',
   },
   notAvailable: {
     title: 'This event is not available.',
@@ -77,6 +93,29 @@ export const EVENTS_COPY = {
     removing: 'Removing...',
   },
   edit: { title: 'Edit event', submit: 'Save event', saving: 'Saving...' },
+  teams: {
+    heading: 'Teams',
+    empty: 'No teams yet.',
+    draw: 'Draw teams',
+    drawAgain: 'Draw again',
+    drawnAt: (time: string): string => `Drawn ${time}`,
+    teamA: 'Team A',
+    teamB: 'Team B',
+    notInTeam: 'Not in a team',
+    notInEvent: 'Not in the event',
+    noMembers: 'No players to show.',
+  },
+  draw: {
+    title: 'Draw teams',
+    submit: 'Draw teams',
+    drawing: 'Drawing...',
+    count: (n: number, teamSize: number): string => `${n} of ${teamSize} selected`,
+    check: (teamSize: number): string => `Select exactly ${teamSize} people.`,
+    tooFew: (n: number): string =>
+      n === 1
+        ? 'Only 1 person is in this event. To draw now, edit the event and lower the team size.'
+        : `Only ${n} people are in this event. To draw now, edit the event and lower the team size.`,
+  },
   confirm: {
     leave: {
       title: (name: string): string => `Leave "${name}"?`,
@@ -103,5 +142,6 @@ export const EVENTS_COPY = {
     memberGone: 'This person is no longer in the event.',
     notParticipant: 'You are no longer in this event.',
     deleted: (name: string): string => `Event "${name}" was deleted.`,
+    teamsDrawn: 'Teams drawn.',
   },
 } as const;

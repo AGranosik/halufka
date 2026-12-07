@@ -17,10 +17,13 @@ const PAGE = {
   startsAt: '2026-12-07T14:30:00Z',
   maximumUsers: 4,
   participantCount: 1,
+  type: null,
+  teamSize: null,
   isCreator: false,
   isParticipant: false,
   viewerRemoved: false,
   participants: [],
+  latestDraw: null,
 };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';
 const LIST_URL = 'GET /api/v1/rooms/3/events';

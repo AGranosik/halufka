@@ -17,10 +17,13 @@ const PAGE = {
   startsAt: '2026-12-07T14:30:00Z',
   maximumUsers: 4,
   participantCount: 2,
+  type: null,
+  teamSize: null,
   isCreator: true,
   isParticipant: true,
   viewerRemoved: false,
   participants: [],
+  latestDraw: null,
 };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';
 const REMOVE_URL = 'DELETE /api/v1/rooms/3/events/21/participants/7';

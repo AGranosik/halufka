@@ -61,6 +61,8 @@ func tableExists(ctx context.Context, t *testing.T, pool *pgxpool.Pool, name str
 // TestEventsMigrationsAreAddOnly applies 0001 to 0010, writes rooms and users
 // data, then applies 0011 and 0012. Every existing catalog entry and row must be
 // unchanged, and the only new entries are those of the two event tables (REQ-E053 to REQ-E055).
+// It stops at 0012 (UpTo 12): the event types migrations 0013 to 0016 have their
+// own test (event_types_migration_integration_test.go; plan decision C2).
 func TestEventsMigrationsAreAddOnly(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -82,17 +84,17 @@ func TestEventsMigrationsAreAddOnly(t *testing.T) {
 	insertRoomRow(ctx, t, pool, creator)
 	before := snapshot(ctx, t, pool)
 
-	res, err := m.Up(ctx)
+	res, err := m.provider.UpTo(ctx, 12)
 	if err != nil {
-		t.Fatalf("Up: %v", err)
+		t.Fatalf("UpTo 12: %v", err)
 	}
 	names := make([]string, 0, len(res))
 	for _, r := range res {
-		names = append(names, r.Name)
+		names = append(names, r.Source.Path)
 	}
 	want := []string{"0011_create_events_table.sql", "0012_create_event_participations_table.sql"}
 	if !slices.Equal(names, want) {
-		t.Fatalf("Up applied %v, want %v", names, want)
+		t.Fatalf("UpTo 12 applied %v, want %v", names, want)
 	}
 
 	after := snapshot(ctx, t, pool)
@@ -110,12 +112,13 @@ func TestEventsMigrationsAreAddOnly(t *testing.T) {
 		}
 	}
 	if !tableExists(ctx, t, pool, "events") || !tableExists(ctx, t, pool, "event_participations") {
-		t.Fatal("an event table is missing after Up")
+		t.Fatal("an event table is missing after UpTo 12")
 	}
 }
 
 // TestEventsMigrationsApplyOneAtATime checks that 0011 alone is a complete state
 // (one table per file, repo rule) and that 0012 applies after it on its own.
+// It stops at 0012 (UpTo 12), as TestEventsMigrationsAreAddOnly does.
 func TestEventsMigrationsApplyOneAtATime(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
@@ -136,12 +139,12 @@ func TestEventsMigrationsApplyOneAtATime(t *testing.T) {
 		t.Fatal("event_participations exists after 0011, before its own migration")
 	}
 
-	res, err := m.Up(ctx)
+	res, err := m.provider.UpTo(ctx, 12)
 	if err != nil {
-		t.Fatalf("Up: %v", err)
+		t.Fatalf("UpTo 12: %v", err)
 	}
-	if len(res) != 1 || res[0].Name != "0012_create_event_participations_table.sql" {
-		t.Fatalf("Up applied %+v, want only 0012", res)
+	if len(res) != 1 || res[0].Source.Path != "0012_create_event_participations_table.sql" {
+		t.Fatalf("UpTo 12 applied %+v, want only 0012", res)
 	}
 	if !tableExists(ctx, t, pool, "event_participations") {
 		t.Fatal("event_participations is missing after 0012")

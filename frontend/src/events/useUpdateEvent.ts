@@ -5,8 +5,9 @@ import { failureOf } from './failures';
 import { refreshEventAndList } from './queries';
 
 /**
- * EV4: the creator changes the given fields (REQ-E033 to REQ-E036). The page is read again after a
- * change, and after a 404, so it shows the event as the server now has it.
+ * EV4: the creator changes the given fields (REQ-E033 to REQ-E036), and the team size of a
+ * football match (REQ-T019); never the type (REQ-T051). The page is read again after a change, and
+ * after a 404, so it shows the event as the server now has it.
  */
 export function useUpdateEvent(roomId: number, eventId: number) {
   const client = useQueryClient();

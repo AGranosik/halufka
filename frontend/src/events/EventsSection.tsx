@@ -4,7 +4,7 @@ import { eventNewPath, eventPath } from '../app/paths';
 import { Notice } from '../components/Notice';
 import { FailureAlert } from '../rooms/FailureAlert';
 import { EVENTS_COPY } from './copy';
-import type { EventSummary } from './api';
+import { FOOTBALL_MATCH, type EventSummary } from './api';
 import { failureOf } from './failures';
 import { loadFailureText } from './failureMessages';
 import { formatEventTime } from './eventForm';
@@ -88,15 +88,22 @@ function EventsBody({ roomId, titleId, list, now, onRetry }: EventsBodyProps): R
 
 type EventRowProps = { roomId: number; event: EventSummary; now: Date };
 
-/** One event: the name (the link), the time, the seats, and Full or Past as text, never colour alone (REQ-E040). */
+/**
+ * One event: the name (the link) and, for a football match, its type as text after it (REQ-T041,
+ * DT-4); then the time, the seats, and Full or Past as text, never colour alone (REQ-E040). The type
+ * text is outside the link; the link's stretched box still covers the whole row.
+ */
 function EventRow({ roomId, event, now }: EventRowProps): ReactElement {
   const full = isFull(event);
   const passed = hasPassed(event.startsAt, now);
   return (
     <li className="event-row">
-      <Link className="event-row__name" to={eventPath(roomId, event.id)}>
-        {event.name}
-      </Link>
+      <div className="event-row__title">
+        <Link className="event-row__name" to={eventPath(roomId, event.id)}>
+          {event.name}
+        </Link>
+        {event.type === FOOTBALL_MATCH && <span className="event-type">{EVENTS_COPY.type.footballMatch}</span>}
+      </div>
       <div className="event-row__meta">
         <span>{formatEventTime(event.startsAt)}</span>
         <span>{EVENTS_COPY.room.seats(event.participantCount, event.maximumUsers)}</span>

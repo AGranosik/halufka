@@ -24,6 +24,11 @@ export function useEvent(roomId: number, eventId: number) {
   });
 }
 
+/** Reads the event page again, so it shows what the server now says (for example the latest draw). */
+export function refreshEvent(client: QueryClient, roomId: number, eventId: number): Promise<void> {
+  return client.invalidateQueries({ queryKey: eventKey(roomId, eventId) });
+}
+
 /** Marks the room's event list as out of date; it is read again the next time it is shown. */
 export function refreshEventsList(client: QueryClient, roomId: number): Promise<void> {
   return client.invalidateQueries({ queryKey: eventsListKey(roomId) });

@@ -4,8 +4,20 @@ import { Dialog } from '../components/Dialog';
 import { ROOMS_COPY } from '../rooms/copy';
 import type { EventPage } from './api';
 import { EVENTS_COPY } from './copy';
-import { checkEventForm, toLocalInputValue, type EventFieldErrors, type EventFormValues } from './eventForm';
-import { changeFailureText } from './failureMessages';
+import {
+  MAX_TEAM_SIZE,
+  MIN_TEAM_SIZE,
+  checkEventForm,
+  clearFieldError,
+  firstErrorField,
+  toEventChanges,
+  toLocalInputValue,
+  type EventField,
+  type EventFieldErrors,
+  type EventFormValues,
+  type EventKindValues,
+} from './eventForm';
+import { changeFailureText, teamSizeErrorText } from './failureMessages';
 import { failureOf } from './failures';
 import { FormField } from './FormField';
 import { zoneNameOf } from './eventTiming';
@@ -32,17 +44,12 @@ function startsAtMessage(error: NonNullable<EventFieldErrors['startsAt']>): stri
   return error === 'past' ? EVENTS_COPY.error.timePast : EVENTS_COPY.error.timeMissing;
 }
 
-function clearError(current: EventFieldErrors, field: keyof EventFormValues): EventFieldErrors {
-  const next = { ...current };
-  delete next[field];
-  return next;
-}
-
 /**
  * The edit dialog of the event (REQ-E070, REQ-E033 to REQ-E036). It has no confirmation step
  * (REQ-E042). The checks of the create form run before submit; the time is checked only when it
  * was changed (REQ-E034). The server's refusals show where they belong: a maximum below the
- * participants on the maximum field, a refused creator and the other failures in an alert.
+ * participants on the maximum field, a refused creator and the other failures in an alert. The type
+ * is not shown and cannot change; a football match has its team size as the fourth field (REQ-T046).
  */
 export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSaved }: EditEventDialogProps): ReactElement {
   const formId = useId();
@@ -53,10 +60,18 @@ export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSav
     startsAt: toLocalInputValue(event.startsAt),
     maximumUsers: String(event.maximumUsers),
   }));
+  const [teamSize, setTeamSize] = useState(() => (event.type === null ? '' : String(event.teamSize)));
   const [errors, setErrors] = useState<EventFieldErrors>({});
   const nameRef = useRef<HTMLInputElement>(null);
   const startsAtRef = useRef<HTMLInputElement>(null);
   const maximumRef = useRef<HTMLInputElement>(null);
+  const teamSizeRef = useRef<HTMLInputElement>(null);
+  const fieldRefs: Record<EventField, RefObject<HTMLInputElement | null>> = {
+    name: nameRef,
+    startsAt: startsAtRef,
+    maximumUsers: maximumRef,
+    teamSize: teamSizeRef,
+  };
 
   const failure = update.isError ? failureOf(update.error) : null;
   const busy = update.isPending || update.isSuccess;
@@ -64,22 +79,33 @@ export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSav
   const belowParticipants = failure === 'max_below_participants';
   const alertText = failure === null || belowParticipants || failure === 'session' ? null : changeFailureText(failure);
 
+  /** A change clears the field's own error (and a team size above the maximum, U5), and the alert. */
+  function changed(field: EventField): void {
+    setErrors((current) => clearFieldError(current, field));
+    if (failure !== null) update.reset();
+  }
+
   function edit(field: keyof EventFormValues, value: string): void {
     setValues((current) => ({ ...current, [field]: value }));
-    setErrors((current) => clearError(current, field));
-    if (failure !== null) update.reset();
+    changed(field);
+  }
+
+  function editTeamSize(value: string): void {
+    setTeamSize(value);
+    changed('teamSize');
   }
 
   function onSubmit(submitEvent: FormEvent<HTMLFormElement>): void {
     submitEvent.preventDefault();
-    const checked = checkEventForm(values, { now: new Date(), storedStartsAt: event.startsAt });
+    const kind: EventKindValues = event.type === null ? { type: null } : { type: event.type, teamSize };
+    const checked = checkEventForm(values, { now: new Date(), storedStartsAt: event.startsAt }, kind);
     if (!checked.ok) {
       setErrors(checked.errors);
-      const first = checked.errors.name ? nameRef : checked.errors.startsAt ? startsAtRef : maximumRef;
-      first.current?.focus();
+      const first = firstErrorField(checked.errors);
+      if (first !== undefined) fieldRefs[first].current?.focus();
       return;
     }
-    update.mutate(checked.draft, { onSuccess: onSaved });
+    update.mutate(toEventChanges(checked.draft), { onSuccess: onSaved });
   }
 
   const maximumError = errors.maximumUsers
@@ -151,6 +177,23 @@ export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSav
           error={maximumError}
           disabled={busy}
         />
+        {event.type !== null && (
+          <FormField
+            ref={teamSizeRef}
+            label={EVENTS_COPY.form.teamSize}
+            name="teamSize"
+            type="number"
+            inputMode="numeric"
+            min={MIN_TEAM_SIZE}
+            max={MAX_TEAM_SIZE}
+            step={2}
+            value={teamSize}
+            onChange={editTeamSize}
+            hint={EVENTS_COPY.form.teamSizeHint}
+            error={errors.teamSize ? teamSizeErrorText(errors.teamSize) : undefined}
+            disabled={busy}
+          />
+        )}
       </form>
     </Dialog>
   );

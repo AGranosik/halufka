@@ -14,6 +14,8 @@ type FormFieldProps = {
   inputMode?: 'numeric';
   min?: number;
   max?: number;
+  /** The spinner step of a number input; 1 unless given (the team size steps by 2). */
+  step?: number;
   ref?: Ref<HTMLInputElement>;
 };
 
@@ -22,7 +24,7 @@ type FormFieldProps = {
  * rooms TextField, for the event input types: text, whole numbers and a date and time).
  */
 export function FormField(props: FormFieldProps): ReactElement {
-  const { label, name, type, value, onChange, hint, error, disabled, autoComplete, inputMode, min, max, ref } = props;
+  const { label, name, type, value, onChange, hint, error, disabled, autoComplete, inputMode, min, max, step, ref } = props;
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -50,7 +52,7 @@ export function FormField(props: FormFieldProps): ReactElement {
         inputMode={inputMode}
         min={min}
         max={max}
-        step={type === 'number' ? 1 : undefined}
+        step={type === 'number' ? (step ?? 1) : undefined}
         disabled={disabled}
         aria-describedby={describedBy || undefined}
         aria-invalid={error ? true : undefined}

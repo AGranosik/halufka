@@ -214,7 +214,8 @@ func TestEventsSchemaShape(t *testing.T) {
 
 	t.Run("events columns; there is no creator column (OQ-E75 (ii))", func(t *testing.T) {
 		got := columnNames(ctx, t, pool, "events")
-		want := []string{"created_at", "deleted_at", "id", "maximum_users", "name", "room_id", "starts_at"}
+		// type (0013) and team_size (0014) are the event types columns (event types spec section 6).
+		want := []string{"created_at", "deleted_at", "id", "maximum_users", "name", "room_id", "starts_at", "team_size", "type"}
 		if !slices.Equal(got, want) {
 			t.Fatalf("events columns = %v, want %v", got, want)
 		}

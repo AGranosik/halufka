@@ -4,25 +4,62 @@ import { jsonResponse, stubFetch } from '../test/fetch';
 import {
   createEvent,
   deleteEvent,
+  drawTeams,
   getEvent,
   joinEvent,
   leaveEvent,
   listEvents,
   removeParticipant,
   updateEvent,
+  type EventDraft,
 } from './api';
 
 const ROOM_ID = 3;
 const EVENT_ID = 21;
 const USER_ID = 7;
 
-const EVENT = { id: 21, name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4, participantCount: 2 };
+/** Both keys are always in an event answer: null and null for an event with no type (REQ-T014, REQ-T058). */
+const NO_TYPE = { type: null, teamSize: null };
+const EVENT = { id: 21, name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4, participantCount: 2, ...NO_TYPE };
+const MATCH = { ...EVENT, id: 22, name: 'Five a side', maximumUsers: 12, type: 'football_match', teamSize: 10 };
 const RECORD = { ...EVENT, roomId: 3 };
+const MATCH_RECORD = { ...MATCH, roomId: 3 };
 const HOST = { userId: 1, login: 'peter.h', name: 'Peter', surname: 'Hall', isCreator: true };
 const GUEST = { userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', isCreator: false };
-const PAGE = { ...RECORD, isCreator: false, isParticipant: true, viewerRemoved: false, participants: [HOST, GUEST] };
-const DRAFT = { name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4 };
+const PAGE = {
+  ...RECORD,
+  isCreator: false,
+  isParticipant: true,
+  viewerRemoved: false,
+  participants: [HOST, GUEST],
+  latestDraw: null,
+};
+/** The fields of today's create body, in today's order. */
+const DRAFT_FIELDS = { name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4 };
+const DRAFT: EventDraft = { ...DRAFT_FIELDS, type: null };
+const MATCH_DRAFT: EventDraft = {
+  name: 'Five a side',
+  startsAt: '2026-12-07T14:30:00Z',
+  maximumUsers: 12,
+  type: 'football_match',
+  teamSize: 10,
+};
 const JOIN = { eventId: 21, name: 'Padel', joined: true };
+
+/** Team members as the server sorts them (name, surname, user ID); the client keeps that order. */
+const ZOE = { userId: 30, login: 'zoe.w', name: 'Zoe', surname: 'Wright', inEvent: true };
+const ADAM = { userId: 31, login: 'adam.b', name: 'Adam', surname: 'Brown', inEvent: false };
+const HOST_MEMBER = { userId: 1, login: 'peter.h', name: 'Peter', surname: 'Hall', inEvent: true };
+const GUEST_MEMBER = { userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', inEvent: true };
+const DRAW = {
+  id: 12,
+  drawnAt: '2026-12-05T18:04:05Z',
+  teams: [
+    { team: 'A', members: [GUEST_MEMBER] },
+    { team: 'B', members: [HOST_MEMBER] },
+  ],
+};
+const MATCH_PAGE = { ...PAGE, ...MATCH_RECORD, teamSize: 2, latestDraw: DRAW };
 
 const ENVELOPE = { error: { code: 'not_found', message: 'Not found.', requestId: 'req-4' } };
 const noContent = (): Response => new Response(null, { status: 204 });
@@ -53,7 +90,7 @@ const ENDPOINTS: Endpoint[] = [
     run: () => createEvent(ROOM_ID, DRAFT),
     method: 'POST',
     url: '/api/v1/rooms/3/events',
-    body: DRAFT,
+    body: DRAFT_FIELDS,
     success: () => jsonResponse(201, RECORD),
     wrongBody: () => jsonResponse(201, { id: 21 }),
   },
@@ -103,6 +140,15 @@ const ENDPOINTS: Endpoint[] = [
     url: '/api/v1/rooms/3/events/21/participants/7',
     success: noContent,
   },
+  {
+    label: 'drawTeams',
+    run: () => drawTeams(ROOM_ID, EVENT_ID, [7, 1]),
+    method: 'POST',
+    url: '/api/v1/rooms/3/events/21/draws',
+    body: { userIds: [7, 1] },
+    success: () => jsonResponse(201, DRAW),
+    wrongBody: () => jsonResponse(201, { id: 12 }),
+  },
 ];
 
 const NO_CONTENT_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.wrongBody === undefined);
@@ -110,7 +156,7 @@ const DECODED_ENDPOINTS = ENDPOINTS.flatMap((endpoint) =>
   endpoint.wrongBody === undefined ? [] : [{ label: endpoint.label, run: endpoint.run, wrongBody: endpoint.wrongBody }],
 );
 
-describe('events API: request shape (EV1-EV8)', () => {
+describe('events API: request shape (EV1-EV9)', () => {
   it.each(ENDPOINTS)('$label sends $method to $url with the body the spec asks for', async (endpoint) => {
     const fetchMock = stubFetch(() => Promise.resolve(endpoint.success()));
     await endpoint.run();
@@ -176,16 +222,44 @@ describe('listEvents (EV2)', () => {
     await expect(listEvents(ROOM_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
   });
 
+  it('returns the type and the team size of each event: a football match, and null and null for no type', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { events: [EVENT, MATCH] })));
+    await expect(listEvents(ROOM_ID)).resolves.toEqual({ ok: true, data: [EVENT, MATCH] });
+  });
+
   it('rejects a body without the events array', async () => {
     stubFetch(() => Promise.resolve(jsonResponse(200, { items: [] })));
     await expect(listEvents(ROOM_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
   });
 });
 
+const sentBody = (fetchMock: ReturnType<typeof stubFetch>): unknown => fetchMock.mock.calls[0]?.[1]?.body;
+
 describe('createEvent (EV1)', () => {
   it('returns the new event with its room', async () => {
     stubFetch(() => Promise.resolve(jsonResponse(201, RECORD)));
     await expect(createEvent(ROOM_ID, DRAFT)).resolves.toEqual({ ok: true, data: RECORD });
+  });
+
+  it('sends today\'s body, byte for byte, for an event with no type: no type and no team size', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(201, RECORD)));
+    await createEvent(ROOM_ID, DRAFT);
+    expect(sentBody(fetchMock)).toBe('{"name":"Padel","startsAt":"2026-12-07T14:30:00Z","maximumUsers":4}');
+  });
+
+  it('sends no team size for an event with no type, even when the input object carries one', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(201, RECORD)));
+    const carried = { ...DRAFT_FIELDS, type: null, teamSize: 4 };
+    await createEvent(ROOM_ID, carried);
+    expect(sentBody(fetchMock)).toBe('{"name":"Padel","startsAt":"2026-12-07T14:30:00Z","maximumUsers":4}');
+  });
+
+  it('sends the type and the team size of a football match (REQ-T015, REQ-T058)', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(201, MATCH_RECORD)));
+    await expect(createEvent(ROOM_ID, MATCH_DRAFT)).resolves.toEqual({ ok: true, data: MATCH_RECORD });
+    expect(sentBody(fetchMock)).toBe(
+      '{"name":"Five a side","startsAt":"2026-12-07T14:30:00Z","maximumUsers":12,"type":"football_match","teamSize":10}',
+    );
   });
 
   it.each([
@@ -236,6 +310,120 @@ describe('getEvent (EV3)', () => {
   });
 });
 
+describe('getEvent (EV3): the latest draw (REQ-T029, REQ-T030, REQ-T052)', () => {
+  it('returns latestDraw null for an event with no type', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, PAGE)));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({ ok: true, data: { type: null, latestDraw: null } });
+  });
+
+  it('returns latestDraw null for a football match with no draw', async () => {
+    const page = { ...MATCH_PAGE, latestDraw: null };
+    stubFetch(() => Promise.resolve(jsonResponse(200, page)));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({ ok: true, data: page });
+  });
+
+  it('returns the draw with team A then team B, and the members in the order the server sent them', async () => {
+    const draw = {
+      ...DRAW,
+      teams: [
+        { team: 'A', members: [ZOE, GUEST_MEMBER] },
+        { team: 'B', members: [ADAM, HOST_MEMBER] },
+      ],
+    };
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...MATCH_PAGE, teamSize: 4, latestDraw: draw })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({ ok: true, data: { teamSize: 4, latestDraw: draw } });
+  });
+
+  it('accepts a team with no members, which happens when every member account was deleted', async () => {
+    const draw = { ...DRAW, teams: [{ team: 'A', members: [] }, DRAW.teams[1]] };
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...MATCH_PAGE, latestDraw: draw })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({ ok: true, data: { latestDraw: draw } });
+  });
+
+  it('accepts a draw time to the second, which is not a whole minute', async () => {
+    const draw = { ...DRAW, drawnAt: '2026-12-05T18:04:59Z' };
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...MATCH_PAGE, latestDraw: draw })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({ ok: true, data: { latestDraw: draw } });
+  });
+
+  const teamA = DRAW.teams[0];
+  const teamB = DRAW.teams[1];
+  it.each([
+    ['no latestDraw key', { latestDraw: undefined }],
+    ['a draw on an event with no type', { ...NO_TYPE, latestDraw: DRAW }],
+    ['a draw that is not an object', { latestDraw: 'none' }],
+    ['a draw with id 0', { latestDraw: { ...DRAW, id: 0 } }],
+    ['a draw time with fractions of a second', { latestDraw: { ...DRAW, drawnAt: '2026-12-05T18:04:05.123Z' } }],
+    ['a draw time with an offset instead of Z', { latestDraw: { ...DRAW, drawnAt: '2026-12-05T19:04:05+01:00' } }],
+    ['a draw time that is not a timestamp', { latestDraw: { ...DRAW, drawnAt: 'soon' } }],
+    ['a draw time that is not a real date', { latestDraw: { ...DRAW, drawnAt: '2026-13-05T18:04:05Z' } }],
+    ['teams B then A', { latestDraw: { ...DRAW, teams: [teamB, teamA] } }],
+    ['one team only', { latestDraw: { ...DRAW, teams: [teamA] } }],
+    ['three teams', { latestDraw: { ...DRAW, teams: [teamA, teamB, teamB] } }],
+    ['no team list', { latestDraw: { ...DRAW, teams: undefined } }],
+    ['a team that is not an object', { latestDraw: { ...DRAW, teams: [teamA, 'B'] } }],
+    ['a team with no member list', { latestDraw: { ...DRAW, teams: [teamA, { team: 'B' }] } }],
+    ['a member that is not an object', { latestDraw: { ...DRAW, teams: [teamA, { team: 'B', members: [7] }] } }],
+    [
+      'a member with no inEvent flag',
+      { latestDraw: { ...DRAW, teams: [teamA, { team: 'B', members: [{ ...HOST_MEMBER, inEvent: undefined }] }] } },
+    ],
+    [
+      'a member whose inEvent is not a boolean',
+      { latestDraw: { ...DRAW, teams: [teamA, { team: 'B', members: [{ ...HOST_MEMBER, inEvent: 'yes' }] }] } },
+    ],
+    [
+      'a member with no login',
+      { latestDraw: { ...DRAW, teams: [teamA, { team: 'B', members: [{ ...HOST_MEMBER, login: undefined }] }] } },
+    ],
+  ])('rejects a football match page with %s', async (_name, change) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...MATCH_PAGE, ...change })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({
+      ok: false,
+      error: { kind: 'invalid_response', status: 200 },
+    });
+  });
+});
+
+describe('event type and team size in every answer (REQ-T014, REQ-T050, REQ-T058)', () => {
+  const ANSWERS = [
+    { label: 'listEvents', run: () => listEvents(ROOM_ID), answer: (event: object) => ({ events: [event] }) },
+    { label: 'createEvent', run: () => createEvent(ROOM_ID, DRAFT), answer: (event: object) => ({ ...event, roomId: 3 }) },
+    {
+      label: 'updateEvent',
+      run: () => updateEvent(ROOM_ID, EVENT_ID, { name: 'Padel' }),
+      answer: (event: object) => ({ ...event, roomId: 3 }),
+    },
+    { label: 'getEvent', run: () => getEvent(ROOM_ID, EVENT_ID), answer: (event: object) => ({ ...PAGE, ...event }) },
+  ];
+
+  it.each(ANSWERS)('$label accepts a football match with its team size', async ({ run, answer }) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, answer(MATCH))));
+    await expect(run()).resolves.toMatchObject({ ok: true });
+  });
+
+  it.each(ANSWERS)('$label refuses an event without the type key', async ({ run, answer }) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, answer({ ...EVENT, type: undefined }))));
+    await expect(run()).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
+  });
+
+  it.each([
+    ['no teamSize key', { ...EVENT, teamSize: undefined }],
+    ['an unknown type', { ...MATCH, type: 'basketball' }],
+    ['a type that is a number', { ...MATCH, type: 5 }],
+    ['a football match with team size null', { ...MATCH, teamSize: null }],
+    ['an event with no type and a team size', { ...EVENT, teamSize: 4 }],
+    ['an odd team size', { ...MATCH, teamSize: 3 }],
+    ['a team size of 0', { ...MATCH, teamSize: 0 }],
+    ['a negative team size', { ...MATCH, teamSize: -2 }],
+    ['a team size that is not a whole number', { ...MATCH, teamSize: 2.5 }],
+    ['a team size that is a string', { ...MATCH, teamSize: '4' }],
+  ])('refuses an event with %s', async (_name, event) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { events: [event] })));
+    await expect(listEvents(ROOM_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
+  });
+});
+
 describe('updateEvent (EV4)', () => {
   it('sends only the field it is given', async () => {
     const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(200, RECORD)));
@@ -243,6 +431,22 @@ describe('updateEvent (EV4)', () => {
     const [, init] = fetchMock.mock.calls[0] ?? [];
     const sent: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
     expect(sent).toEqual({ name: 'Padel night' });
+  });
+
+  it('sends the team size of a football match (REQ-T019)', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(200, MATCH_RECORD)));
+    await expect(updateEvent(ROOM_ID, EVENT_ID, { maximumUsers: 8, teamSize: 6 })).resolves.toEqual({
+      ok: true,
+      data: MATCH_RECORD,
+    });
+    expect(sentBody(fetchMock)).toBe('{"maximumUsers":8,"teamSize":6}');
+  });
+
+  it('never sends a type, because EV4 refuses any type key (REQ-T051)', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(200, RECORD)));
+    // @ts-expect-error The change input has no type: the type of an event cannot be changed (REQ-T011, REQ-T051).
+    await updateEvent(ROOM_ID, EVENT_ID, { name: 'Padel night', type: 'football_match' });
+    expect(sentBody(fetchMock)).toBe('{"name":"Padel night"}');
   });
 
   it.each([
@@ -296,5 +500,35 @@ describe('leave, remove and delete refusals', () => {
   ])('$label maps $code (HTTP $status) to an api error', async ({ run, code, status }) => {
     stubFetch(() => Promise.resolve(jsonResponse(status, { error: { code, message: 'Refused.', requestId: 'r4' } })));
     await expect(run()).resolves.toMatchObject({ ok: false, error: { kind: 'api', status, code } });
+  });
+});
+
+describe('drawTeams (EV9)', () => {
+  it('sends the user IDs in the order given and returns the draw (HTTP 201)', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(201, DRAW)));
+    await expect(drawTeams(ROOM_ID, EVENT_ID, [7, 1])).resolves.toEqual({ ok: true, data: DRAW });
+    expect(sentBody(fetchMock)).toBe('{"userIds":[7,1]}');
+  });
+
+  it('rejects a 201 body that is not a draw', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(201, { ...DRAW, teams: [DRAW.teams[0]] })));
+    await expect(drawTeams(ROOM_ID, EVENT_ID, [7, 1])).resolves.toEqual({
+      ok: false,
+      error: { kind: 'invalid_response', status: 201 },
+    });
+  });
+
+  it.each([
+    ['not_football_match', 409],
+    ['selected_not_participant', 409],
+    ['validation_failed', 400],
+    ['not_creator', 403],
+    ['not_found', 404],
+  ])('maps %s (HTTP %i) to an api error with its code', async (code, status) => {
+    stubFetch(() => Promise.resolve(jsonResponse(status, { error: { code, message: 'Refused.', requestId: 'r5' } })));
+    await expect(drawTeams(ROOM_ID, EVENT_ID, [7, 1])).resolves.toMatchObject({
+      ok: false,
+      error: { kind: 'api', status, code },
+    });
   });
 });

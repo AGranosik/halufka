@@ -1,8 +1,9 @@
 import { ApiRequestError } from '../api/client';
 
 /**
- * What went wrong with an events request, for the screen to show (section 7.2a codes). A 401 is
- * `session`: the session guard takes the user to the login page. The texts are the screens' job.
+ * What went wrong with an events request, for the screen to show (section 7.2a codes, and the
+ * draw codes of event-types section 7.2). A 401 is `session`: the session guard takes the user to
+ * the login page. The texts are the screens' job.
  */
 export type EventFailure =
   | 'session'
@@ -14,6 +15,10 @@ export type EventFailure =
   | 'event_full'
   | 'event_passed'
   | 'max_below_participants'
+  /** A draw on an event with no type (REQ-T054). */
+  | 'not_football_match'
+  /** A draw that selects someone who is no longer a current participant (REQ-T021). */
+  | 'selected_not_participant'
   | 'origin'
   | 'network'
   | 'server';
@@ -29,6 +34,8 @@ const CODES = new Map<string, EventFailure>([
   ['event_full', 'event_full'],
   ['event_passed', 'event_passed'],
   ['max_below_participants', 'max_below_participants'],
+  ['not_football_match', 'not_football_match'],
+  ['selected_not_participant', 'selected_not_participant'],
   ['origin_forbidden', 'origin'],
 ]);
 

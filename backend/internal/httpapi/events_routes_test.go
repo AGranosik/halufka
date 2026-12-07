@@ -21,22 +21,29 @@ import (
 // each call is recorded, so that a test checks the path values that reached the action.
 // Like the service, a write refused for its membership or its creator check returns err
 // before it reads the body (REQ-E076); bodyRead records whether a write read its body.
+// football makes every returned event a football match, and draw is the latest draw that
+// the page returns. createIn, editIn and drawIn keep the last input that a write read.
 type fakeEvents struct {
 	err           error
 	joined        bool
 	viewerRemoved bool
+	football      bool
+	draw          *events.Draw
 	calls         []string
 	bodyRead      bool
+	createIn      events.CreateInput
+	editIn        events.EditInput
+	drawIn        events.DrawInput
 }
 
 func (f *fakeEvents) record(format string, args ...any) {
 	f.calls = append(f.calls, fmt.Sprintf(format, args...))
 }
 
-// gatedBeforeBody reports whether err is a membership or creator refusal, which the service
-// gives before it reads the body.
+// gatedBeforeBody reports whether err is a membership, creator or type refusal, which the
+// service gives before it reads the body (REQ-E076, REQ-T055).
 func gatedBeforeBody(err error) bool {
-	return errors.Is(err, events.ErrNotFound) || errors.Is(err, events.ErrNotCreator)
+	return errors.Is(err, events.ErrNotFound) || errors.Is(err, events.ErrNotCreator) || errors.Is(err, events.ErrNotFootballMatch)
 }
 
 // sampleEvent is the event that the fake returns.
@@ -44,6 +51,29 @@ func sampleEvent() events.Event {
 	return events.Event{
 		ID: 7, RoomID: 5, Name: "Party", MaximumUsers: 4, ParticipantCount: 1,
 		StartsAt: time.Date(2026, 12, 7, 14, 30, 0, 0, time.FixedZone("CET", 3600)),
+	}
+}
+
+// event is the event that the fake returns: sampleEvent, as a football match with team size
+// 4 when football is set.
+func (f *fakeEvents) event() events.Event {
+	e := sampleEvent()
+	if f.football {
+		e.Type, e.TeamSize = events.TypeFootballMatch, 4
+	}
+	return e
+}
+
+// sampleDraw is a draw of the fake: drawn at a time with a fraction of a second and an
+// offset, team A with two members and team B with none.
+func sampleDraw() *events.Draw {
+	return &events.Draw{
+		ID:      12,
+		DrawnAt: time.Date(2026, 12, 7, 15, 4, 5, 987654321, time.FixedZone("CET", 3600)),
+		TeamA: []events.DrawMember{
+			{UserID: 2, Login: loginUser, Name: "Anna", Surname: "Kovacs", InEvent: true},
+			{UserID: 9, Login: "bob_01", Name: "Bob", Surname: "Lee", InEvent: false},
+		},
 	}
 }
 
@@ -56,11 +86,12 @@ func (f *fakeEvents) CreateFrom(_ context.Context, userID, roomID int64, read fu
 	if err != nil {
 		return events.Event{}, err
 	}
+	f.createIn = in
 	f.record("create user=%d room=%d name=%s", userID, roomID, in.Name)
 	if f.err != nil {
 		return events.Event{}, f.err
 	}
-	return sampleEvent(), nil
+	return f.event(), nil
 }
 
 func (f *fakeEvents) List(_ context.Context, userID, roomID int64) ([]events.Event, error) {
@@ -68,7 +99,7 @@ func (f *fakeEvents) List(_ context.Context, userID, roomID int64) ([]events.Eve
 	if f.err != nil {
 		return nil, f.err
 	}
-	return []events.Event{sampleEvent()}, nil
+	return []events.Event{f.event()}, nil
 }
 
 func (f *fakeEvents) Page(_ context.Context, userID, roomID, eventID int64) (events.EventPage, error) {
@@ -77,8 +108,9 @@ func (f *fakeEvents) Page(_ context.Context, userID, roomID, eventID int64) (eve
 		return events.EventPage{}, f.err
 	}
 	return events.EventPage{
-		Event: sampleEvent(), IsCreator: true, IsParticipant: true, ViewerRemoved: f.viewerRemoved,
+		Event: f.event(), IsCreator: true, IsParticipant: true, ViewerRemoved: f.viewerRemoved,
 		Participants: []events.Participant{{UserID: userID, Login: loginUser, Name: "Anna", Surname: "Kovacs", Role: events.RoleCreator}},
+		LatestDraw:   f.draw,
 	}, nil
 }
 
@@ -87,14 +119,16 @@ func (f *fakeEvents) EditFrom(_ context.Context, userID, roomID, eventID int64, 
 		return events.Event{}, f.err
 	}
 	f.bodyRead = true
-	if _, err := read(); err != nil {
+	in, err := read()
+	if err != nil {
 		return events.Event{}, err
 	}
+	f.editIn = in
 	f.record("edit user=%d room=%d event=%d", userID, roomID, eventID)
 	if f.err != nil {
 		return events.Event{}, f.err
 	}
-	return sampleEvent(), nil
+	return f.event(), nil
 }
 
 func (f *fakeEvents) Delete(_ context.Context, userID, roomID, eventID int64) error {
@@ -118,6 +152,23 @@ func (f *fakeEvents) Leave(_ context.Context, userID, roomID, eventID int64) err
 func (f *fakeEvents) Remove(_ context.Context, userID, roomID, eventID, targetUserID int64) error {
 	f.record("remove user=%d room=%d event=%d target=%d", userID, roomID, eventID, targetUserID)
 	return f.err
+}
+
+func (f *fakeEvents) DrawFrom(_ context.Context, userID, roomID, eventID int64, read func() (events.DrawInput, error)) (events.Draw, error) {
+	if gatedBeforeBody(f.err) {
+		return events.Draw{}, f.err
+	}
+	f.bodyRead = true
+	in, err := read()
+	if err != nil {
+		return events.Draw{}, err
+	}
+	f.drawIn = in
+	f.record("draw user=%d room=%d event=%d users=%v", userID, roomID, eventID, in.UserIDs)
+	if f.err != nil {
+		return events.Draw{}, f.err
+	}
+	return *sampleDraw(), nil
 }
 
 var _ eventActions = (*fakeEvents)(nil)
@@ -169,6 +220,10 @@ func eventErrorFor(code string) error {
 		return events.ErrCannotRemoveCreator
 	case "max_below_participants":
 		return events.ErrMaxBelowParticipants
+	case "not_football_match":
+		return events.ErrNotFootballMatch
+	case "selected_not_participant":
+		return events.ErrSelectedNotParticipant
 	case "validation_failed":
 		return events.ErrValidation
 	}
@@ -211,7 +266,7 @@ func TestEventRoutesStatusesAndBodies(t *testing.T) {
 		{name: "a non-integer room is validation_failed", method: http.MethodPost, target: "/api/v1/rooms/abc/events",
 			body: `{}`, status: http.StatusBadRequest, code: "validation_failed"},
 		{name: "list answers 200 with the events", method: http.MethodGet, target: room, status: http.StatusOK,
-			contain: `{"events":[{"id":7,"name":"Party","startsAt":"2026-12-07T13:30:00Z","maximumUsers":4,"participantCount":1}]}`,
+			contain: `{"events":[{"id":7,"name":"Party","startsAt":"2026-12-07T13:30:00Z","maximumUsers":4,"participantCount":1,"type":null,"teamSize":null}]}`,
 			calls:   []string{"list user=2 room=5"}},
 		{name: "list by a non-member is not_found", method: http.MethodGet, target: room, fail: "not_found", status: http.StatusNotFound, code: "not_found"},
 		{name: "the page answers 200 with the flags and the participants", method: http.MethodGet, target: event, status: http.StatusOK,
@@ -310,6 +365,16 @@ func TestEventWritesReadTheBodyOnlyAfterTheChecks(t *testing.T) {
 			body: `{"maximumUsers":"1"}`, status: http.StatusBadRequest, bodyRead: true},
 		{name: "a creator's edit of a body over the cap is refused after the read", method: http.MethodPatch, target: event,
 			body: `{"name":"` + strings.Repeat("x", maxEventBody) + `"}`, status: http.StatusBadRequest, bodyRead: true},
+		{name: "a non-creator's draw does not read the body (REQ-T055)", method: http.MethodPost, target: event + "/draws",
+			body: `{"userIds":"x"}`, fail: "not_creator", status: http.StatusForbidden},
+		{name: "a draw on an event with no type does not read the body (REQ-T055)", method: http.MethodPost, target: event + "/draws",
+			body: `{"userIds":"x"}`, fail: "not_football_match", status: http.StatusConflict},
+		{name: "a creator's draw reads the body", method: http.MethodPost, target: event + "/draws",
+			body: `{"userIds":"x"}`, status: http.StatusBadRequest, bodyRead: true},
+		{name: "a creator's edit that sends a type reads the body and is refused (REQ-T051)", method: http.MethodPatch, target: event,
+			body: `{"type":"football_match"}`, status: http.StatusBadRequest, bodyRead: true},
+		{name: "a non-creator's edit that sends a type does not read the body", method: http.MethodPatch, target: event,
+			body: `{"type":"football_match"}`, fail: "not_creator", status: http.StatusForbidden},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -351,6 +416,9 @@ func TestEventRoutesCheckTheSessionAndTheOriginFirst(t *testing.T) {
 		{name: "a create from another origin is 403 before the session", method: http.MethodPost, target: "/api/v1/rooms/5/events", origin: "https://evil.test", status: http.StatusForbidden, code: "origin_forbidden"},
 		{name: "a join without a session is 401", method: http.MethodPost, target: "/api/v1/rooms/5/events/7/join", origin: testOrigin, status: http.StatusUnauthorized, code: "unauthenticated"},
 		{name: "a remove from another origin is 403", method: http.MethodDelete, target: "/api/v1/rooms/5/events/7/participants/9", origin: "https://evil.test", status: http.StatusForbidden, code: "origin_forbidden"},
+		{name: "a draw from another origin is 403 before the session (REQ-T055)", method: http.MethodPost, target: "/api/v1/rooms/5/events/7/draws", origin: "https://evil.test", status: http.StatusForbidden, code: "origin_forbidden"},
+		{name: "a draw without an origin is 403 (REQ-T055)", method: http.MethodPost, target: "/api/v1/rooms/5/events/7/draws", status: http.StatusForbidden, code: "origin_forbidden"},
+		{name: "a draw without a session is 401 (REQ-T055)", method: http.MethodPost, target: "/api/v1/rooms/5/events/7/draws", origin: testOrigin, status: http.StatusUnauthorized, code: "unauthenticated"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

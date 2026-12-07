@@ -19,10 +19,13 @@ const EVENT: EventPage = {
   startsAt: '2026-12-07T14:30:00Z',
   maximumUsers: 4,
   participantCount: 1,
+  type: null,
+  teamSize: null,
   isCreator: true,
   isParticipant: true,
   viewerRemoved: false,
   participants: [],
+  latestDraw: null,
 };
 
 function makeWrapper(entry: string, client = createQueryClient()) {

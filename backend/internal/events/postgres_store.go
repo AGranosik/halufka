@@ -12,8 +12,9 @@ import (
 )
 
 // PostgresStore is the Store of the event services. It keeps events and participations
-// in the tables of migrations 0011 and 0012, and reads rooms and accounts in the tables
-// of the rooms and auth features.
+// in the tables of migrations 0011 and 0012, the type and the team size of an event in the
+// columns of 0013 and 0014, and the team draws in the tables of 0015 and 0016. It reads rooms
+// and accounts in the tables of the rooms and auth features.
 type PostgresStore struct {
 	pool *pgxpool.Pool
 }
@@ -77,16 +78,17 @@ WHERE m.room_id = $1 AND m.user_id = $2
 FOR SHARE OF m`
 
 	eventSQL = `
-SELECT e.id, e.room_id, e.name, e.starts_at, e.maximum_users,
+SELECT e.id, e.room_id, e.name, e.starts_at, e.maximum_users, e.type, e.team_size,
        (SELECT count(*)
         FROM event_participations p
         WHERE p.event_id = e.id AND ` + countedCond + `)
 FROM events e
 WHERE e.id = $2 AND e.room_id = $1 AND e.deleted_at IS NULL`
 
-	// lockEventSQL takes the event row lock (REQ-E080). The seat count is read separately.
+	// lockEventSQL takes the event row lock (REQ-E080). The seat count is read separately. A
+	// draw reads the team size here, under the lock (REQ-T056).
 	lockEventSQL = `
-SELECT id, room_id, name, starts_at, maximum_users
+SELECT id, room_id, name, starts_at, maximum_users, type, team_size
 FROM events
 WHERE id = $2 AND room_id = $1 AND deleted_at IS NULL
 FOR UPDATE`
@@ -128,7 +130,7 @@ ORDER BY CASE WHEN p.role = 'creator' THEN 0 ELSE 1 END, p.joined_at, u.id`
 
 	// eventsOfRoomSQL is the order of REQ-E040: time, then ID. Deleted events are hidden (REQ-E038).
 	eventsOfRoomSQL = `
-SELECT e.id, e.room_id, e.name, e.starts_at, e.maximum_users,
+SELECT e.id, e.room_id, e.name, e.starts_at, e.maximum_users, e.type, e.team_size,
        (SELECT count(*)
         FROM event_participations p
         WHERE p.event_id = e.id AND ` + countedCond + `)
@@ -137,16 +139,17 @@ WHERE e.room_id = $1 AND e.deleted_at IS NULL
 ORDER BY e.starts_at, e.id`
 
 	insertEventSQL = `
-INSERT INTO events (room_id, name, starts_at, maximum_users, created_at)
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO events (room_id, name, starts_at, maximum_users, created_at, type, team_size)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING id`
 
 	insertParticipationSQL = `
 INSERT INTO event_participations (event_id, user_id, role, joined_at)
 VALUES ($1, $2, $3, $4)`
 
+	// updateEventSQL never writes the type (REQ-T011).
 	updateEventSQL = `
-UPDATE events SET name = $2, starts_at = $3, maximum_users = $4
+UPDATE events SET name = $2, starts_at = $3, maximum_users = $4, team_size = $5
 WHERE id = $1 AND deleted_at IS NULL`
 
 	// endParticipationSQL ends the counted participation (REQ-E024, REQ-E026).
@@ -176,6 +179,50 @@ WHERE p.event_id = $1 AND p.ended_at IS NULL
 	hideEventSQL = `
 UPDATE events SET deleted_at = $2
 WHERE id = $1 AND deleted_at IS NULL`
+
+	insertDrawSQL = `
+INSERT INTO event_team_draws (event_id, drawn_by_user_id, drawn_at)
+VALUES ($1, $2, $3)
+RETURNING id`
+
+	// insertDrawMembersSQL stores one row per user, with the team of the same index.
+	insertDrawMembersSQL = `
+INSERT INTO event_team_draw_members (draw_id, user_id, team)
+SELECT $1, m.user_id, m.team
+FROM unnest($2::bigint[], $3::text[]) AS m(user_id, team)`
+
+	// latestDrawIDSQL is the latest draw of REQ-T029: the highest ID, not the latest drawn_at.
+	latestDrawIDSQL = `
+SELECT id
+FROM event_team_draws
+WHERE event_id = $1
+ORDER BY id DESC
+LIMIT 1`
+
+	drawSQL = `
+SELECT id, event_id, drawn_at
+FROM event_team_draws
+WHERE id = $1`
+
+	// drawMembersSQL lists the members of a draw whose account is not soft-deleted (REQ-T030),
+	// each with whether it is a counted participation of the event now (REQ-E081). The order is
+	// REQ-T032: the team, then name and surname in their column collation, then the user ID.
+	drawMembersSQL = `
+SELECT m.team, u.id, u.login, u.name, u.surname,
+       EXISTS (SELECT 1
+               FROM event_participations p
+               JOIN events e ON e.id = p.event_id
+               WHERE p.event_id = $2 AND p.user_id = m.user_id AND ` + countedCond + `)
+FROM event_team_draw_members m
+JOIN users u ON u.id = m.user_id
+WHERE m.draw_id = $1 AND u.status = 'active'
+ORDER BY m.team, u.name, u.surname, u.id`
+)
+
+// The team values of event_team_draw_members (REQ-T027).
+const (
+	teamA = "A"
+	teamB = "B"
 )
 
 // pgTx is the transaction of PostgresStore. It is valid only inside InTx.
@@ -191,25 +238,64 @@ func (t pgTx) ActiveMember(ctx context.Context, roomID, userID int64) error {
 	return readError("reading membership", err)
 }
 
+// eventKind is the type and the team size of an event row, as they are scanned: both are null
+// for an event with no type (REQ-T014, REQ-T017).
+type eventKind struct {
+	eventType *string
+	teamSize  *int
+}
+
+// set copies the kind into e: the empty type and team size 0 stand for null.
+func (k eventKind) set(e *Event) {
+	e.Type, e.TeamSize = TypeNone, 0
+	if k.eventType != nil {
+		e.Type = EventType(*k.eventType)
+	}
+	if k.teamSize != nil {
+		e.TeamSize = *k.teamSize
+	}
+}
+
+// nullType and nullTeamSize are the column values of a type and a team size: null for the
+// empty type and for team size 0.
+func nullType(t EventType) *string {
+	if t == TypeNone {
+		return nil
+	}
+	s := string(t)
+	return &s
+}
+
+func nullTeamSize(n int) *int {
+	if n == 0 {
+		return nil
+	}
+	return &n
+}
+
 func (t pgTx) Event(ctx context.Context, roomID, eventID int64) (Event, error) {
 	var e Event
+	var k eventKind
 	err := t.tx.QueryRow(ctx, eventSQL, roomID, eventID).
-		Scan(&e.ID, &e.RoomID, &e.Name, &e.StartsAt, &e.MaximumUsers, &e.ParticipantCount)
+		Scan(&e.ID, &e.RoomID, &e.Name, &e.StartsAt, &e.MaximumUsers, &k.eventType, &k.teamSize, &e.ParticipantCount)
 	if err != nil {
 		return Event{}, readError("reading event", err)
 	}
 	e.StartsAt = e.StartsAt.UTC()
+	k.set(&e)
 	return e, nil
 }
 
 func (t pgTx) LockEvent(ctx context.Context, roomID, eventID int64) (Event, error) {
 	var e Event
+	var k eventKind
 	err := t.tx.QueryRow(ctx, lockEventSQL, roomID, eventID).
-		Scan(&e.ID, &e.RoomID, &e.Name, &e.StartsAt, &e.MaximumUsers)
+		Scan(&e.ID, &e.RoomID, &e.Name, &e.StartsAt, &e.MaximumUsers, &k.eventType, &k.teamSize)
 	if err != nil {
 		return Event{}, readError("locking event", err)
 	}
 	e.StartsAt = e.StartsAt.UTC()
+	k.set(&e)
 	return e, nil
 }
 
@@ -281,10 +367,12 @@ func (t pgTx) Events(ctx context.Context, roomID int64) ([]Event, error) {
 	out := []Event{}
 	for rows.Next() {
 		var e Event
-		if err := rows.Scan(&e.ID, &e.RoomID, &e.Name, &e.StartsAt, &e.MaximumUsers, &e.ParticipantCount); err != nil {
+		var k eventKind
+		if err := rows.Scan(&e.ID, &e.RoomID, &e.Name, &e.StartsAt, &e.MaximumUsers, &k.eventType, &k.teamSize, &e.ParticipantCount); err != nil {
 			return nil, fmt.Errorf("scanning event: %w", err)
 		}
 		e.StartsAt = e.StartsAt.UTC()
+		k.set(&e)
 		out = append(out, e)
 	}
 	if err := rows.Err(); err != nil {
@@ -295,7 +383,8 @@ func (t pgTx) Events(ctx context.Context, roomID int64) ([]Event, error) {
 
 func (t pgTx) InsertEvent(ctx context.Context, in NewEvent) (int64, error) {
 	var id int64
-	err := t.tx.QueryRow(ctx, insertEventSQL, in.RoomID, in.Name, in.StartsAt, in.MaximumUsers, in.CreatedAt).Scan(&id)
+	err := t.tx.QueryRow(ctx, insertEventSQL, in.RoomID, in.Name, in.StartsAt, in.MaximumUsers, in.CreatedAt,
+		nullType(in.Type), nullTeamSize(in.TeamSize)).Scan(&id)
 	if err != nil {
 		return 0, fmt.Errorf("inserting event: %w", err)
 	}
@@ -311,7 +400,7 @@ func (t pgTx) InsertParticipation(ctx context.Context, p Participation) error {
 }
 
 func (t pgTx) UpdateEvent(ctx context.Context, e Event) error {
-	tag, err := t.tx.Exec(ctx, updateEventSQL, e.ID, e.Name, e.StartsAt, e.MaximumUsers)
+	tag, err := t.tx.Exec(ctx, updateEventSQL, e.ID, e.Name, e.StartsAt, e.MaximumUsers, nullTeamSize(e.TeamSize))
 	return affectedOrNotFound("updating event", tag, err)
 }
 
@@ -337,6 +426,69 @@ func (t pgTx) EndOpenParticipations(ctx context.Context, eventID int64, at time.
 func (t pgTx) HideEvent(ctx context.Context, eventID int64, at time.Time) error {
 	tag, err := t.tx.Exec(ctx, hideEventSQL, eventID, at)
 	return affectedOrNotFound("hiding event", tag, err)
+}
+
+func (t pgTx) InsertDraw(ctx context.Context, in NewDraw) (int64, error) {
+	var id int64
+	if err := t.tx.QueryRow(ctx, insertDrawSQL, in.EventID, in.DrawnBy, in.DrawnAt).Scan(&id); err != nil {
+		return 0, fmt.Errorf("inserting draw: %w", err)
+	}
+	users := make([]int64, 0, len(in.TeamA)+len(in.TeamB))
+	teams := make([]string, 0, cap(users))
+	for _, u := range in.TeamA {
+		users, teams = append(users, u), append(teams, teamA)
+	}
+	for _, u := range in.TeamB {
+		users, teams = append(users, u), append(teams, teamB)
+	}
+	if _, err := t.tx.Exec(ctx, insertDrawMembersSQL, id, users, teams); err != nil {
+		return 0, fmt.Errorf("inserting draw members: %w", err)
+	}
+	return id, nil
+}
+
+func (t pgTx) LatestDrawID(ctx context.Context, eventID int64) (int64, error) {
+	var id int64
+	err := t.tx.QueryRow(ctx, latestDrawIDSQL, eventID).Scan(&id)
+	if err != nil {
+		return 0, readError("reading latest draw", err)
+	}
+	return id, nil
+}
+
+func (t pgTx) Draw(ctx context.Context, drawID int64) (Draw, error) {
+	var d Draw
+	var eventID int64
+	err := t.tx.QueryRow(ctx, drawSQL, drawID).Scan(&d.ID, &eventID, &d.DrawnAt)
+	if err != nil {
+		return Draw{}, readError("reading draw", err)
+	}
+	d.DrawnAt = d.DrawnAt.UTC()
+	rows, err := t.tx.Query(ctx, drawMembersSQL, drawID, eventID)
+	if err != nil {
+		return Draw{}, fmt.Errorf("listing draw members: %w", err)
+	}
+	defer rows.Close()
+	d.TeamA, d.TeamB = []DrawMember{}, []DrawMember{}
+	for rows.Next() {
+		var m DrawMember
+		var team string
+		if err := rows.Scan(&team, &m.UserID, &m.Login, &m.Name, &m.Surname, &m.InEvent); err != nil {
+			return Draw{}, fmt.Errorf("scanning draw member: %w", err)
+		}
+		switch team {
+		case teamA:
+			d.TeamA = append(d.TeamA, m)
+		case teamB:
+			d.TeamB = append(d.TeamB, m)
+		default:
+			return Draw{}, fmt.Errorf("draw %d has a member in the unknown team %q", drawID, team)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return Draw{}, fmt.Errorf("listing draw members: %w", err)
+	}
+	return d, nil
 }
 
 // readError maps the result of a query to the store's errors: a query with no row is

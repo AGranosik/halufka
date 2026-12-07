@@ -5,8 +5,9 @@ import { Alert } from '../components/Alert';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useSessionUser } from '../session/useSessionUser';
-import type { EventPage, EventParticipant } from './api';
+import { FOOTBALL_MATCH, type EventPage, type EventParticipant } from './api';
 import { EVENTS_COPY } from './copy';
+import { DrawTeamsDialog } from './DrawTeamsDialog';
 import { EditEventDialog } from './EditEventDialog';
 import { DeleteEventDialog, LeaveEventDialog, RemoveParticipantDialog } from './EventConfirmDialogs';
 import { formatEventTime } from './eventForm';
@@ -17,6 +18,8 @@ import { failureOf } from './failures';
 import { ManageSection } from './ManageSection';
 import { ParticipantList } from './ParticipantList';
 import { SeatSection } from './SeatSection';
+import { halfOf } from './teamDraw';
+import { TeamsSection } from './TeamsSection';
 import { useDeleteEvent } from './useDeleteEvent';
 import { useJoinEvent } from './useJoinEvent';
 import { useLeaveEvent } from './useLeaveEvent';
@@ -24,10 +27,19 @@ import { useRemoveParticipant } from './useRemoveParticipant';
 import { useNow } from './useNow';
 import './events.css';
 
-type EventNotice = { kind: 'success' | 'info'; text: string };
+/**
+ * The one notice of the page (REQ-E071). It shows above the content, except "Teams drawn.", which
+ * shows at the top of the Teams section, where the focus comes back after the draw (REQ-T045, PSC-1).
+ */
+type EventNotice = { kind: 'success' | 'info'; text: string; place: 'top' | 'teams' };
 
 /** The dialog that is open, and the participant a removal is for. */
-type OpenDialog = { kind: 'leave' } | { kind: 'remove'; participant: EventParticipant } | { kind: 'delete' } | { kind: 'edit' };
+type OpenDialog =
+  | { kind: 'leave' }
+  | { kind: 'remove'; participant: EventParticipant }
+  | { kind: 'delete' }
+  | { kind: 'edit' }
+  | { kind: 'draw' };
 
 type EventDetailsProps = { roomId: number; roomName: string; event: EventPage };
 
@@ -35,13 +47,17 @@ function fullName(participant: EventParticipant): string {
   return `${participant.name} ${participant.surname}`;
 }
 
-/** The status line of the page: the creator, the time and the seats, then Joined, Full and Past as text. */
+/**
+ * The status line of the page: the creator, the type and team size of a football match (REQ-T042),
+ * the time and the seats, then Joined, Full and Past as text.
+ */
 function EventMeta({ event, passed }: { event: EventPage; passed: boolean }): ReactElement {
   const joined = event.isParticipant && !event.isCreator;
   const full = isFull(event);
   return (
     <p className="page-meta">
       {event.isCreator && <span className="badge badge--creator">{EVENTS_COPY.meta.creator}</span>}
+      {event.type === FOOTBALL_MATCH && <span>{EVENTS_COPY.meta.footballMatch(halfOf(event.teamSize))}</span>}
       <span>{formatEventTime(event.startsAt)}</span>
       <span>{EVENTS_COPY.room.seats(event.participantCount, event.maximumUsers)}</span>
       {(joined || full || passed) && (
@@ -66,7 +82,7 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
   const now = useNow();
   const location = useLocation();
   const [notice, setNotice] = useState<EventNotice | null>(() =>
-    readCreatedEvent(location.state) ? { kind: 'success', text: EVENTS_COPY.notice.created } : null,
+    readCreatedEvent(location.state) ? { kind: 'success', text: EVENTS_COPY.notice.created, place: 'top' } : null,
   );
   const [alert, setAlert] = useState<string | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
@@ -93,7 +109,7 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
   function onJoin(): void {
     join.mutate(undefined, {
       onSuccess: (joined) => {
-        setNotice(joined.joined ? { kind: 'success', text: EVENTS_COPY.notice.joined(joined.name) } : null);
+        setNotice(joined.joined ? { kind: 'success', text: EVENTS_COPY.notice.joined(joined.name), place: 'top' } : null);
       },
     });
   }
@@ -102,7 +118,7 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
     leave.mutate(undefined, {
       onSuccess: () => {
         setDialog(null);
-        setNotice({ kind: 'success', text: EVENTS_COPY.notice.left(event.name) });
+        setNotice({ kind: 'success', text: EVENTS_COPY.notice.left(event.name), place: 'top' });
       },
       onError: (error) => {
         if (failureOf(error) !== 'not_found') return;
@@ -116,12 +132,12 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
     remove.mutate(participant.userId, {
       onSuccess: () => {
         setDialog(null);
-        setNotice({ kind: 'success', text: EVENTS_COPY.notice.removed(fullName(participant)) });
+        setNotice({ kind: 'success', text: EVENTS_COPY.notice.removed(fullName(participant)), place: 'top' });
       },
       onError: (error) => {
         if (failureOf(error) !== 'not_found') return;
         setDialog(null);
-        setNotice({ kind: 'info', text: EVENTS_COPY.notice.memberGone });
+        setNotice({ kind: 'info', text: EVENTS_COPY.notice.memberGone, place: 'top' });
       },
     });
   }
@@ -146,7 +162,7 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
         </Link>
         <h1>{event.name}</h1>
         <EventMeta event={event} passed={passed} />
-        {notice !== null && <Notice kind={notice.kind}>{notice.text}</Notice>}
+        {notice?.place === 'top' && <Notice kind={notice.kind}>{notice.text}</Notice>}
         {alert !== null && <Alert>{alert}</Alert>}
         {event.isCreator ? (
           <ManageSection
@@ -179,6 +195,16 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
             onRemove={(participant, trigger) => openDialog({ kind: 'remove', participant }, trigger)}
           />
         </section>
+        {event.type === FOOTBALL_MATCH && (
+          <TeamsSection
+            latestDraw={event.latestDraw}
+            participants={event.participants}
+            viewerId={me.id}
+            canDraw={event.isCreator}
+            notice={notice?.place === 'teams' ? notice.text : null}
+            onDraw={(trigger) => openDialog({ kind: 'draw' }, trigger)}
+          />
+        )}
       </section>
       {dialog?.kind === 'leave' && (
         <LeaveEventDialog
@@ -218,7 +244,22 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
           onCancel={() => setDialog(null)}
           onSaved={() => {
             setDialog(null);
-            setNotice({ kind: 'success', text: EVENTS_COPY.notice.saved });
+            setNotice({ kind: 'success', text: EVENTS_COPY.notice.saved, place: 'top' });
+          }}
+        />
+      )}
+      {dialog?.kind === 'draw' && event.type === FOOTBALL_MATCH && (
+        <DrawTeamsDialog
+          roomId={roomId}
+          eventId={event.id}
+          teamSize={event.teamSize}
+          participants={event.participants}
+          viewerId={me.id}
+          returnFocusRef={opener}
+          onCancel={() => setDialog(null)}
+          onDrawn={() => {
+            setDialog(null);
+            setNotice({ kind: 'success', text: EVENTS_COPY.notice.teamsDrawn, place: 'teams' });
           }}
         />
       )}

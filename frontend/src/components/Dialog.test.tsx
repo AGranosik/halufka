@@ -118,6 +118,37 @@ describe('Dialog: the modal', () => {
     expect(button('Keep it')).toHaveFocus();
   });
 
+  it('is described by the chosen element only, when the caller names one', () => {
+    const noTrigger: RefObject<HTMLElement | null> = { current: null };
+    render(
+      <Dialog
+        title="Pick people"
+        busy={false}
+        failed={false}
+        onDismiss={() => undefined}
+        returnFocusRef={noTrigger}
+        actions={null}
+        descriptionId="pick-count"
+      >
+        <ul aria-label="People">
+          <li>Ben Carter</li>
+          <li>Mira Patel</li>
+        </ul>
+        <p id="pick-count">2 of 2 selected</p>
+      </Dialog>,
+    );
+    const named = screen.getByRole('dialog', { name: 'Pick people' });
+    expect(named).toHaveAccessibleDescription('2 of 2 selected');
+    expect(named).toHaveAttribute('aria-describedby', 'pick-count');
+  });
+
+  it('keeps the whole body as the description when no element is named', () => {
+    render(<Harness initialOpen />);
+    const bodyId = screen.getByText('This cannot be undone.').parentElement?.id ?? '';
+    expect(bodyId).not.toBe('');
+    expect(dialog()).toHaveAttribute('aria-describedby', bodyId);
+  });
+
   it('focuses the dialog itself when it has nothing to focus inside', () => {
     const noTrigger: RefObject<HTMLElement | null> = { current: null };
     render(

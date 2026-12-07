@@ -39,7 +39,8 @@ type fakeUser struct {
 	active  bool
 }
 
-// fakeEvent is a stored event row. deleted is set by an event delete (REQ-E038).
+// fakeEvent is a stored event row. deleted is set by an event delete (REQ-E038). eventType is
+// empty and teamSize is 0 for an event with no type (REQ-T014, REQ-T017).
 type fakeEvent struct {
 	id        int64
 	roomID    int64
@@ -48,6 +49,22 @@ type fakeEvent struct {
 	maximum   int
 	createdAt time.Time
 	deleted   bool
+	eventType events.EventType
+	teamSize  int
+}
+
+// fakeDraw is a stored draw row (REQ-T029). fakeDrawMember is one of its member rows.
+type fakeDraw struct {
+	id      int64
+	eventID int64
+	drawnBy int64
+	drawnAt time.Time
+}
+
+type fakeDrawMember struct {
+	drawID int64
+	userID int64
+	team   string
 }
 
 // fakePart is a participation row. ended is true when ended_at is set.
@@ -79,7 +96,10 @@ type fakeData struct {
 	members     map[memberKey]time.Time
 	events      []fakeEvent
 	parts       []fakePart
+	draws       []fakeDraw
+	drawMembers []fakeDrawMember
 	lastEventID int64
+	lastDrawID  int64
 }
 
 func (d fakeData) clone() fakeData {
@@ -89,15 +109,21 @@ func (d fakeData) clone() fakeData {
 		members:     maps.Clone(d.members),
 		events:      slices.Clone(d.events),
 		parts:       slices.Clone(d.parts),
+		draws:       slices.Clone(d.draws),
+		drawMembers: slices.Clone(d.drawMembers),
 		lastEventID: d.lastEventID,
+		lastDrawID:  d.lastDrawID,
 	}
 }
 
 // fakeStore is an in-memory Store. InTx rolls the data back when fn returns an error.
-// The locks of the real store are not modelled: the tests run one action at a time.
+// The locks of the real store are not modelled: the tests run one action at a time. ops
+// records the calls of LockEvent and InsertDraw in order, so that a test can check when the
+// clock is read (REQ-T029); it is not rolled back.
 type fakeStore struct {
 	data   fakeData
 	faults map[string]error
+	ops    []string
 }
 
 // newFakeStore returns a store with the accounts of the constants, roomLive, and its
@@ -154,6 +180,52 @@ func (f *fakeStore) seedEvent(name string, startsAt time.Time, maximum int, crea
 	})
 	f.data.parts = append(f.data.parts, fakePart{eventID: id, userID: creator, role: events.RoleCreator, joinedAt: testNow})
 	return id
+}
+
+// seedMatch adds a live football match in roomLive with the team size, created at testNow,
+// with its creator's active participation row, and returns its ID (REQ-T014 to REQ-T016).
+func (f *fakeStore) seedMatch(name string, startsAt time.Time, maximum, teamSize int, creator int64) int64 {
+	id := f.seedEvent(name, startsAt, maximum, creator)
+	e := &f.data.events[len(f.data.events)-1]
+	e.eventType, e.teamSize = events.TypeFootballMatch, teamSize
+	return id
+}
+
+// seedDraw adds a draw of eventID by its creator at drawnAt, with the two teams, and returns its
+// ID. IDs are handed out in insertion order, as the identity column does (REQ-T029).
+func (f *fakeStore) seedDraw(eventID int64, drawnAt time.Time, teamA, teamB []int64) int64 {
+	f.data.lastDrawID++
+	id := f.data.lastDrawID
+	f.data.draws = append(f.data.draws, fakeDraw{id: id, eventID: eventID, drawnBy: userCreator, drawnAt: drawnAt})
+	for _, u := range teamA {
+		f.data.drawMembers = append(f.data.drawMembers, fakeDrawMember{drawID: id, userID: u, team: "A"})
+	}
+	for _, u := range teamB {
+		f.data.drawMembers = append(f.data.drawMembers, fakeDrawMember{drawID: id, userID: u, team: "B"})
+	}
+	return id
+}
+
+// drawsOf returns the stored draws of eventID, in insertion order.
+func (f *fakeStore) drawsOf(eventID int64) []fakeDraw {
+	var out []fakeDraw
+	for _, d := range f.data.draws {
+		if d.eventID == eventID {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// membersOf returns the stored member rows of drawID, of team A or B, in insertion order.
+func (f *fakeStore) membersOf(drawID int64, team string) []int64 {
+	var out []int64
+	for _, m := range f.data.drawMembers {
+		if m.drawID == drawID && m.team == team {
+			out = append(out, m.userID)
+		}
+	}
+	return out
 }
 
 // seedJoin adds an active participant row of eventID that joined at joinedAt.
@@ -303,6 +375,7 @@ func (t fakeTx) view(i int) events.Event {
 	return events.Event{
 		ID: e.id, RoomID: e.roomID, Name: e.name, StartsAt: e.startsAt,
 		MaximumUsers: e.maximum, ParticipantCount: t.seats(e.id),
+		Type: e.eventType, TeamSize: e.teamSize,
 	}
 }
 
@@ -345,6 +418,7 @@ func (t fakeTx) Event(_ context.Context, roomID, eventID int64) (events.Event, e
 }
 
 func (t fakeTx) LockEvent(ctx context.Context, roomID, eventID int64) (events.Event, error) {
+	t.store.ops = append(t.store.ops, "LockEvent")
 	return t.Event(ctx, roomID, eventID)
 }
 
@@ -450,7 +524,7 @@ func (t fakeTx) InsertEvent(_ context.Context, in events.NewEvent) (int64, error
 	d.lastEventID++
 	d.events = append(d.events, fakeEvent{
 		id: d.lastEventID, roomID: in.RoomID, name: in.Name, startsAt: in.StartsAt,
-		maximum: in.MaximumUsers, createdAt: in.CreatedAt,
+		maximum: in.MaximumUsers, createdAt: in.CreatedAt, eventType: in.Type, teamSize: in.TeamSize,
 	})
 	return d.lastEventID, nil
 }
@@ -475,6 +549,7 @@ func (t fakeTx) UpdateEvent(_ context.Context, e events.Event) error {
 	d.events[i].name = e.Name
 	d.events[i].startsAt = e.StartsAt
 	d.events[i].maximum = e.MaximumUsers
+	d.events[i].teamSize = e.TeamSize
 	return nil
 }
 
@@ -524,6 +599,80 @@ func (t fakeTx) HideEvent(_ context.Context, eventID int64, _ time.Time) error {
 		}
 	}
 	return events.ErrNotFound
+}
+
+// InsertDraw stores the draw and one member row per selected user. Like the database, it refuses
+// a user twice in one draw (event_team_draw_members_draw_id_user_id_key).
+func (t fakeTx) InsertDraw(_ context.Context, in events.NewDraw) (int64, error) {
+	t.store.ops = append(t.store.ops, "InsertDraw")
+	if err := t.fault("InsertDraw"); err != nil {
+		return 0, err
+	}
+	d := t.d()
+	d.lastDrawID++
+	id := d.lastDrawID
+	d.draws = append(d.draws, fakeDraw{id: id, eventID: in.EventID, drawnBy: in.DrawnBy, drawnAt: in.DrawnAt})
+	seen := map[int64]bool{}
+	for team, ids := range map[string][]int64{"A": in.TeamA, "B": in.TeamB} {
+		for _, u := range ids {
+			if seen[u] {
+				return 0, errors.New("fake: a user twice in one draw")
+			}
+			seen[u] = true
+			d.drawMembers = append(d.drawMembers, fakeDrawMember{drawID: id, userID: u, team: team})
+		}
+	}
+	return id, nil
+}
+
+// LatestDrawID returns the highest draw ID of eventID (REQ-T029).
+func (t fakeTx) LatestDrawID(_ context.Context, eventID int64) (int64, error) {
+	var latest int64
+	for _, d := range t.d().draws {
+		if d.eventID == eventID && d.id > latest {
+			latest = d.id
+		}
+	}
+	if latest == 0 {
+		return 0, events.ErrNotFound
+	}
+	return latest, nil
+}
+
+// Draw returns the draw with its teams: members of soft-deleted accounts are left out, InEvent
+// is a counted participation now, and each team is sorted by name, surname, user ID (REQ-T030,
+// REQ-T032).
+func (t fakeTx) Draw(_ context.Context, drawID int64) (events.Draw, error) {
+	if err := t.fault("Draw"); err != nil {
+		return events.Draw{}, err
+	}
+	i := slices.IndexFunc(t.d().draws, func(d fakeDraw) bool { return d.id == drawID })
+	if i < 0 {
+		return events.Draw{}, events.ErrNotFound
+	}
+	row := t.d().draws[i]
+	out := events.Draw{ID: row.id, DrawnAt: row.drawnAt}
+	for _, m := range t.d().drawMembers {
+		if m.drawID != drawID || !t.userActive(m.userID) {
+			continue
+		}
+		u := t.d().users[m.userID]
+		member := events.DrawMember{
+			UserID: m.userID, Login: u.login, Name: u.name, Surname: u.surname,
+			InEvent: t.countedIndex(row.eventID, m.userID) >= 0,
+		}
+		if m.team == "A" {
+			out.TeamA = append(out.TeamA, member)
+		} else {
+			out.TeamB = append(out.TeamB, member)
+		}
+	}
+	byName := func(a, b events.DrawMember) int {
+		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Surname, b.Surname), cmp.Compare(a.UserID, b.UserID))
+	}
+	slices.SortFunc(out.TeamA, byName)
+	slices.SortFunc(out.TeamB, byName)
+	return out, nil
 }
 
 // recordingLog is the ActionLogger of the unit tests. It keeps every entry in order.

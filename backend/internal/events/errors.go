@@ -31,8 +31,16 @@ var (
 	// ErrMaxBelowParticipants is returned when an edit sets the maximum below the seat
 	// count. It maps to 409 max_below_participants (REQ-E035).
 	ErrMaxBelowParticipants = errors.New("events: the maximum is below the number of participants")
-	// ErrValidation is returned when a name, a time or a maximum is not accepted, or a
-	// time is not a request time (REQ-E008, REQ-E010, REQ-E013, REQ-E014, REQ-E034). It
-	// maps to 400 validation_failed. Each refusal wraps it with the reason.
+	// ErrNotFootballMatch is returned when the creator draws teams on an event with no type.
+	// It maps to 409 not_football_match (REQ-T054).
+	ErrNotFootballMatch = errors.New("events: teams can be drawn only for a football match")
+	// ErrSelectedNotParticipant is returned when a draw selects a user who is not a current
+	// participant of the event at the time of the draw. It maps to 409 selected_not_participant
+	// (REQ-T021).
+	ErrSelectedNotParticipant = errors.New("events: a selected user is not a participant of the event")
+	// ErrValidation is returned when a name, a time, a maximum, a type, a team size or the
+	// selection of a draw is not accepted, or a time is not a request time (REQ-E008, REQ-E010,
+	// REQ-E013, REQ-E014, REQ-E034, REQ-T015 to REQ-T018, REQ-T022, REQ-T050). It maps to 400
+	// validation_failed. Each refusal wraps it with the reason.
 	ErrValidation = errors.New("events: validation failed")
 )

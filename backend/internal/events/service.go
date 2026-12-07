@@ -10,39 +10,60 @@ import (
 	"time"
 )
 
-// Service runs the event actions (REQ-E001 to REQ-E079). The caller runs the Origin
-// check and the session check first (REQ-E044, REQ-E045). Each action takes the event
-// row lock before it checks membership or participation (REQ-E080), and the refusals
-// are checked in the order of REQ-E076.
+// Service runs the event actions (REQ-E001 to REQ-E079) and the team draw of a football
+// match (REQ-T020 to REQ-T031). The caller runs the Origin check and the session check first
+// (REQ-E044, REQ-E045). Each action takes the event row lock before it checks membership or
+// participation (REQ-E080), and the refusals are checked in the order of REQ-E076 and
+// REQ-T055. intn is the random source of the draw (REQ-T026).
 type Service struct {
 	store Store
 	now   func() time.Time
 	log   ActionLogger
+	intn  func(n int) (int, error)
 }
 
 // CreateInput is the input of Create. StartsAt is the text of the request time
-// (section 7.4); Create parses it.
+// (section 7.4); Create parses it. Type is the type as the request sends it, and nil when
+// the request has none or null (REQ-T050). TeamSize is nil when the request has none or
+// null (REQ-T058).
 type CreateInput struct {
 	Name         string
 	StartsAt     string
 	MaximumUsers int
+	Type         *string
+	TeamSize     *int
 }
 
-// EditInput is the input of Edit. A nil field is not changed (REQ-E033 to REQ-E036).
+// EditInput is the input of Edit. A nil field is not changed (REQ-E033 to REQ-E036). The
+// team size is not changed when the request does not carry it (REQ-T019). There is no type:
+// it cannot be changed (REQ-T011).
 type EditInput struct {
 	Name         *string
 	StartsAt     *string
 	MaximumUsers *int
+	TeamSize     OptionalInt
+}
+
+// OptionalInt is an integer field of a change that the request may leave out, send as null,
+// or send with a number (REQ-T019, derivation (1)).
+type OptionalInt struct {
+	// Set is true when the request carries the field.
+	Set bool
+	// Value is the number, or nil when the request carries null.
+	Value *int
 }
 
 // EventPage is the event page as one member sees it (EV3, REQ-E067). ViewerRemoved is true
 // only when the caller has no counted participation and was removed from the event (REQ-E021).
+// LatestDraw is the latest draw of a football match, and nil for an event with no type or a
+// football match with no draw (REQ-T052).
 type EventPage struct {
 	Event         Event
 	IsCreator     bool
 	IsParticipant bool
 	ViewerRemoved bool
 	Participants  []Participant
+	LatestDraw    *Draw
 }
 
 // JoinResult is the answer of Join. Joined is false when the user was already a
@@ -54,12 +75,13 @@ type JoinResult struct {
 }
 
 // NewService returns a Service that reads and writes through store and takes its times
-// from now. It writes one log line per successful action to log; a nil log drops them.
+// from now. It writes one log line per successful action to log; a nil log drops them. The
+// draw takes its random numbers from crypto/rand (REQ-T026).
 func NewService(store Store, now func() time.Time, log ActionLogger) *Service {
 	if log == nil {
 		log = discardLogger{}
 	}
-	return &Service{store: store, now: now, log: log}
+	return &Service{store: store, now: now, log: log, intn: cryptoIntn}
 }
 
 // Create stores a new event in the room, with the user as its creator and first
@@ -96,7 +118,10 @@ func (s *Service) CreateFrom(ctx context.Context, userID, roomID int64, read fun
 		if err := tx.InsertParticipation(ctx, Participation{EventID: id, UserID: userID, Role: RoleCreator, JoinedAt: at}); err != nil {
 			return err
 		}
-		out = Event{ID: id, RoomID: roomID, Name: ne.Name, StartsAt: ne.StartsAt, MaximumUsers: ne.MaximumUsers, ParticipantCount: 1}
+		out = Event{
+			ID: id, RoomID: roomID, Name: ne.Name, StartsAt: ne.StartsAt, MaximumUsers: ne.MaximumUsers,
+			ParticipantCount: 1, Type: ne.Type, TeamSize: ne.TeamSize,
+		}
 		return nil
 	})
 	if err != nil {
@@ -124,8 +149,9 @@ func (s *Service) List(ctx context.Context, userID, roomID int64) ([]Event, erro
 	return out, nil
 }
 
-// Page returns the event page to an active member: the event, the participant list and
-// the caller's flags (REQ-E039, REQ-E067).
+// Page returns the event page to an active member: the event, the participant list, the
+// caller's flags (REQ-E039, REQ-E067), and the latest draw of a football match (REQ-T032,
+// REQ-T052).
 func (s *Service) Page(ctx context.Context, userID, roomID, eventID int64) (EventPage, error) {
 	var out EventPage
 	err := s.store.InTx(ctx, func(tx Tx) error {
@@ -141,6 +167,11 @@ func (s *Service) Page(ctx context.Context, userID, roomID, eventID int64) (Even
 			return err
 		}
 		out = EventPage{Event: ev, Participants: parts}
+		if ev.Type == TypeFootballMatch {
+			if out.LatestDraw, err = latestDraw(ctx, tx, eventID); err != nil {
+				return err
+			}
+		}
 		p, err := tx.CountedParticipation(ctx, eventID, userID)
 		if errors.Is(err, ErrNotFound) {
 			out.ViewerRemoved, err = removedFromEvent(ctx, tx, eventID, userID)
@@ -174,9 +205,10 @@ func removedFromEvent(ctx context.Context, tx Tx, eventID, userID int64) (bool, 
 	return reason == EndRemoved, nil
 }
 
-// Edit changes the name, the time or the maximum of an event. Only its creator may
-// (REQ-E033 to REQ-E036). The refusals run in the order of REQ-E076: membership, the
-// creator check, then the input, then the maximum against the seat count.
+// Edit changes the name, the time, the maximum or the team size of an event. Only its creator
+// may (REQ-E033 to REQ-E036, REQ-T019). The refusals run in the order of REQ-E076: membership,
+// the creator check, then the input with the team size rules (REQ-T016 to REQ-T018), then the
+// maximum against the seat count. The type is never changed (REQ-T011).
 func (s *Service) Edit(ctx context.Context, userID, roomID, eventID int64, in EditInput) (Event, error) {
 	return s.EditFrom(ctx, userID, roomID, eventID, func() (EditInput, error) { return in, nil })
 }

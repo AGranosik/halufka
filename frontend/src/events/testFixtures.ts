@@ -1,5 +1,14 @@
 import { vi } from 'vitest';
-import type { EventPage, EventParticipant, EventRecord, EventSummary } from './api';
+import type {
+  EventBase,
+  EventKind,
+  EventPage,
+  EventParticipant,
+  EventRecord,
+  EventSummary,
+  TeamDraw,
+  TeamMember,
+} from './api';
 import { ROOM_MEMBER, type Handler } from '../test/api';
 import { jsonResponse } from '../test/fetch';
 
@@ -28,6 +37,7 @@ export const DELETE_URL = 'DELETE /api/v1/rooms/3/events/21';
 export const JOIN_URL = 'POST /api/v1/rooms/3/events/21/join';
 export const LEAVE_URL = 'POST /api/v1/rooms/3/events/21/leave';
 export const removeUrl = (userId: number): string => `DELETE /api/v1/rooms/3/events/21/participants/${userId}`;
+export const DRAW_URL = 'POST /api/v1/rooms/3/events/21/draws';
 
 /** The signed-in user of the tests (test/api.ts USER): Anna Kovacs. */
 export const VIEWER_ID = 7;
@@ -37,6 +47,36 @@ export const ANNA: EventParticipant = { userId: 7, login: 'anna.k', name: 'Anna'
 export const ANNA_CREATOR: EventParticipant = { ...ANNA, isCreator: true };
 export const BEN: EventParticipant = { userId: 9, login: 'ben.carter', name: 'Ben', surname: 'Carter', isCreator: false };
 export const MIRA: EventParticipant = { userId: 11, login: 'mira.patel', name: 'Mira', surname: 'Patel', isCreator: false };
+
+/** The type and team size of an event with no type, as every event answer carries them (REQ-T014, REQ-T058). */
+export const NO_TYPE = { type: null, teamSize: null } as const satisfies EventKind;
+
+/** The type and team size of a football match with the given team size (players of both teams together). */
+export const footballMatch = (teamSize: number): EventKind => ({ type: 'football_match', teamSize });
+
+/** A person who joined after a draw, or who is in no team (event-types screens 03 and 04). */
+export const KATRIN: EventParticipant = { userId: 13, login: 'katrin.m', name: 'Katrin', surname: 'Meyer', isCreator: false };
+
+/** A person of a drawn team (REQ-T030): `inEvent` is false once they are no longer a participant. */
+export function teamMember(participant: EventParticipant, inEvent = true): TeamMember {
+  const { userId, login, name, surname } = participant;
+  return { userId, login, name, surname, inEvent };
+}
+
+/** The time of a draw, to the second (event-types section 7.2); midday, so the day is the same in every zone. */
+export const DRAWN_AT = '2026-12-05T12:42:05Z';
+
+/** A draw (EV9 and latestDraw of EV3): Team A, then Team B, each in the order the server sorts them. */
+export function drawOf(teamA: TeamMember[], teamB: TeamMember[], id = 12): TeamDraw {
+  return {
+    id,
+    drawnAt: DRAWN_AT,
+    teams: [
+      { team: 'A', members: teamA },
+      { team: 'B', members: teamB },
+    ],
+  };
+}
 
 /** Freezes the clock at NOW. Only Date is faked, so the user-event delays keep working. */
 export function freezeClock(): void {
@@ -59,9 +99,15 @@ type PageOptions = {
   viewerRemoved?: boolean;
   participants?: EventParticipant[];
   participantCount?: number;
+  /** No type unless given. */
+  kind?: EventKind;
+  latestDraw?: TeamDraw | null;
 };
 
-/** The event page (EV3) as the API answers it. The participant count defaults to the list length. */
+/**
+ * The event page (EV3) as the API answers it. The participant count defaults to the list length; the
+ * event has no type and no draw unless they are given.
+ */
 export function eventPage(options: PageOptions = {}): EventPage {
   const participants = options.participants ?? [PETER, MIRA, BEN];
   return {
@@ -71,10 +117,12 @@ export function eventPage(options: PageOptions = {}): EventPage {
     startsAt: options.startsAt ?? FUTURE,
     maximumUsers: options.maximumUsers ?? 5,
     participantCount: options.participantCount ?? participants.length,
+    ...(options.kind ?? NO_TYPE),
     isCreator: options.isCreator ?? false,
     isParticipant: options.isParticipant ?? false,
     viewerRemoved: options.viewerRemoved ?? false,
     participants,
+    latestDraw: options.latestDraw ?? null,
   };
 }
 
@@ -83,9 +131,9 @@ export const CREATOR_PARTICIPANTS: EventParticipant[] = [ANNA_CREATOR, BEN, MIRA
 
 /** The events of room 3 in the order the API sends them (REQ-E040): time, then ID. */
 export const LIST_SUMMARIES: EventSummary[] = [
-  { id: 20, name: 'Hike to Lookout Hill', startsAt: PAST, maximumUsers: 6, participantCount: 2 },
-  { id: EVENT_ID, name: EVENT_NAME, startsAt: FUTURE, maximumUsers: 5, participantCount: 3 },
-  { id: 22, name: 'Quiz night', startsAt: LATER, maximumUsers: 4, participantCount: 4 },
+  { id: 20, name: 'Hike to Lookout Hill', startsAt: PAST, maximumUsers: 6, participantCount: 2, ...NO_TYPE },
+  { id: EVENT_ID, name: EVENT_NAME, startsAt: FUTURE, maximumUsers: 5, participantCount: 3, ...NO_TYPE },
+  { id: 22, name: 'Quiz night', startsAt: LATER, maximumUsers: 4, participantCount: 4, ...NO_TYPE },
 ];
 
 export const LIST_BODY = { events: LIST_SUMMARIES };
@@ -94,8 +142,8 @@ export const EMPTY_LIST_BODY = { events: [] };
 /** The room page of the member of room 3 (the creator is Peter Hall). */
 export const ROOM_AS_MEMBER = { ...ROOM_MEMBER, id: ROOM_ID, name: ROOM_NAME };
 
-/** The record that create (EV1) and change (EV4) answer. */
-export function eventRecord(overrides: Partial<EventSummary> = {}): EventRecord {
+/** The record that create (EV1) and change (EV4) answer; an event with no type unless `kind` is given. */
+export function eventRecord(overrides: Partial<EventBase> = {}, kind: EventKind = NO_TYPE): EventRecord {
   return {
     id: EVENT_ID,
     roomId: ROOM_ID,
@@ -104,6 +152,7 @@ export function eventRecord(overrides: Partial<EventSummary> = {}): EventRecord 
     maximumUsers: 5,
     participantCount: 1,
     ...overrides,
+    ...kind,
   };
 }
 

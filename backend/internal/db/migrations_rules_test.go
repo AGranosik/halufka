@@ -25,6 +25,10 @@ var expectedMigrations = []string{
 	"0010_create_room_invitations_table.sql",
 	"0011_create_events_table.sql",
 	"0012_create_event_participations_table.sql",
+	"0013_add_events_type.sql",
+	"0014_add_events_team_size.sql",
+	"0015_create_event_team_draws_table.sql",
+	"0016_create_event_team_draw_members_table.sql",
 }
 
 const baselineName = "0001_baseline.sql"
@@ -43,6 +47,10 @@ var (
 	createTableRe   = regexp.MustCompile(`^CREATE TABLE ([a-z][a-z0-9_]*) \(`)
 	createIndexRe   = regexp.MustCompile(`^CREATE (?:UNIQUE )?INDEX (?:CONCURRENTLY )?[a-z][a-z0-9_]* ON ([a-z][a-z0-9_]*) `)
 	createCollation = regexp.MustCompile(`^CREATE COLLATION [a-z][a-z0-9_]* `)
+	alterTableRe    = regexp.MustCompile(`^ALTER TABLE ([a-z][a-z0-9_]*) (.+);$`)
+	addColumnRe     = regexp.MustCompile(`^ADD COLUMN [a-z][a-z0-9_]* [a-z][a-z0-9_]*(\([0-9]+(, ?[0-9]+)?\))?$`)
+	addCheckRe      = regexp.MustCompile(`^ADD CONSTRAINT [a-z][a-z0-9_]* CHECK (\(.*\))$`)
+	notNullRe       = regexp.MustCompile(`(?i)\bNOT\s+NULL\b`)
 )
 
 // codeLines returns the non-empty lines with -- comments removed. Goose directives are
@@ -129,13 +137,13 @@ func migrationViolations(name, raw string) []string {
 	}
 
 	// One concern per migration: a collation, or one table with indexes on that table,
-	// or one index on an existing table.
+	// or one index on an existing table, or one column added to an existing table.
 	stmts, open := splitStatements(code)
 	if open {
 		add("last statement is not terminated with ';'")
 	}
 	var tables, indexTables []string
-	collations := 0
+	collations, alters := 0, 0
 	for _, s := range stmts {
 		switch {
 		case createTableRe.MatchString(s):
@@ -144,24 +152,29 @@ func migrationViolations(name, raw string) []string {
 			indexTables = append(indexTables, createIndexRe.FindStringSubmatch(s)[1])
 		case createCollation.MatchString(s):
 			collations++
+		case alterTableRe.MatchString(s):
+			alters++
+			for _, v := range addColumnViolations(alterTableRe.FindStringSubmatch(s)[2]) {
+				add("%s", v)
+			}
 		default:
-			add("statement is not CREATE TABLE, CREATE INDEX or CREATE COLLATION, or a name is not snake_case: %.80s", s)
+			add("statement is not CREATE TABLE, CREATE INDEX, CREATE COLLATION or ALTER TABLE ... ADD COLUMN, or a name is not snake_case: %.80s", s)
 		}
 	}
 	oneConcern := false
 	switch {
 	case len(stmts) == 0:
 		oneConcern = name == baselineName
-	case len(stmts) == 1 && collations == 1:
+	case len(stmts) == 1 && (collations == 1 || alters == 1):
 		oneConcern = true
-	case len(tables) == 1 && collations == 0 && onlyOn(indexTables, tables[0]):
+	case len(tables) == 1 && collations == 0 && alters == 0 && onlyOn(indexTables, tables[0]):
 		oneConcern = true
-	case len(tables) == 0 && collations == 0 && len(indexTables) == 1:
+	case len(tables) == 0 && collations == 0 && alters == 0 && len(indexTables) == 1:
 		oneConcern = true
 	}
 	if !oneConcern {
-		add("one concern per migration: %d statements (%d tables, %d indexes, %d collations)",
-			len(stmts), len(tables), len(indexTables), collations)
+		add("one concern per migration: %d statements (%d tables, %d indexes, %d collations, %d alters)",
+			len(stmts), len(tables), len(indexTables), collations, alters)
 	}
 
 	// Explicit constraint names on every PRIMARY KEY, UNIQUE, REFERENCES and CHECK.
@@ -181,6 +194,80 @@ func migrationViolations(name, raw string) []string {
 		add("CREATE INDEX CONCURRENTLY needs '-- +goose NO TRANSACTION' (REQ-058)")
 	}
 	return out
+}
+
+// addColumnViolations checks the parts of one ALTER TABLE statement (the text after
+// the table name). The only expand step allowed is exactly one ADD COLUMN with a
+// snake_case name and a type, nullable and with no default, plus any number of
+// ADD CONSTRAINT <name> CHECK (...) parts. Every other subcommand is refused.
+func addColumnViolations(subcommands string) []string {
+	var out []string
+	columns := 0
+	for _, part := range splitTopLevel(subcommands) {
+		part = strings.Join(strings.Fields(part), " ")
+		switch {
+		case strings.HasPrefix(part, "ADD COLUMN "):
+			columns++
+			if notNullRe.MatchString(part) {
+				out = append(out, "added column is NOT NULL; add it nullable (expand/contract, REQ-058): "+part)
+			} else if !addColumnRe.MatchString(part) {
+				out = append(out, "ADD COLUMN takes only a snake_case name and a type, with no default or inline constraint: "+part)
+			}
+		case addCheckRe.MatchString(part) && wrappedInParens(addCheckRe.FindStringSubmatch(part)[1]):
+		default:
+			out = append(out, fmt.Sprintf("ALTER TABLE subcommand not allowed; only ADD COLUMN and ADD CONSTRAINT <name> CHECK (...) (expand only, REQ-058): %.80s", part))
+		}
+	}
+	if columns != 1 {
+		out = append(out, fmt.Sprintf("ALTER TABLE must add exactly one column (ADD COLUMN), found %d", columns))
+	}
+	return out
+}
+
+// splitTopLevel splits s at the commas that are outside parentheses and outside
+// single-quoted strings.
+func splitTopLevel(s string) []string {
+	var parts []string
+	depth, quoted, start := 0, false, 0
+	for i, r := range s {
+		switch {
+		case r == '\'':
+			quoted = !quoted
+		case quoted:
+		case r == '(':
+			depth++
+		case r == ')':
+			depth--
+		case r == ',' && depth == 0:
+			parts = append(parts, s[start:i])
+			start = i + 1
+		}
+	}
+	return append(parts, s[start:])
+}
+
+// wrappedInParens reports whether s starts with '(' and the parenthesis that
+// closes it is the last character of s. Quoted text is skipped.
+func wrappedInParens(s string) bool {
+	depth, quoted := 0, false
+	for i, r := range s {
+		switch {
+		case r == '\'':
+			quoted = !quoted
+		case quoted:
+		case r == '(':
+			depth++
+		case r == ')':
+			depth--
+			if depth == 0 {
+				return i == len(s)-1
+			}
+		}
+		if depth == 0 {
+			return false
+		}
+	}
+	return false
 }
 
 func onlyOn(indexTables []string, table string) bool {
@@ -232,6 +319,16 @@ func TestMigrationFilesFollowRules(t *testing.T) {
 	}
 }
 
+// addColumnWithChecks is the shape of 0013 and 0014: one nullable column and
+// named checks, one of them over several lines with commas and parentheses.
+const addColumnWithChecks = "-- +goose Up\n" +
+	"-- A comment line.\n" +
+	"ALTER TABLE widgets\n" +
+	"    ADD COLUMN kind text,\n" +
+	"    ADD CONSTRAINT widgets_kind_check CHECK (kind IN ('a', 'b')),\n" +
+	"    ADD CONSTRAINT widgets_kind_size_check CHECK ((kind IS NULL) = (size IS NULL)\n" +
+	"        AND (size IS NULL OR (size BETWEEN 2 AND 50 AND size % 2 = 0)));\n"
+
 // TestMigrationRuleCheckerCatchesViolations proves the rule checks are not vacuous:
 // each bad snippet must be reported with the expected message, and a good one passes.
 func TestMigrationRuleCheckerCatchesViolations(t *testing.T) {
@@ -267,6 +364,33 @@ func TestMigrationRuleCheckerCatchesViolations(t *testing.T) {
 		{name: "CR line endings", sql: strings.ReplaceAll(good, "\n", "\r\n"), want: "contains CR"},
 		{name: "missing final newline", sql: strings.TrimSuffix(good, "\n"), want: "final newline"},
 		{name: "unknown goose directive", sql: "-- +goose StatementBegin\n" + good, want: "unknown goose directive"},
+
+		// One expand-only ALTER TABLE ... ADD COLUMN per file (event types spec section 6; plan C1).
+		{name: "added nullable column passes", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer;\n"},
+		{name: "added column with named checks passes", sql: addColumnWithChecks},
+		{name: "added column on one line passes", sql: "-- +goose Up\nALTER TABLE widgets ADD COLUMN kind text, ADD CONSTRAINT widgets_kind_check CHECK (kind IN ('a,b', ')'));\n"},
+		{name: "added column with a type modifier passes", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN price numeric(10, 2);\n"},
+		{name: "added column is NOT NULL", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer NOT NULL;\n", want: "is NOT NULL"},
+		{name: "added column is not null in lower case", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer not null default 0;\n", want: "is NOT NULL"},
+		{name: "added column with a default", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer DEFAULT 0;\n", want: "only a snake_case name and a type"},
+		{name: "added column with an inline foreign key", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN owner_id bigint REFERENCES users (id) ON DELETE RESTRICT;\n", want: "only a snake_case name and a type"},
+		{name: "added column with an uppercase name", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN Size integer;\n", want: "only a snake_case name and a type"},
+		{name: "two added columns in one statement", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN a integer,\n    ADD COLUMN b integer;\n", want: "exactly one column"},
+		{name: "named check without an added column", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD CONSTRAINT widgets_size_check CHECK (size > 0);\n", want: "exactly one column"},
+		{name: "drop column", sql: "-- +goose Up\nALTER TABLE widgets\n    DROP COLUMN size;\n", want: "destructive"},
+		{name: "set not null on an existing column", sql: "-- +goose Up\nALTER TABLE widgets\n    ALTER COLUMN size SET NOT NULL;\n", want: "subcommand"},
+		{name: "added column with another subcommand", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer,\n    ALTER COLUMN kind SET DEFAULT 'a';\n", want: "subcommand"},
+		{name: "added column with a named unique constraint", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN code text,\n    ADD CONSTRAINT widgets_code_key UNIQUE (code);\n", want: "subcommand"},
+		{name: "check that is not validated", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer,\n    ADD CONSTRAINT widgets_size_check CHECK (size > 0) NOT VALID;\n", want: "subcommand"},
+		{name: "check followed by another statement on its line", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer,\n    ADD CONSTRAINT widgets_size_check CHECK (size > 0); CREATE INDEX widgets_size_idx ON widgets (size);\n", want: "subcommand"},
+		{name: "alter only", sql: "-- +goose Up\nALTER TABLE ONLY widgets\n    ADD COLUMN size integer;\n", want: "not CREATE TABLE"},
+		{name: "alter on an uppercase table name", sql: "-- +goose Up\nALTER TABLE Widgets\n    ADD COLUMN size integer;\n", want: "not CREATE TABLE"},
+		{name: "unnamed inline check on the added column", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer CHECK (size > 0);\n", want: "explicit snake_case CONSTRAINT name"},
+		{name: "unnamed check", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer,\n    ADD CHECK (size > 0);\n", want: "explicit snake_case CONSTRAINT name"},
+		{name: "added foreign key without restrict", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN owner_id bigint,\n    ADD CONSTRAINT widgets_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES users (id);\n", want: "ON DELETE RESTRICT"},
+		{name: "two alter statements in one file", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN a integer;\nALTER TABLE widgets\n    ADD COLUMN b integer;\n", want: "one concern"},
+		{name: "alter with an index", sql: "-- +goose Up\nALTER TABLE widgets\n    ADD COLUMN size integer;\nCREATE INDEX widgets_size_idx ON widgets (size);\n", want: "one concern"},
+		{name: "alter with a table", sql: good + "ALTER TABLE gadgets\n    ADD COLUMN size integer;\n", want: "one concern"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

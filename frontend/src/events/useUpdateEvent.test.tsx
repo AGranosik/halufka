@@ -17,10 +17,13 @@ const PAGE = {
   startsAt: '2026-12-07T14:30:00Z',
   maximumUsers: 4,
   participantCount: 1,
+  type: null,
+  teamSize: null,
   isCreator: true,
   isParticipant: true,
   viewerRemoved: false,
   participants: [],
+  latestDraw: null,
 };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';
 const PATCH_URL = 'PATCH /api/v1/rooms/3/events/21';
@@ -53,6 +56,25 @@ describe('useUpdateEvent (EV4)', () => {
 
     await waitFor(() => expect(api.count(EVENT_URL)).toBe(2));
     expect(api.bodies(PATCH_URL)).toEqual([{ maximumUsers: 5 }]);
+  });
+
+  it('sends the team size of a football match (REQ-T019)', async () => {
+    const match = { ...PAGE, type: 'football_match', teamSize: 4 };
+    const api = stubApi({
+      [EVENT_URL]: [() => jsonResponse(200, match), () => jsonResponse(200, { ...match, teamSize: 2 })],
+      [PATCH_URL]: () => jsonResponse(200, { ...match, teamSize: 2 }),
+    });
+    const { result } = renderHook(() => ({ update: useUpdateEvent(3, 21), event: useEvent(3, 21) }), {
+      wrapper: makeWrapper('/rooms/3/events/21'),
+    });
+    await waitFor(() => expect(result.current.event.isSuccess).toBe(true));
+
+    act(() => {
+      result.current.update.mutate({ teamSize: 2 });
+    });
+
+    await waitFor(() => expect(result.current.event.data?.teamSize).toBe(2));
+    expect(api.bodies(PATCH_URL)).toEqual([{ teamSize: 2 }]);
   });
 
   it('reads the event page again after a refusal that means the event is gone', async () => {

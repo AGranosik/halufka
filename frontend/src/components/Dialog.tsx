@@ -15,6 +15,11 @@ export type DialogProps = {
   onDismiss: () => void;
   /** Takes the focus back when the dialog closes. */
   returnFocusRef: RefObject<HTMLElement | null>;
+  /**
+   * The id of the element in the body that describes the dialog, for a body that is too long to be
+   * read out on opening (a list of people). Without it, the whole body describes the dialog.
+   */
+  descriptionId?: string;
 };
 
 /** What Tab can reach inside the dialog. The dialog itself (tabIndex -1) is not a stop. */
@@ -44,7 +49,7 @@ function makeRestInert(layer: Element | null): () => void {
  * it. The page behind it is inert. A click outside does nothing.
  */
 export function Dialog(props: DialogProps): ReactElement {
-  const { title, children, actions, busy, failed, onDismiss, returnFocusRef } = props;
+  const { title, children, actions, busy, failed, onDismiss, returnFocusRef, descriptionId } = props;
   const scrimRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -91,7 +96,7 @@ export function Dialog(props: DialogProps): ReactElement {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={textId}
+        aria-describedby={descriptionId ?? textId}
         aria-busy={busy}
         tabIndex={-1}
         onKeyDown={onKeyDown}

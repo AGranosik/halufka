@@ -6,7 +6,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../app/queryClient';
 import { errorReply, heldReply, stubApi } from '../test/api';
 import { EditEventDialog } from './EditEventDialog';
-import { PAST, PETER, BEN, MIRA, FUTURE, UPDATE_URL, eventPage, eventRecord, freezeClock, localInputOf, reply, utcOfLocal } from './testFixtures';
+import {
+  PAST,
+  PETER,
+  BEN,
+  MIRA,
+  FUTURE,
+  UPDATE_URL,
+  eventPage,
+  eventRecord,
+  footballMatch,
+  freezeClock,
+  localInputOf,
+  reply,
+  utcOfLocal,
+} from './testFixtures';
 
 type Callbacks = { onCancel: () => void; onSaved: () => void };
 
@@ -190,5 +204,144 @@ describe('edit event dialog (REQ-E070, REQ-E033 to REQ-E035, REQ-E075)', () => {
     expect(api.bodies(UPDATE_URL)).toEqual([
       { name: 'Board game night', startsAt: utcOfLocal('2026-12-09T18:45'), maximumUsers: 5 },
     ]);
+  });
+});
+
+const TEAM_SIZE_HINT = 'Players in both teams together. An even number from 2 to 50.';
+const teamSize = () => screen.getByRole('spinbutton', { name: 'Team size' });
+const maximum = () => screen.getByRole('spinbutton', { name: 'Maximum users' });
+const save = () => screen.getByRole('button', { name: 'Save event' });
+
+/** A football match with maximum 12 and team size 10, as screen 05 draws it. */
+const MATCH = eventPage({ participants: [PETER, MIRA, BEN], maximumUsers: 12, kind: footballMatch(10) });
+
+describe('edit event dialog: team size (REQ-T046, REQ-T019, AC-T015, AC-T033)', () => {
+  beforeEach(() => {
+    freezeClock();
+  });
+
+  it('shows Team size as the fourth field of a football match, filled with the stored size, and no type control', () => {
+    renderDialog(MATCH);
+
+    expect(teamSize()).toHaveValue(10);
+    expect(teamSize()).toHaveAccessibleDescription(TEAM_SIZE_HINT);
+    expect(teamSize()).toHaveAttribute('step', '2');
+    expect(maximum().compareDocumentPosition(teamSize()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('group', { name: 'Event type' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
+
+  it('shows no Team size and no type control for an event with no type', () => {
+    renderDialog();
+
+    expect(screen.queryByRole('spinbutton', { name: 'Team size' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
+
+  it('saves a changed team size with the other fields, and never a type', async () => {
+    const api = stubApi({ [UPDATE_URL]: reply(200, eventRecord({ maximumUsers: 12 }, footballMatch(8))) });
+    const { user, onSaved } = renderDialog(MATCH);
+
+    await user.clear(teamSize());
+    await user.type(teamSize(), '8');
+    await user.click(save());
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(api.bodies(UPDATE_URL)).toEqual([{ name: 'Board game night', startsAt: FUTURE, maximumUsers: 12, teamSize: 8 }]);
+  });
+
+  it('asks for the team size when it is emptied, moves the focus to it, and sends nothing', async () => {
+    const api = stubApi({ [UPDATE_URL]: reply(200, eventRecord()) });
+    const { user } = renderDialog(MATCH);
+
+    await user.clear(teamSize());
+    await user.click(save());
+
+    expect(teamSize()).toHaveAccessibleDescription(/Enter the team size\./);
+    expect(teamSize()).toHaveFocus();
+    expect(api.count(UPDATE_URL)).toBe(0);
+  });
+
+  it('refuses a team size that is not an even number from 2 to 50', async () => {
+    const api = stubApi({ [UPDATE_URL]: reply(200, eventRecord()) });
+    const { user } = renderDialog(MATCH);
+
+    await user.clear(teamSize());
+    await user.type(teamSize(), '9');
+    await user.click(save());
+
+    expect(teamSize()).toHaveAccessibleDescription(/Enter an even number from 2 to 50\./);
+    expect(api.count(UPDATE_URL)).toBe(0);
+  });
+
+  it('shows a maximum lowered below the team size on Team size, and clears it when the maximum changes (U5)', async () => {
+    const api = stubApi({ [UPDATE_URL]: reply(200, eventRecord()) });
+    const { user } = renderDialog(MATCH);
+    const above = /The team size cannot be more than the maximum users\./;
+
+    await user.clear(maximum());
+    await user.type(maximum(), '8');
+    await user.click(save());
+
+    expect(teamSize()).toHaveAccessibleDescription(above);
+    expect(teamSize()).toHaveFocus();
+    expect(maximum()).not.toHaveAccessibleDescription(above);
+    expect(api.count(UPDATE_URL)).toBe(0);
+
+    await user.type(maximum(), '0');
+    expect(teamSize()).toHaveAccessibleDescription(TEAM_SIZE_HINT);
+  });
+
+  it('saves a lower maximum and a lower team size together (spec section 5)', async () => {
+    const api = stubApi({ [UPDATE_URL]: reply(200, eventRecord({ maximumUsers: 8 }, footballMatch(8))) });
+    const { user, onSaved } = renderDialog(MATCH);
+
+    await user.clear(maximum());
+    await user.type(maximum(), '8');
+    await user.click(save());
+    await user.clear(teamSize());
+    await user.type(teamSize(), '8');
+    await user.click(save());
+
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(api.bodies(UPDATE_URL)).toEqual([{ name: 'Board game night', startsAt: FUTURE, maximumUsers: 8, teamSize: 8 }]);
+  });
+
+  it('shows only the maximum error while the maximum is not valid (U5)', async () => {
+    const api = stubApi({ [UPDATE_URL]: reply(200, eventRecord()) });
+    const { user } = renderDialog(MATCH);
+
+    await user.clear(maximum());
+    await user.type(maximum(), '1');
+    await user.click(save());
+
+    expect(maximum()).toHaveAccessibleDescription(/Enter a number from 2 to 50\./);
+    expect(maximum()).toHaveFocus();
+    expect(teamSize()).not.toHaveAttribute('aria-invalid');
+    expect(api.count(UPDATE_URL)).toBe(0);
+  });
+
+  it('keeps the count on the maximum when the server refuses a maximum below the participants (unchanged)', async () => {
+    stubApi({ [UPDATE_URL]: errorReply(409, 'max_below_participants') });
+    const { user } = renderDialog(MATCH);
+
+    await user.click(save());
+
+    expect(await screen.findByRole('spinbutton', { name: 'Maximum users' })).toHaveAccessibleDescription(
+      /Set the maximum to 3 or more\. 3 people are in this event\./,
+    );
+    expect(teamSize()).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('disables Team size while the change is sent', async () => {
+    const held = heldReply(reply(200, eventRecord({ maximumUsers: 12 }, footballMatch(10))));
+    stubApi({ [UPDATE_URL]: held.handler });
+    const { user } = renderDialog(MATCH);
+
+    await user.click(save());
+
+    expect(await screen.findByRole('button', { name: 'Saving...' })).toBeDisabled();
+    expect(teamSize()).toBeDisabled();
+    held.release();
   });
 });

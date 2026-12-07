@@ -1,5 +1,6 @@
 import { ROOMS_COPY } from '../rooms/copy';
 import { EVENTS_COPY } from './copy';
+import type { TeamSizeError } from './eventForm';
 import type { EventFailure } from './failures';
 
 /**
@@ -53,4 +54,39 @@ export function loadFailureText(failure: EventFailure): string {
   if (failure === 'network') return ROOMS_COPY.common.network;
   if (failure === 'origin') return ROOMS_COPY.common.origin;
   return ROOMS_COPY.common.server;
+}
+
+/**
+ * A draw that failed (event-types handoff 10.1): the alert of the draw dialog, or null when there is
+ * none. A 404 closes the dialog and the page is read again (F-E7); a 401 is the session guard's.
+ * `teamSizeChanged` tells a 400 whose re-read shows another team size (U4) from any other 400. Every
+ * failure without a text of its own, a 5xx included, says that the teams were not drawn.
+ */
+export function drawFailureText(failure: EventFailure, teamSizeChanged: boolean): string | null {
+  switch (failure) {
+    case 'not_found':
+    case 'session':
+      return null;
+    case 'selected_not_participant':
+      return EVENTS_COPY.error.selectedNotParticipant;
+    case 'validation':
+      return teamSizeChanged ? EVENTS_COPY.error.teamSizeChanged : EVENTS_COPY.error.drawFailed;
+    case 'not_creator':
+      return EVENTS_COPY.error.notCreator;
+    case 'not_football_match':
+      return EVENTS_COPY.error.notFootballMatch;
+    case 'network':
+      return ROOMS_COPY.common.network;
+    case 'origin':
+      return ROOMS_COPY.common.origin;
+    default:
+      return EVENTS_COPY.error.drawFailed;
+  }
+}
+
+/** The team size check that failed before submit, shown on the Team size field (REQ-T040, REQ-T046, U5). */
+export function teamSizeErrorText(error: TeamSizeError): string {
+  if (error === 'missing') return EVENTS_COPY.error.teamSizeEmpty;
+  if (error === 'invalid') return EVENTS_COPY.error.teamSizeRange;
+  return EVENTS_COPY.error.teamSizeAboveMaximum;
 }

@@ -9,7 +9,8 @@ import { refreshEventsList } from './queries';
 
 /**
  * EV1: creates the event and opens its page (REQ-E071). The form stays busy until the page is
- * left, so a second press cannot create a second event (REQ-E073).
+ * left, so a second press cannot create a second event (REQ-E073). The draft is an event with no
+ * type, or a football match with its team size (REQ-T010, REQ-T015).
  */
 export function useCreateEvent(roomId: number) {
   const client = useQueryClient();

@@ -7,7 +7,7 @@ import { createQueryClient } from '../app/queryClient';
 import { errorReply, heldReply, stubApi } from '../test/api';
 import { EventsSection } from './EventsSection';
 import { deletedEventState } from './eventNotice';
-import { EMPTY_LIST_BODY, EVENTS_URL, LIST_BODY, ROOM_ID, freezeClock, reply } from './testFixtures';
+import { EMPTY_LIST_BODY, EVENTS_URL, LIST_BODY, LIST_SUMMARIES, ROOM_ID, footballMatch, freezeClock, reply } from './testFixtures';
 
 function renderSection(entry: InitialEntry = '/rooms/3') {
   const client = createQueryClient();
@@ -100,5 +100,22 @@ describe('events section of the room page (REQ-E040, REQ-E069, REQ-E072)', () =>
     renderSection({ pathname: '/rooms/3', state: deletedEventState('Quiz night') });
 
     expect(await screen.findByRole('status')).toHaveTextContent('Event "Quiz night" was deleted.');
+  });
+
+  it('shows "Football match" after the name of a football match, outside its link, and no team size (REQ-T041)', async () => {
+    const [hike, game, quiz] = LIST_SUMMARIES;
+    const match = { ...game, name: 'Thursday hall ball', ...footballMatch(10) };
+    stubApi({ [EVENTS_URL]: reply(200, { events: [hike, match, quiz] }) });
+    renderSection();
+
+    const items = await rows();
+    const link = within(items[1] as HTMLElement).getByRole('link', { name: 'Thursday hall ball' });
+    expect(link).toHaveAttribute('href', '/rooms/3/events/21');
+    const type = within(items[1] as HTMLElement).getByText('Football match');
+    expect(link).not.toContainElement(type);
+    expect(link.compareDocumentPosition(type) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(items[1]).not.toHaveTextContent(/5 v 5|10 players|Team size/);
+    expect(items[0]).not.toHaveTextContent('Football match');
+    expect(items[2]).not.toHaveTextContent('Football match');
   });
 });

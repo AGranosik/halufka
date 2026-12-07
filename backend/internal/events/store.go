@@ -15,6 +15,16 @@ const (
 	RoleParticipant Role = "participant"
 )
 
+// EventType is the type of an event (REQ-T001, REQ-T014). The empty type is an event with no
+// type, which follows docs/spec/events.md unchanged (REQ-T010).
+type EventType string
+
+// The event types of this version (REQ-T002). TypeFootballMatch is also the API value.
+const (
+	TypeNone          EventType = ""
+	TypeFootballMatch EventType = "football_match"
+)
+
 // EndReason says why a participation ended (REQ-E077). A room leave, removal or delete
 // writes no event row, so no room reason is written in v1 (REQ-E028 to REQ-E030).
 type EndReason string
@@ -94,10 +104,23 @@ type Tx interface {
 	EndOpenParticipations(ctx context.Context, eventID int64, at time.Time, reason EndReason) error
 	// HideEvent sets deleted_at on a live event (REQ-E038). The row is kept.
 	HideEvent(ctx context.Context, eventID int64, at time.Time) error
+	// InsertDraw stores a draw and one member row per user of its two teams, and returns the
+	// draw ID (REQ-T029). The database refuses a user twice in one draw.
+	InsertDraw(ctx context.Context, in NewDraw) (int64, error)
+	// LatestDrawID returns the ID of the latest draw of eventID: its draw with the highest ID,
+	// whatever the draw times (REQ-T029). It returns ErrNotFound when the event has no draw.
+	LatestDrawID(ctx context.Context, eventID int64) (int64, error)
+	// Draw returns the draw drawID with its two teams (REQ-T030, REQ-T032). Members whose account
+	// is soft-deleted are left out. InEvent is true when the member has a counted participation of
+	// the event now (REQ-E081). Each team is sorted by name, then surname (the column collation),
+	// then user ID. It returns ErrNotFound when there is no such draw.
+	Draw(ctx context.Context, drawID int64) (Draw, error)
 }
 
 // Event is a stored event as the services use it (REQ-E001, section 6). ParticipantCount
 // is the seat count: the active participations of active accounts (REQ-E006, REQ-E032).
+// TeamSize is the team size of a football match, and 0 for an event with no type, which has
+// none (REQ-T015 to REQ-T017); the store keeps 0 as null.
 type Event struct {
 	ID               int64
 	RoomID           int64
@@ -105,15 +128,20 @@ type Event struct {
 	StartsAt         time.Time
 	MaximumUsers     int
 	ParticipantCount int
+	Type             EventType
+	TeamSize         int
 }
 
-// NewEvent is the input of InsertEvent. Name is already normalised (REQ-E008).
+// NewEvent is the input of InsertEvent. Name is already normalised (REQ-E008). Type and
+// TeamSize are as in Event.
 type NewEvent struct {
 	RoomID       int64
 	Name         string
 	StartsAt     time.Time
 	MaximumUsers int
 	CreatedAt    time.Time
+	Type         EventType
+	TeamSize     int
 }
 
 // Participation is a participation row: a user's seat in an event (section 6). It is
@@ -132,4 +160,33 @@ type Participant struct {
 	Name    string
 	Surname string
 	Role    Role
+}
+
+// NewDraw is the input of InsertDraw: the event, the user who ran the draw, the time of the
+// draw from the application clock, and the user IDs of each team (REQ-T024, REQ-T029, REQ-T032).
+type NewDraw struct {
+	EventID int64
+	DrawnBy int64
+	DrawnAt time.Time
+	TeamA   []int64
+	TeamB   []int64
+}
+
+// Draw is a stored team draw as the event page shows it (REQ-T029, REQ-T032). Who ran it is
+// stored, not shown, so it is not here.
+type Draw struct {
+	ID      int64
+	DrawnAt time.Time
+	TeamA   []DrawMember
+	TeamB   []DrawMember
+}
+
+// DrawMember is a person in a drawn team (REQ-T030, REQ-T032). InEvent is false when the person
+// is no longer a current participant of the event.
+type DrawMember struct {
+	UserID  int64
+	Login   string
+	Name    string
+	Surname string
+	InEvent bool
 }

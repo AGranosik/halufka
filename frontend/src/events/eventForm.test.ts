@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_TEAM_SIZE,
+  MIN_TEAM_SIZE,
   checkEventForm,
   checkEventName,
   checkMaximumUsers,
   checkStartsAt,
+  checkTeamSize,
+  clearFieldError,
+  firstErrorField,
   formatEventTime,
+  toEventChanges,
   toLocalInputValue,
 } from './eventForm';
 
@@ -46,6 +52,43 @@ describe('checkMaximumUsers (REQ-E013)', () => {
 
   it.each(['', '1', '51', '3.5', '1e1', 'four', '-2'])('refuses %j', (raw) => {
     expect(checkMaximumUsers(raw)).toEqual({ ok: false, error: 'invalid' });
+  });
+});
+
+describe('checkTeamSize (REQ-T015 to REQ-T018)', () => {
+  it('allows an even whole number from 2 to 50', () => {
+    expect(MIN_TEAM_SIZE).toBe(2);
+    expect(MAX_TEAM_SIZE).toBe(50);
+    expect(checkTeamSize('2', 50)).toEqual({ ok: true, value: 2 });
+    expect(checkTeamSize('10', 50)).toEqual({ ok: true, value: 10 });
+    expect(checkTeamSize('50', 50)).toEqual({ ok: true, value: 50 });
+    expect(checkTeamSize(' 4 ', 4)).toEqual({ ok: true, value: 4 });
+  });
+
+  it.each(['', '   '])('asks for a team size when none is given (%j)', (raw) => {
+    expect(checkTeamSize(raw, 10)).toEqual({ ok: false, error: 'missing' });
+  });
+
+  it.each(['0', '1', '3', '49', '51', '52', '-2', '2.5', '4.0', '1e1', 'four', '4 4'])(
+    'refuses %j: not an even whole number from 2 to 50',
+    (raw) => {
+      expect(checkTeamSize(raw, 50)).toEqual({ ok: false, error: 'invalid' });
+    },
+  );
+
+  it('refuses a team size above the maximum users, and allows one equal to it', () => {
+    expect(checkTeamSize('6', 4)).toEqual({ ok: false, error: 'above_maximum' });
+    expect(checkTeamSize('4', 4)).toEqual({ ok: true, value: 4 });
+  });
+
+  it('reports a value that is not allowed before a value above the maximum', () => {
+    expect(checkTeamSize('51', 4)).toEqual({ ok: false, error: 'invalid' });
+    expect(checkTeamSize('5', 4)).toEqual({ ok: false, error: 'invalid' });
+  });
+
+  it('checks only its own rules when there is no valid maximum to compare with', () => {
+    expect(checkTeamSize('50', null)).toEqual({ ok: true, value: 50 });
+    expect(checkTeamSize('3', null)).toEqual({ ok: false, error: 'invalid' });
   });
 });
 
@@ -102,7 +145,7 @@ describe('checkEventForm', () => {
       checkEventForm({ name: ' Padel  night ', startsAt: '2026-12-03T10:01', maximumUsers: '4' }, { now: NOW }),
     ).toEqual({
       ok: true,
-      draft: { name: 'Padel night', startsAt: utc(new Date(2026, 11, 3, 10, 1)), maximumUsers: 4 },
+      draft: { name: 'Padel night', startsAt: utc(new Date(2026, 11, 3, 10, 1)), maximumUsers: 4, type: null },
     });
   });
 
@@ -127,7 +170,7 @@ describe('checkEventForm', () => {
         { name: 'Padel', startsAt: '2026-12-01T10:00', maximumUsers: '4' },
         { now: NOW, storedStartsAt: stored },
       ),
-    ).toEqual({ ok: true, draft: { name: 'Padel', startsAt: stored, maximumUsers: 4 } });
+    ).toEqual({ ok: true, draft: { name: 'Padel', startsAt: stored, maximumUsers: 4, type: null } });
 
     expect(
       checkEventForm(
@@ -135,5 +178,130 @@ describe('checkEventForm', () => {
         { now: NOW, storedStartsAt: stored },
       ),
     ).toEqual({ ok: false, errors: { name: { error: 'empty', count: 0 } } });
+  });
+});
+
+describe('checkEventForm with the event type (REQ-T040, REQ-T046)', () => {
+  const VALUES = { name: 'Five a side', startsAt: '2026-12-03T10:01', maximumUsers: '12' };
+  const STARTS_AT = utc(new Date(2026, 11, 3, 10, 1));
+
+  it('returns a draft with no type and no team size when no type is chosen', () => {
+    const checked = checkEventForm(VALUES, { now: NOW }, { type: null });
+    expect(checked).toEqual({
+      ok: true,
+      draft: { name: 'Five a side', startsAt: STARTS_AT, maximumUsers: 12, type: null },
+    });
+    expect(checked.ok && 'teamSize' in checked.draft).toBe(false);
+  });
+
+  it('returns a football match draft with the team size as a number', () => {
+    expect(checkEventForm(VALUES, { now: NOW }, { type: 'football_match', teamSize: ' 10 ' })).toEqual({
+      ok: true,
+      draft: { name: 'Five a side', startsAt: STARTS_AT, maximumUsers: 12, type: 'football_match', teamSize: 10 },
+    });
+  });
+
+  it('reports a missing team size together with the other wrong fields', () => {
+    expect(
+      checkEventForm({ ...VALUES, name: '' }, { now: NOW }, { type: 'football_match', teamSize: '' }),
+    ).toEqual({ ok: false, errors: { name: { error: 'empty', count: 0 }, teamSize: 'missing' } });
+  });
+
+  it('reports a team size that is not allowed', () => {
+    expect(checkEventForm(VALUES, { now: NOW }, { type: 'football_match', teamSize: '7' })).toEqual({
+      ok: false,
+      errors: { teamSize: 'invalid' },
+    });
+  });
+
+  it('compares the team size with the maximum as typed in the same form', () => {
+    expect(
+      checkEventForm({ ...VALUES, maximumUsers: '4' }, { now: NOW }, { type: 'football_match', teamSize: '6' }),
+    ).toEqual({ ok: false, errors: { teamSize: 'above_maximum' } });
+  });
+
+  it('checks the team size on its own rules only while the maximum is wrong', () => {
+    expect(
+      checkEventForm({ ...VALUES, maximumUsers: '60' }, { now: NOW }, { type: 'football_match', teamSize: '50' }),
+    ).toEqual({ ok: false, errors: { maximumUsers: 'invalid' } });
+  });
+
+  it('ignores the team size field while no type is chosen', () => {
+    expect(checkEventForm({ ...VALUES, maximumUsers: '60' }, { now: NOW }, { type: null })).toEqual({
+      ok: false,
+      errors: { maximumUsers: 'invalid' },
+    });
+  });
+
+  it('keeps the past-time rule of an edit for a football match whose stored time has passed', () => {
+    const stored = utc(new Date(2026, 11, 1, 10, 0));
+    expect(
+      checkEventForm(
+        { ...VALUES, startsAt: '2026-12-01T10:00' },
+        { now: NOW, storedStartsAt: stored },
+        { type: 'football_match', teamSize: '2' },
+      ),
+    ).toEqual({
+      ok: true,
+      draft: { name: 'Five a side', startsAt: stored, maximumUsers: 12, type: 'football_match', teamSize: 2 },
+    });
+  });
+});
+
+describe('toEventChanges (EV4, REQ-T019, REQ-T051)', () => {
+  const FIELDS = { name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4 };
+
+  it('sends the fields of an event with no type, and neither a type nor a team size', () => {
+    const changes = toEventChanges({ ...FIELDS, type: null });
+    expect(changes).toEqual(FIELDS);
+    expect(Object.keys(changes)).toEqual(['name', 'startsAt', 'maximumUsers']);
+  });
+
+  it('sends the team size of a football match, and no type', () => {
+    const changes = toEventChanges({ ...FIELDS, type: 'football_match', teamSize: 2 });
+    expect(changes).toEqual({ ...FIELDS, teamSize: 2 });
+    expect(Object.keys(changes)).toEqual(['name', 'startsAt', 'maximumUsers', 'teamSize']);
+  });
+});
+
+describe('clearFieldError (REQ-E075, U5)', () => {
+  it('drops the error of the field that changed and keeps the others', () => {
+    expect(clearFieldError({ name: { error: 'empty', count: 0 }, startsAt: 'past' }, 'name')).toEqual({ startsAt: 'past' });
+  });
+
+  it('does not change the errors it is given', () => {
+    const errors = { startsAt: 'past' as const };
+    clearFieldError(errors, 'startsAt');
+    expect(errors).toEqual({ startsAt: 'past' });
+  });
+
+  it('drops a team size above the maximum when the maximum changes, because either field can fix it', () => {
+    expect(clearFieldError({ maximumUsers: 'invalid', teamSize: 'above_maximum' }, 'maximumUsers')).toEqual({});
+    expect(clearFieldError({ teamSize: 'above_maximum' }, 'maximumUsers')).toEqual({});
+  });
+
+  it('keeps the team size errors of its own rules when the maximum changes', () => {
+    expect(clearFieldError({ maximumUsers: 'invalid', teamSize: 'missing' }, 'maximumUsers')).toEqual({ teamSize: 'missing' });
+    expect(clearFieldError({ teamSize: 'invalid' }, 'maximumUsers')).toEqual({ teamSize: 'invalid' });
+  });
+
+  it('drops every team size error when the team size changes', () => {
+    expect(clearFieldError({ teamSize: 'above_maximum', name: { error: 'empty', count: 0 } }, 'teamSize')).toEqual({
+      name: { error: 'empty', count: 0 },
+    });
+  });
+});
+
+describe('firstErrorField (the focus after a submit with errors)', () => {
+  it('follows the order of the form: name, date and time, maximum users, team size', () => {
+    const all = { name: { error: 'empty', count: 0 }, startsAt: 'past', maximumUsers: 'invalid', teamSize: 'missing' } as const;
+    expect(firstErrorField(all)).toBe('name');
+    expect(firstErrorField({ startsAt: 'missing', maximumUsers: 'invalid', teamSize: 'missing' })).toBe('startsAt');
+    expect(firstErrorField({ maximumUsers: 'invalid', teamSize: 'invalid' })).toBe('maximumUsers');
+    expect(firstErrorField({ teamSize: 'above_maximum' })).toBe('teamSize');
+  });
+
+  it('gives nothing when no field has an error', () => {
+    expect(firstErrorField({})).toBeUndefined();
   });
 });
