@@ -2,6 +2,7 @@ import { useState, type ReactElement } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { PATHS } from '../app/paths';
 import { EventsSection } from '../events/EventsSection';
+import { PointsSection } from '../events/PointsSection';
 import { Notice } from '../components/Notice';
 import { Screen } from '../components/Screen';
 import { useSessionUser } from '../session/useSessionUser';
@@ -92,6 +93,11 @@ function RoomDetails({ roomId }: { roomId: number }): ReactElement {
         </p>
         {notice !== null && <Notice kind={notice.kind}>{notice.text}</Notice>}
         <EventsSection roomId={roomId} />
+        <PointsSection
+          roomId={roomId}
+          viewerId={me.id}
+          membersKey={data.members.map((member) => member.userId).join(',')}
+        />
         {creator && <InvitationSection roomId={roomId} invitation={data.invitation} onNotice={setNotice} />}
         <MembersSection
           roomId={roomId}
@@ -111,7 +117,11 @@ function RoomDetails({ roomId }: { roomId: number }): ReactElement {
   );
 }
 
-/** RM-03 and RM-04 (REQ-R010, REQ-R055, REQ-R059, REQ-R062, REQ-R073). */
+/**
+ * RM-03 and RM-04 (REQ-R010, REQ-R055, REQ-R059, REQ-R062, REQ-R073). The sections, in order: Events,
+ * Points (match-results DM-9, directly below Events), then Invitation link, Members and Room settings
+ * for the creator, or Members and Membership for a member.
+ */
 export function RoomPage(): ReactElement {
   const { roomId } = useParams();
   const id = parseRoomId(roomId);

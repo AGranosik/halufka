@@ -79,8 +79,38 @@ export function drawFailureText(failure: EventFailure, teamSizeChanged: boolean)
       return ROOMS_COPY.common.network;
     case 'origin':
       return ROOMS_COPY.common.origin;
+    case 'result_declared':
+      return EVENTS_COPY.error.resultDeclaredDraw;
     default:
       return EVENTS_COPY.error.drawFailed;
+  }
+}
+
+/**
+ * A declaration, change or clear of a result that failed (match-results handoff 10.2, EV10): the
+ * alert of the "Declare winner" dialog, or null when there is none. A 404 closes the dialog and the
+ * page is read again (F-E7); a 401 is the session guard's. Every failure without a text of its own
+ * (400, 409 not_football_match, a 5xx, any other answer) says that the result was not saved (N1).
+ */
+export function resultFailureText(failure: EventFailure): string | null {
+  switch (failure) {
+    case 'not_found':
+    case 'session':
+      return null;
+    case 'not_creator':
+      return EVENTS_COPY.error.notCreator;
+    case 'event_not_finished':
+      return EVENTS_COPY.error.eventNotFinished;
+    case 'no_draw':
+      return EVENTS_COPY.error.noDraw;
+    case 'draw_not_latest':
+      return EVENTS_COPY.error.drawNotLatest;
+    case 'network':
+      return ROOMS_COPY.common.network;
+    case 'origin':
+      return ROOMS_COPY.common.origin;
+    default:
+      return EVENTS_COPY.error.resultFailed;
   }
 }
 

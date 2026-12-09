@@ -21,6 +21,7 @@ import { renderApp } from '../test/renderApp';
 import { createdEventState } from './eventNotice';
 import {
   ANNA,
+  ANNA_CREATOR,
   BEN,
   CREATOR_PARTICIPANTS,
   EVENT_URL,
@@ -29,10 +30,15 @@ import {
   MIRA,
   PAST,
   PETER,
+  RESULT_URL,
   ROOM_AS_MEMBER,
+  drawOf,
   eventPage,
+  footballMatch,
   freezeClock,
   reply,
+  resultOf,
+  teamMember,
 } from './testFixtures';
 
 const JOINED = 'You joined "Board game night".';
@@ -343,5 +349,48 @@ describe('event page states of loading and failure (F-E9, E-09)', () => {
 
     await heading();
     expect(screen.getByRole('status')).toHaveTextContent('Event created.');
+  });
+});
+
+describe('event page: the notice of a result (match-results REQ-M063, DM-6)', () => {
+  beforeEach(() => {
+    freezeClock();
+  });
+
+  it('shows "Result saved." at the top of Teams only, and opening another dialog clears it', async () => {
+    const match = (result: ReturnType<typeof resultOf> | null) =>
+      eventPage({
+        isCreator: true,
+        isParticipant: true,
+        participants: [ANNA_CREATOR, BEN],
+        kind: footballMatch(2),
+        startsAt: PAST,
+        latestDraw: drawOf([teamMember(ANNA_CREATOR)], [teamMember(BEN)]),
+        result,
+      });
+    stubApi({
+      [ME]: userReply(USER),
+      [roomRoute(3)]: roomReply(ROOM_CREATOR),
+      [EVENT_URL]: [reply(200, match(null)), reply(200, match(resultOf('B')))],
+      [RESULT_URL]: reply(200, { result: resultOf('B') }),
+    });
+    renderApp('/rooms/3/events/21');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Declare winner' }));
+    const dialog = screen.getByRole('dialog', { name: 'Declare winner' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Team B' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save result' }));
+
+    const teams = screen.getByRole('region', { name: 'Teams' });
+    const notice = await within(teams).findByRole('status');
+    expect(notice).toHaveTextContent('Result saved.');
+    expect(screen.getAllByRole('status')).toEqual([notice]);
+
+    await user.click(button('Edit event'));
+    expect(screen.getByRole('dialog', { name: 'Edit event' })).toBeInTheDocument();
+    expect(screen.queryByText('Result saved.')).not.toBeInTheDocument();
+    await user.click(button('Cancel'));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

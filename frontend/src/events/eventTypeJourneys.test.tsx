@@ -27,7 +27,9 @@ import {
   KATRIN,
   LIST_SUMMARIES,
   MIRA,
+  NO_POINTS_BODY,
   PETER,
+  POINTS_URL,
   ROOM_AS_MEMBER,
   UPDATE_URL,
   drawOf,
@@ -115,6 +117,7 @@ describe('journeys of the event types feature', () => {
       [EVENTS_URL]: [reply(200, { events: [] }), reply(200, { events: [MATCH_SUMMARY] })],
       [CREATE_URL]: reply(201, eventRecord({ name: MATCH_NAME, maximumUsers: 5 }, footballMatch(4))),
       [EVENT_URL]: reply(200, created),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
     });
     renderApp('/rooms/3');
     const user = userEvent.setup();
@@ -239,6 +242,7 @@ describe('journeys of the event types feature', () => {
           latestDraw: draw,
         }),
       ),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
     });
     renderApp('/rooms/3');
     const user = userEvent.setup();

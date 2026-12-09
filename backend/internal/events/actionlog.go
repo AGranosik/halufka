@@ -11,20 +11,24 @@ import (
 type Action string
 
 // The logged actions (REQ-E048): create, edit, delete, join, leave and remove a participant,
-// and the team draw of a football match (REQ-T057). A change of the team size is an edit.
+// the team draw of a football match (REQ-T057), and the result of a football match: a declaration
+// or a change is declare_result, a clear is clear_result (REQ-M075). A change of the team size is
+// an edit.
 const (
-	ActionCreate    Action = "create_event"
-	ActionEdit      Action = "edit_event"
-	ActionDelete    Action = "delete_event"
-	ActionJoin      Action = "join_event"
-	ActionLeave     Action = "leave_event"
-	ActionRemove    Action = "remove_participant"
-	ActionDrawTeams Action = "draw_teams"
+	ActionCreate        Action = "create_event"
+	ActionEdit          Action = "edit_event"
+	ActionDelete        Action = "delete_event"
+	ActionJoin          Action = "join_event"
+	ActionLeave         Action = "leave_event"
+	ActionRemove        Action = "remove_participant"
+	ActionDrawTeams     Action = "draw_teams"
+	ActionDeclareResult Action = "declare_result"
+	ActionClearResult   Action = "clear_result"
 )
 
 // ActionEntry is the log entry of one successful action: the user, the action, the
 // room, the event and the time (REQ-E048). It has no field for a login, a name, a
-// surname or a team list, so the services cannot write them (REQ-E049, REQ-T057).
+// surname or a team list, so the services cannot write them (REQ-E049, REQ-T057, REQ-M075).
 type ActionEntry struct {
 	UserID  int64
 	Action  Action
@@ -32,9 +36,12 @@ type ActionEntry struct {
 	EventID int64
 	// TargetUserID is the removed participant's user ID. Only the remove entry sets it.
 	TargetUserID int64
-	// DrawID is the ID of the stored draw. Only the draw entry sets it (REQ-T057).
+	// DrawID is the ID of the stored draw. The draw entry and the result entries set it
+	// (REQ-T057, REQ-M075).
 	DrawID int64
-	At     time.Time
+	// ResultID is the ID of the stored result row. Only the result entries set it (REQ-M075).
+	ResultID int64
+	At       time.Time
 }
 
 // ActionLogger writes the entries of the event actions. The HTTP layer wires the
@@ -51,7 +58,8 @@ func (discardLogger) LogAction(context.Context, ActionEntry) {}
 
 // SlogActionLogger writes one structured line per entry (REQ-E048), through a slog
 // logger. Each line carries user_id, action, room_id, event_id and time; the remove
-// line also carries target_user_id, and the draw line draw_id (REQ-T057).
+// line also carries target_user_id, the draw line draw_id (REQ-T057), and the result lines
+// draw_id and result_id (REQ-M075).
 type SlogActionLogger struct {
 	logger *slog.Logger
 }
@@ -80,6 +88,8 @@ func (l SlogActionLogger) LogAction(ctx context.Context, e ActionEntry) {
 		attrs = append(attrs, slog.Int64("target_user_id", e.TargetUserID))
 	case ActionDrawTeams:
 		attrs = append(attrs, slog.Int64("draw_id", e.DrawID))
+	case ActionDeclareResult, ActionClearResult:
+		attrs = append(attrs, slog.Int64("draw_id", e.DrawID), slog.Int64("result_id", e.ResultID))
 	}
 	l.logger.LogAttrs(ctx, slog.LevelInfo, actionLogMessage, attrs...)
 }

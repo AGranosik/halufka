@@ -1,6 +1,9 @@
 package events
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 // Errors of the event services. The HTTP layer maps each one to its status and code
 // (spec section 7.2a). A refusal that is checked before any state change returns one
@@ -43,4 +46,26 @@ var (
 	// REQ-E013, REQ-E014, REQ-E034, REQ-T015 to REQ-T018, REQ-T022, REQ-T050). It maps to 400
 	// validation_failed. Each refusal wraps it with the reason.
 	ErrValidation = errors.New("events: validation failed")
+	// ErrResultNotFootballMatch is returned when the creator sends a result for an event with no
+	// type. It maps to 409 not_football_match, the code of ErrNotFootballMatch, with the text of a
+	// result (REQ-M002, REQ-M071).
+	ErrResultNotFootballMatch = errors.New("events: a winner can be declared only for a football match")
+	// ErrEventNotFinished is returned when a result is sent before the time of the football match
+	// has passed (a time equal to now, to the minute, counts as passed). It maps to 409
+	// event_not_finished (REQ-M012).
+	ErrEventNotFinished = errors.New("events: the match has not finished yet")
+	// ErrNoDraw is returned when a result is sent for a football match with no draw. It maps to
+	// 409 no_draw (REQ-M021).
+	ErrNoDraw = errors.New("events: the match has no draw")
+	// ErrDrawNotLatest is returned when a result names a draw that is not the latest draw of the
+	// football match. It maps to 409 draw_not_latest (REQ-M021).
+	ErrDrawNotLatest = errors.New("events: the draw is not the latest draw of the match")
+	// ErrResultDeclared is returned when a football match has a current result and the action
+	// would change its teams or its time. It maps to 409 result_declared (REQ-M022, REQ-M023).
+	// The draw returns ErrResultBlocksDraw and the edit ErrResultBlocksTimeChange; both wrap it.
+	ErrResultDeclared = errors.New("events: a winner has been declared")
+	// ErrResultBlocksDraw is ErrResultDeclared for a draw (REQ-M022, REQ-M073).
+	ErrResultBlocksDraw = fmt.Errorf("%w: clear the result to draw again", ErrResultDeclared)
+	// ErrResultBlocksTimeChange is ErrResultDeclared for a new time (REQ-M023, REQ-M073).
+	ErrResultBlocksTimeChange = fmt.Errorf("%w: clear the result to change the time", ErrResultDeclared)
 )

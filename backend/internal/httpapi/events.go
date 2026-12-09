@@ -63,9 +63,9 @@ type eventActions interface {
 
 var _ eventActions = (*events.Service)(nil)
 
-// mountEvents registers the event routes EV1 to EV9 on mux. It runs when EventStore and
-// Resolver are set. The Origin check and the session guard are those of the room routes
-// (REQ-E044, REQ-E045), and the action log writes to logger (REQ-E048).
+// mountEvents registers the event routes EV1 to EV10 and the points route PT1 on mux. It runs
+// when EventStore and Resolver are set. The Origin check and the session guard are those of the
+// room routes (REQ-E044, REQ-E045), and the action log writes to logger (REQ-E048, REQ-M075).
 func mountEvents(mux *http.ServeMux, d Deps, logger *slog.Logger) {
 	if d.EventStore == nil || d.Resolver == nil {
 		return
@@ -76,6 +76,7 @@ func mountEvents(mux *http.ServeMux, d Deps, logger *slog.Logger) {
 	guard := rooms.NewGuard(origin, session.NewGuard(d.Resolver, authRefuser{logger: logger}))
 	svc := events.NewService(d.EventStore, time.Now, events.NewSlogActionLogger(logger))
 	mountEventRoutes(mux, guard, svc, logger)
+	mountResultRoutes(mux, guard, svc, logger)
 }
 
 // mountEventRoutes registers the event routes over actions. The data-changing routes run the
@@ -212,7 +213,8 @@ type participantJSON struct {
 }
 
 // eventPageJSON is the body of EV3. LatestDraw is null for an event with no type and for a
-// football match with no draw (REQ-T052).
+// football match with no draw (REQ-T052). Result is always present: null for an event with no
+// type and for a football match with no current result; otherwise it names LatestDraw (REQ-M070).
 type eventPageJSON struct {
 	eventJSON
 	IsCreator     bool              `json:"isCreator"`
@@ -220,6 +222,7 @@ type eventPageJSON struct {
 	ViewerRemoved bool              `json:"viewerRemoved"`
 	Participants  []participantJSON `json:"participants"`
 	LatestDraw    *drawJSON         `json:"latestDraw"`
+	Result        *resultJSON       `json:"result"`
 }
 
 // joinJSON is the body of EV6.
@@ -235,8 +238,8 @@ func eventTime(t time.Time) string {
 	return t.UTC().Format(time.RFC3339)
 }
 
-// drawTime formats the time of a draw: RFC 3339 in UTC, ending in Z, to the second, with no
-// fraction (event-types section 7.2).
+// drawTime formats the time of a draw, and the time of a result: RFC 3339 in UTC, ending in Z,
+// to the second, with no fraction (event-types section 7.2; match results section 7.2).
 func drawTime(t time.Time) string {
 	return t.UTC().Truncate(time.Second).Format(time.RFC3339)
 }
@@ -352,6 +355,7 @@ func (rt eventRoutes) page(w http.ResponseWriter, r *http.Request) {
 		ViewerRemoved: p.ViewerRemoved,
 		Participants:  parts,
 		LatestDraw:    latest,
+		Result:        toResultJSON(p.Result),
 	})
 }
 
@@ -453,20 +457,30 @@ func (rt eventRoutes) draw(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, drawToJSON(d))
 }
 
-// fail answers a failed action with its status and code (REQ-E043). An error that no case
-// names is an internal failure, logged, and answered with the generic envelope.
+// fail answers a failed action with its status and code (REQ-E043).
 func (rt eventRoutes) fail(w http.ResponseWriter, r *http.Request, what string, err error) {
+	writeEventFailure(w, r, rt.logger, what, err)
+}
+
+// writeEventFailure answers a failed event action with its status and code (REQ-E043). An error
+// that no case names is an internal failure, logged to logger, and answered with the generic
+// envelope.
+func writeEventFailure(w http.ResponseWriter, r *http.Request, logger *slog.Logger, what string, err error) {
 	ref, ok := eventRefusal(err)
 	if !ok {
-		failInternal(w, r, rt.logger, what, err)
+		failInternal(w, r, logger, what, err)
 		return
 	}
 	writeError(w, ref.status, ref.code, ref.message)
 }
 
-// eventRefusal maps an error of the event services to its status, code and message. It
-// reports false for an error that no case names.
+// eventRefusal maps an error of the event services to its status, code and message. The refusals
+// of a result come first, so that each one keeps its own text (resultRefusal). It reports false for
+// an error that no case names.
 func eventRefusal(err error) (eventAnswer, bool) {
+	if ref, ok := resultRefusal(err); ok {
+		return ref, true
+	}
 	switch {
 	case errors.Is(err, events.ErrNotFound):
 		return eventAnswer{http.StatusNotFound, "not_found", msgEventNotFound}, true

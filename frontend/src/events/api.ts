@@ -2,9 +2,9 @@ import { requestJson, requestNoContent, type ApiResult, type Decoder } from '../
 import { isBoolean, isRecord, isString } from '../api/guards';
 
 /**
- * Typed calls for the events endpoints EV1 to EV9 (docs/spec/events.md and docs/spec/event-types.md,
- * section 7.2). Errors come back as the shared `ApiResult`; the callers map `error.code` with
- * `failureOf` (failures.ts). The time field is `startsAt` in every request and response (section
+ * Typed calls for the events endpoints EV1 to EV10 and the points of a room, PT1 (docs/spec/events.md,
+ * docs/spec/event-types.md and docs/spec/match-results.md, section 7.2). Errors come back as the
+ * shared `ApiResult`; the callers map `error.code` with `failureOf` (failures.ts). The time field is `startsAt` in every request and response (section
  * 7.2), in RFC 3339 UTC with 'Z' at minute precision (section 7.4).
  */
 
@@ -60,10 +60,28 @@ export type DrawnTeam<T extends TeamName> = { team: T; members: TeamMember[] };
 export type TeamDraw = { id: number; drawnAt: string; teams: [DrawnTeam<'A'>, DrawnTeam<'B'>] };
 
 /**
+ * The current result of a football match (EV3 `result`, the EV10 answer; REQ-M020, REQ-M070): the
+ * winning team of the draw `drawId`, which is always the latest draw of the event. `declaredAt` is
+ * RFC 3339 in UTC to the second. A match with no result, or a cleared one, has result null.
+ */
+export type MatchResult = { id: number; drawId: number; winningTeam: TeamName; declaredAt: string };
+
+/**
+ * The EV10 body (REQ-M071): the latest draw and its winning team; winningTeam null clears the result.
+ * Both keys are always sent.
+ */
+export type ResultRequest = { drawId: number; winningTeam: TeamName | null };
+
+/** A row of the points list of a room (PT1, REQ-M052): an active member and their points, 0 or more. */
+export type PointsRow = { userId: number; login: string; name: string; surname: string; points: number };
+
+/**
  * The event page (EV3). `isCreator`, `isParticipant` and `viewerRemoved` describe the caller.
  * `viewerRemoved` is true when the caller was removed from the event, so a join is refused with 404
  * (REQ-E021); the page keeps Join enabled for that caller even when the event is full or past.
  * `latestDraw` is null for an event with no type and for a football match with no draw (REQ-T052).
+ * `result` is null for an event with no type and for a football match with no current result; a
+ * result always names `latestDraw` (REQ-M070).
  */
 export type EventPage = EventRecord & {
   isCreator: boolean;
@@ -71,6 +89,7 @@ export type EventPage = EventRecord & {
   viewerRemoved: boolean;
   participants: EventParticipant[];
   latestDraw: TeamDraw | null;
+  result: MatchResult | null;
 };
 
 /** The fields that create (EV1) takes for every event; a change (EV4) takes any of them. */
@@ -122,6 +141,10 @@ function isUtcSecond(value: unknown): value is string {
 /** A team size as the API stores it: an even whole number of at least 2 (REQ-T016). */
 function isTeamSize(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 2 && value % 2 === 0;
+}
+
+function isTeamName(value: unknown): value is TeamName {
+  return value === 'A' || value === 'B';
 }
 
 /** Maps every item with `decode`; the whole list fails when one item does. */
@@ -206,12 +229,34 @@ function decodeLatestDraw(value: unknown): TeamDraw | null | undefined {
   return value === null ? null : decodeDraw(value);
 }
 
+/** A result names a winning team, 'A' or 'B'; a clear is result null, never a result with no team. */
+function decodeResult(value: unknown): MatchResult | undefined {
+  if (!isRecord(value)) return undefined;
+  const { id, drawId, winningTeam, declaredAt } = value;
+  if (!isId(id) || !isId(drawId) || !isTeamName(winningTeam) || !isUtcSecond(declaredAt)) return undefined;
+  return { id, drawId, winningTeam, declaredAt };
+}
+
+/** The key must be there: null, or a result (REQ-M070). */
+function decodeCurrentResult(value: unknown): MatchResult | null | undefined {
+  return value === null ? null : decodeResult(value);
+}
+
+/**
+ * The server guarantees that a result names the latest draw (so there is a draw, and the event is a
+ * football match). A page that breaks this is refused, so the screen never shows a winner of other teams.
+ */
+function resultFitsDraw(result: MatchResult | null, latestDraw: TeamDraw | null): boolean {
+  return result === null || (latestDraw !== null && result.drawId === latestDraw.id);
+}
+
 function decodePage(value: unknown): EventPage | undefined {
   if (!isRecord(value)) return undefined;
   const record = decodeRecord(value);
   const { isCreator, isParticipant, viewerRemoved } = value;
   const participants = decodeList(value.participants, decodeParticipant);
   const latestDraw = decodeLatestDraw(value.latestDraw);
+  const result = decodeCurrentResult(value.result);
   if (
     record === undefined ||
     !isBoolean(isCreator) ||
@@ -219,11 +264,32 @@ function decodePage(value: unknown): EventPage | undefined {
     !isBoolean(viewerRemoved) ||
     participants === undefined ||
     latestDraw === undefined ||
-    (record.type === null && latestDraw !== null)
+    result === undefined ||
+    (record.type === null && latestDraw !== null) ||
+    !resultFitsDraw(result, latestDraw)
   ) {
     return undefined;
   }
-  return { ...record, isCreator, isParticipant, viewerRemoved, participants, latestDraw };
+  return { ...record, isCreator, isParticipant, viewerRemoved, participants, latestDraw, result };
+}
+
+/** The EV10 answer: { result }, the stored result or null after a clear (REQ-M071). */
+function decodeResultAnswer(value: unknown): MatchResult | null | undefined {
+  return isRecord(value) ? decodeCurrentResult(value.result) : undefined;
+}
+
+function decodePointsRow(value: unknown): PointsRow | undefined {
+  if (!isRecord(value)) return undefined;
+  const { userId, login, name, surname, points } = value;
+  if (!isId(userId) || !isString(login) || !isString(name) || !isString(surname) || !isCount(points)) {
+    return undefined;
+  }
+  return { userId, login, name, surname, points };
+}
+
+/** The PT1 answer: { points: [...] }, kept in the server's order (REQ-M052). */
+function decodePoints(value: unknown): PointsRow[] | undefined {
+  return isRecord(value) ? decodeList(value.points, decodePointsRow) : undefined;
 }
 
 function decodeJoin(value: unknown): EventJoin | undefined {
@@ -307,4 +373,24 @@ export function removeParticipant(roomId: number, eventId: number, userId: numbe
  */
 export function drawTeams(roomId: number, eventId: number, userIds: readonly number[]): Promise<ApiResult<TeamDraw>> {
   return requestJson('POST', `${eventUrl(roomId, eventId)}/draws`, decodeDraw, { userIds: [...userIds] });
+}
+
+/**
+ * EV10: the event creator declares, changes or clears the result of a football match (REQ-M071).
+ * Only the two keys are sent, both always: winningTeam null clears, with the latest drawId. The
+ * server answers 200 with the result, or null after a clear; a request that changes nothing answers
+ * the unchanged result (REQ-M032).
+ */
+export function declareResult(
+  roomId: number,
+  eventId: number,
+  request: ResultRequest,
+): Promise<ApiResult<MatchResult | null>> {
+  const body = { drawId: request.drawId, winningTeam: request.winningTeam };
+  return requestJson('PUT', `${eventUrl(roomId, eventId)}/result`, decodeResultAnswer, body);
+}
+
+/** PT1: the points of every active member of the room, in the order the API sends them (REQ-M076). */
+export function getPoints(roomId: number): Promise<ApiResult<PointsRow[]>> {
+  return requestJson('GET', `${ROOMS}/${roomId}/points`, decodePoints);
 }

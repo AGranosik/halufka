@@ -35,7 +35,8 @@ function fullName(participant: EventParticipant): string {
  * current participant is checked when it opens; "Draw teams" is pressed only when exactly the team
  * size is checked. While the count is wrong the button stays focusable, aria-disabled and described
  * by the reason (U1, events D-E5); while the draw is sent it is really disabled. There is no
- * confirmation step. A refusal shows in the dialog; 403 and 409 not_football_match are final, and
+ * confirmation step. A refusal shows in the dialog; 403, 409 not_football_match and 409
+ * result_declared (a winner was declared after the page was read, match-results UM13) are final, and
  * the page is read again when the dialog closes (U11, F11).
  */
 export function DrawTeamsDialog(props: DrawTeamsDialogProps): ReactElement {
@@ -52,7 +53,7 @@ export function DrawTeamsDialog(props: DrawTeamsDialogProps): ReactElement {
 
   const failure = draw.isError ? failureOf(draw.error) : null;
   const busy = draw.isPending || draw.isSuccess;
-  const final = failure === 'not_creator' || failure === 'not_football_match';
+  const final = failure === 'not_creator' || failure === 'not_football_match' || failure === 'result_declared';
   const { count, ready } = selectionStatus(selection, participants, teamSize);
   const tooFew = participants.length < teamSize;
   const blocked = !ready && !busy && !final;

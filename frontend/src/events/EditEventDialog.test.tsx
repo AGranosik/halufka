@@ -13,12 +13,15 @@ import {
   MIRA,
   FUTURE,
   UPDATE_URL,
+  drawOf,
   eventPage,
   eventRecord,
   footballMatch,
   freezeClock,
   localInputOf,
   reply,
+  resultOf,
+  teamMember,
   utcOfLocal,
 } from './testFixtures';
 
@@ -343,5 +346,62 @@ describe('edit event dialog: team size (REQ-T046, REQ-T019, AC-T015, AC-T033)', 
     expect(await screen.findByRole('button', { name: 'Saving...' })).toBeDisabled();
     expect(teamSize()).toBeDisabled();
     held.release();
+  });
+});
+
+describe('edit event dialog: a match with a result (match-results REQ-M023, REQ-M065, UM12 (a), 04 state 2)', () => {
+  beforeEach(() => {
+    freezeClock();
+  });
+
+  const RESULT_DECLARED = 'A winner has been declared. Clear the result to change the time.';
+  const matchWithResult = () =>
+    eventPage({
+      isCreator: true,
+      startsAt: PAST,
+      participants: [PETER, MIRA, BEN],
+      kind: footballMatch(2),
+      latestDraw: drawOf([teamMember(PETER)], [teamMember(MIRA)]),
+      result: resultOf('A'),
+    });
+
+  it('shows 409 result_declared as the error of Date and time, with no alert, and keeps the values and Save event', async () => {
+    const api = stubApi({ [UPDATE_URL]: errorReply(409, 'result_declared') });
+    const { user, onSaved, onCancel } = renderDialog(matchWithResult());
+
+    const time = screen.getByLabelText('Date and time');
+    await user.clear(time);
+    await user.type(time, '2026-12-09T18:00');
+    await user.click(screen.getByRole('button', { name: 'Save event' }));
+
+    const field = await screen.findByLabelText('Date and time');
+    await vi.waitFor(() =>
+      expect(field).toHaveAccessibleDescription(/A winner has been declared\. Clear the result to change the time\.$/),
+    );
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveValue('2026-12-09T18:00');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save event' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(api.bodies(UPDATE_URL)).toEqual([
+      { name: 'Board game night', startsAt: utcOfLocal('2026-12-09T18:00'), maximumUsers: 5, teamSize: 2 },
+    ]);
+  });
+
+  it('clears the error of Date and time when a field changes', async () => {
+    stubApi({ [UPDATE_URL]: errorReply(409, 'result_declared') });
+    const { user } = renderDialog(matchWithResult());
+    const time = screen.getByLabelText('Date and time');
+    await user.clear(time);
+    await user.type(time, '2026-12-09T18:00');
+    await user.click(screen.getByRole('button', { name: 'Save event' }));
+    await screen.findByText(RESULT_DECLARED);
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), '!');
+
+    expect(screen.queryByText(RESULT_DECLARED)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Date and time')).not.toHaveAttribute('aria-invalid');
   });
 });

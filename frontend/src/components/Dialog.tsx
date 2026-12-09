@@ -28,6 +28,41 @@ const TAB_STOPS =
 
 const ENABLED_BUTTON = 'button:not([disabled])';
 
+/** A radio button with a name, which belongs to the group of the radios with that name in its form. */
+function isGroupedRadio(element: Element | null): element is HTMLInputElement {
+  return element instanceof HTMLInputElement && element.type === 'radio' && element.name !== '';
+}
+
+/**
+ * The one stop of the radio group of `radio` among `candidates`: its checked radio, or its first one
+ * when none is checked, as in the browser (the arrow keys move between the radios, natively).
+ */
+function groupStop(candidates: readonly HTMLElement[], radio: HTMLInputElement): HTMLElement {
+  const group = candidates.filter(
+    (candidate) => isGroupedRadio(candidate) && candidate.name === radio.name && candidate.form === radio.form,
+  );
+  return group.find((candidate) => isGroupedRadio(candidate) && candidate.checked) ?? group[0] ?? radio;
+}
+
+/**
+ * The Tab stops of the dialog in document order. A radio group is one stop (match-results handoff
+ * 10.8, item 1); a radio with no name is its own group. Nothing else differs from TAB_STOPS.
+ */
+function tabStops(dialog: HTMLElement): HTMLElement[] {
+  const candidates = [...dialog.querySelectorAll<HTMLElement>(TAB_STOPS)];
+  return candidates.filter((candidate) => !isGroupedRadio(candidate) || groupStop(candidates, candidate) === candidate);
+}
+
+/**
+ * The stop that the focus is on. A radio that is not the stop of its group (focused by a click or a
+ * script) counts as its group's stop, so Tab leaves the group from there.
+ */
+function currentStop(dialog: HTMLElement): Element | null {
+  const active = document.activeElement;
+  if (!isGroupedRadio(active)) return active;
+  return groupStop([...dialog.querySelectorAll<HTMLElement>(TAB_STOPS)], active);
+}
+
 /** Where Tab goes next, wrapping around; `from` is -1 when the focus is on no stop. */
 function nextIndex(from: number, step: 1 | -1, count: number): number {
   if (from < 0) return step === 1 ? 0 : count - 1;
@@ -78,8 +113,9 @@ export function Dialog(props: DialogProps): ReactElement {
     if (event.key === 'Escape' && !busy) onDismiss();
     if (event.key !== 'Tab') return;
     event.preventDefault();
-    const stops = [...event.currentTarget.querySelectorAll<HTMLElement>(TAB_STOPS)];
-    const from = stops.findIndex((stop) => stop === document.activeElement);
+    const stops = tabStops(event.currentTarget);
+    const current = currentStop(event.currentTarget);
+    const from = stops.findIndex((stop) => stop === current);
     stops[nextIndex(from, event.shiftKey ? -1 : 1, stops.length)]?.focus();
   }
 

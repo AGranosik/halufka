@@ -18,7 +18,9 @@ import {
   LIST_BODY,
   LIST_SUMMARIES,
   MIRA,
+  NO_POINTS_BODY,
   PETER,
+  POINTS_URL,
   ROOM_AS_MEMBER,
   UPDATE_URL,
   eventPage,
@@ -54,6 +56,7 @@ describe('journeys of the events feature', () => {
       [EVENTS_URL]: [reply(200, EMPTY_LIST_BODY), reply(200, { events: [LIST_SUMMARIES[1]] })],
       [CREATE_URL]: reply(201, eventRecord()),
       [EVENT_URL]: reply(200, CREATOR_PAGE),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
     });
     renderApp('/rooms/3');
     const user = userEvent.setup();
@@ -82,6 +85,7 @@ describe('journeys of the events feature', () => {
       [EVENTS_URL]: reply(200, LIST_BODY),
       [EVENT_URL]: [reply(200, MEMBER_PAGE), reply(200, JOINED_PAGE)],
       [JOIN_URL]: reply(200, { eventId: 21, name: NAME, joined: true }),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
     });
     renderApp('/rooms/3');
     const user = userEvent.setup();
@@ -159,12 +163,13 @@ describe('journeys of the events feature', () => {
   });
 
   it('deletes the event after the confirmation, and the creator is taken back to the room (F-E6, REQ-E038)', async () => {
-    stubApi({
+    const api = stubApi({
       [ME]: userReply(USER),
       [roomRoute(3)]: roomReply(ROOM_CREATOR),
       [EVENT_URL]: reply(200, CREATOR_PAGE),
       [DELETE_URL]: reply(204, undefined),
       [EVENTS_URL]: reply(200, { events: LIST_SUMMARIES.filter((event) => event.id !== 21) }),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
     });
     renderApp('/rooms/3/events/21');
     const user = userEvent.setup();
@@ -177,6 +182,9 @@ describe('journeys of the events feature', () => {
     expect(await screen.findByText('Event "Board game night" was deleted.')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Quiz night' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: NAME })).not.toBeInTheDocument();
+    // The room page reads the points when it opens, so a deleted match no longer counts (match-results REQ-M043).
+    expect(await screen.findByRole('list', { name: 'Points' })).toBeInTheDocument();
+    expect(api.count(POINTS_URL)).toBe(1);
   });
 
   it('a removed participant presses Join: the event is still there, so the alert says why and Join stays on (F-E8, OQ-E54)', async () => {
@@ -224,6 +232,7 @@ describe('journeys of the events feature', () => {
       [ROOMS]: roomsReply(BOOK_CLUB),
       [EVENTS_URL]: reply(200, LIST_BODY),
       [EVENT_URL]: errorReply(404, 'not_found'),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
     });
     renderApp('/rooms/3');
     const user = userEvent.setup();
@@ -236,7 +245,12 @@ describe('journeys of the events feature', () => {
   });
 
   it('a member of the room is told the events list is empty, and can create the first event', async () => {
-    stubApi({ [ME]: userReply(USER), [roomRoute(3)]: roomReply(ROOM_AS_MEMBER), [EVENTS_URL]: reply(200, EMPTY_LIST_BODY) });
+    stubApi({
+      [ME]: userReply(USER),
+      [roomRoute(3)]: roomReply(ROOM_AS_MEMBER),
+      [EVENTS_URL]: reply(200, EMPTY_LIST_BODY),
+      [POINTS_URL]: reply(200, NO_POINTS_BODY),
+    });
     renderApp('/rooms/3');
 
     expect(await screen.findByText('No events yet. Create one.')).toBeInTheDocument();

@@ -35,7 +35,10 @@ const PAGE = {
     { userId: 9, login: 'ben.carter', name: 'Ben', surname: 'Carter', isCreator: false },
   ],
   latestDraw: null,
+  result: null,
 };
+/** A current result of DRAW (REQ-M070): it names the latest draw. */
+const RESULT = { id: 40, drawId: 12, winningTeam: 'A', declaredAt: '2026-12-05T18:20:31Z' };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';
 const LIST_URL = 'GET /api/v1/rooms/3/events';
 const DRAW_URL = 'POST /api/v1/rooms/3/events/21/draws';
@@ -139,6 +142,25 @@ describe('useDrawTeams (EV9)', () => {
     // The error is reported only after the read: the page already has the new team size.
     expect(api.count(EVENT_URL)).toBe(2);
     expect(result.current.event.data?.teamSize).toBe(4);
+    expect(api.count(LIST_URL)).toBe(1);
+  });
+
+  it('reads the event page again after 409 result_declared, before it reports the refusal, so the page shows the result (REQ-M022)', async () => {
+    const drawn = { ...PAGE, latestDraw: DRAW };
+    const decided = { ...drawn, result: RESULT };
+    const { api, result } = await renderDraw({
+      [EVENT_URL]: [() => jsonResponse(200, drawn), () => jsonResponse(200, decided)],
+      [DRAW_URL]: errorReply(409, 'result_declared'),
+    });
+
+    act(() => {
+      result.current.draw.mutate([7, 9]);
+    });
+
+    await waitFor(() => expect(result.current.draw.isError).toBe(true));
+    expect(failureOf(result.current.draw.error)).toBe('result_declared');
+    expect(api.count(EVENT_URL)).toBe(2);
+    expect(result.current.event.data?.result).toEqual(RESULT);
     expect(api.count(LIST_URL)).toBe(1);
   });
 

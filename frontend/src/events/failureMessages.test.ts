@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EventFailure } from './failures';
-import { drawFailureText, teamSizeErrorText } from './failureMessages';
+import { drawFailureText, resultFailureText, teamSizeErrorText } from './failureMessages';
 
 const NETWORK = 'We could not reach the server. Check your connection, then try again.';
 const ORIGIN = 'This request was blocked. Reload the page and try again.';
@@ -14,6 +14,7 @@ describe('drawFailureText (event-types handoff 10.1, the draw dialog alert)', ()
     ['network', NETWORK],
     ['origin', ORIGIN],
     ['server', DRAW_FAILED],
+    ['result_declared', 'A winner has been declared. Clear the result to draw again.'],
   ])('shows the text of %s', (failure, text) => {
     expect(drawFailureText(failure, false)).toBe(text);
   });
@@ -54,5 +55,43 @@ describe('teamSizeErrorText (REQ-T040, REQ-T046, spec 7.3)', () => {
     ['above_maximum', 'The team size cannot be more than the maximum users.'],
   ] as const)('shows the text of the check %s on the field', (error, text) => {
     expect(teamSizeErrorText(error)).toBe(text);
+  });
+});
+
+describe('resultFailureText (match-results handoff 10.2, the alert of the Declare winner dialog)', () => {
+  const RESULT_FAILED = 'The result was not saved. Try again.';
+
+  it.each<[EventFailure, string]>([
+    ['origin', ORIGIN],
+    ['not_creator', 'Only the creator of this event can do this.'],
+    ['not_football_match', RESULT_FAILED],
+    ['validation', RESULT_FAILED],
+    ['event_not_finished', 'This match has not finished yet.'],
+    ['no_draw', 'Draw teams before you declare a winner.'],
+    ['draw_not_latest', 'The teams have changed. Check them and declare the winner again.'],
+    ['network', NETWORK],
+    ['server', RESULT_FAILED],
+  ])('shows the text of %s', (failure, text) => {
+    expect(resultFailureText(failure)).toBe(text);
+  });
+
+  it.each<EventFailure>([
+    'event_full',
+    'event_passed',
+    'max_below_participants',
+    'creator_cannot_leave',
+    'cannot_remove_creator',
+    'selected_not_participant',
+    'result_declared',
+  ])('shows the result failure for the code %s, which EV10 does not have', (failure) => {
+    expect(resultFailureText(failure)).toBe(RESULT_FAILED);
+  });
+
+  it('shows no alert for a 404, because the dialog closes and the page is read again (F-E7)', () => {
+    expect(resultFailureText('not_found')).toBeNull();
+  });
+
+  it('shows no alert for a 401, because the session guard opens the login page', () => {
+    expect(resultFailureText('session')).toBeNull();
   });
 });

@@ -48,8 +48,10 @@ function startsAtMessage(error: NonNullable<EventFieldErrors['startsAt']>): stri
  * The edit dialog of the event (REQ-E070, REQ-E033 to REQ-E036). It has no confirmation step
  * (REQ-E042). The checks of the create form run before submit; the time is checked only when it
  * was changed (REQ-E034). The server's refusals show where they belong: a maximum below the
- * participants on the maximum field, a refused creator and the other failures in an alert. The type
- * is not shown and cannot change; a football match has its team size as the fourth field (REQ-T046).
+ * participants on the maximum field, a new time while the match has a result on the time field
+ * (match-results REQ-M023, UM12 (a)), a refused creator and the other failures in an alert. No result
+ * is shown or checked before the submit (UM14 (a)). The type is not shown and cannot change; a
+ * football match has its team size as the fourth field (REQ-T046).
  */
 export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSaved }: EditEventDialogProps): ReactElement {
   const formId = useId();
@@ -77,7 +79,9 @@ export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSav
   const busy = update.isPending || update.isSuccess;
   const refused = failure === 'not_creator';
   const belowParticipants = failure === 'max_below_participants';
-  const alertText = failure === null || belowParticipants || failure === 'session' ? null : changeFailureText(failure);
+  const resultDeclared = failure === 'result_declared';
+  const fieldRefusal = belowParticipants || resultDeclared;
+  const alertText = failure === null || fieldRefusal || failure === 'session' ? null : changeFailureText(failure);
 
   /** A change clears the field's own error (and a team size above the maximum, U5), and the alert. */
   function changed(field: EventField): void {
@@ -107,6 +111,12 @@ export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSav
     }
     update.mutate(toEventChanges(checked.draft), { onSuccess: onSaved });
   }
+
+  const startsAtError = errors.startsAt
+    ? startsAtMessage(errors.startsAt)
+    : resultDeclared
+      ? EVENTS_COPY.error.resultDeclaredTime
+      : undefined;
 
   const maximumError = errors.maximumUsers
     ? EVENTS_COPY.error.maximumRange
@@ -160,7 +170,7 @@ export function EditEventDialog({ roomId, event, returnFocusRef, onCancel, onSav
           value={values.startsAt}
           onChange={(value) => edit('startsAt', value)}
           hint={EVENTS_COPY.form.startsAtHint(zoneNameOf(now))}
-          error={errors.startsAt ? startsAtMessage(errors.startsAt) : undefined}
+          error={startsAtError}
           disabled={busy}
         />
         <FormField

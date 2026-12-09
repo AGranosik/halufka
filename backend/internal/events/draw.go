@@ -25,8 +25,9 @@ func (s *Service) Draw(ctx context.Context, userID, roomID, eventID int64, in Dr
 // The draw holds the event row lock from its first statement, checks the selection and stores
 // the draw in one transaction (REQ-T056). The refusals run in the order of REQ-T055: the event,
 // the membership, the creator, the type (409 not_football_match), then the input is read and
-// checked against the team size stored now (400 validation_failed), then every selected user
-// must be a current participant (409 selected_not_participant). The draw time is read from the
+// checked against the team size stored now (400 validation_failed), then the match must have no
+// current result (409 result_declared, REQ-M022, REQ-M073), then every selected user must be a
+// current participant (409 selected_not_participant). The draw time is read from the
 // application clock after the lock is taken (REQ-T029). The stored draw is read back, so the
 // answer is the draw as the event page shows it.
 func (s *Service) DrawFrom(ctx context.Context, userID, roomID, eventID int64, read func() (DrawInput, error)) (Draw, error) {
@@ -51,6 +52,9 @@ func (s *Service) DrawFrom(ctx context.Context, userID, roomID, eventID int64, r
 			return err
 		}
 		if err := checkSelection(in.UserIDs, ev.TeamSize); err != nil {
+			return err
+		}
+		if err := requireNoResult(ctx, tx, eventID, ErrResultBlocksDraw); err != nil {
 			return err
 		}
 		if err := requireParticipants(ctx, tx, eventID, in.UserIDs); err != nil {

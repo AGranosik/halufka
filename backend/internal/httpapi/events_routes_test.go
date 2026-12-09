@@ -21,14 +21,16 @@ import (
 // each call is recorded, so that a test checks the path values that reached the action.
 // Like the service, a write refused for its membership or its creator check returns err
 // before it reads the body (REQ-E076); bodyRead records whether a write read its body.
-// football makes every returned event a football match, and draw is the latest draw that
-// the page returns. createIn, editIn and drawIn keep the last input that a write read.
+// football makes every returned event a football match, and draw and result are the latest draw
+// and the current result that the page returns. createIn, editIn and drawIn keep the last input
+// that a write read.
 type fakeEvents struct {
 	err           error
 	joined        bool
 	viewerRemoved bool
 	football      bool
 	draw          *events.Draw
+	result        *events.Result
 	calls         []string
 	bodyRead      bool
 	createIn      events.CreateInput
@@ -111,6 +113,7 @@ func (f *fakeEvents) Page(_ context.Context, userID, roomID, eventID int64) (eve
 		Event: f.event(), IsCreator: true, IsParticipant: true, ViewerRemoved: f.viewerRemoved,
 		Participants: []events.Participant{{UserID: userID, Login: loginUser, Name: "Anna", Surname: "Kovacs", Role: events.RoleCreator}},
 		LatestDraw:   f.draw,
+		Result:       f.result,
 	}, nil
 }
 

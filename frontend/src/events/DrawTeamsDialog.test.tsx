@@ -271,3 +271,30 @@ describe('draw teams dialog: the draw (REQ-T044, REQ-T045, AC-T025, U3, U4, U11,
     expect(api.count(DRAW_URL)).toBe(0);
   });
 });
+
+describe('draw teams dialog: a winner was declared meanwhile (match-results REQ-M022, REQ-M065, UM13, 05 state 1)', () => {
+  beforeEach(() => {
+    freezeClock();
+  });
+
+  it('after 409 result_declared shows its text, disables Draw teams and every checkbox for good, and Cancel closes the dialog', async () => {
+    stubApi({ [DRAW_URL]: errorReply(409, 'result_declared') });
+    const { onCancel, onDrawn, user } = renderDialog();
+    await user.click(box(/^Mira Patel/));
+    await user.click(submit());
+
+    expect(await within(dialog()).findByRole('alert')).toHaveTextContent(
+      'A winner has been declared. Clear the result to draw again.',
+    );
+    expect(submit()).toBeDisabled();
+    expect(submit()).not.toHaveAttribute('aria-disabled');
+    expect(submit()).toHaveAccessibleName('Draw teams');
+    boxes().forEach((checkbox) => expect(checkbox).toBeDisabled());
+    expect(cancel()).toBeEnabled();
+    expect(cancel()).toHaveFocus();
+    expect(onDrawn).not.toHaveBeenCalled();
+
+    await user.keyboard('{Escape}');
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+});

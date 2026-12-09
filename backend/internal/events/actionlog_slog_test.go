@@ -120,6 +120,39 @@ func TestSlogActionLogger(t *testing.T) {
 		}
 	})
 
+	t.Run("the result lines add draw_id and result_id, and carry no name and no team list (AC-M016, REQ-M075)", func(t *testing.T) {
+		t.Parallel()
+		lines := logLines(t,
+			events.ActionEntry{UserID: 1, Action: events.ActionDeclareResult, RoomID: 3, EventID: 9, DrawID: 12, ResultID: 40, At: testNow},
+			events.ActionEntry{UserID: 1, Action: events.ActionClearResult, RoomID: 3, EventID: 9, DrawID: 12, ResultID: 41, At: testNow},
+		)
+		if len(lines) != 2 {
+			t.Fatalf("lines = %d, want 2", len(lines))
+		}
+		want := []string{"action", "draw_id", "event_id", "result_id", "room_id", "user_id"}
+		for i, action := range []string{"declare_result", "clear_result"} {
+			rec := lines[i]
+			if rec["action"] != action || rec["draw_id"] != float64(12) || rec["result_id"] != float64(40+i) ||
+				rec["event_id"] != float64(9) || rec["room_id"] != float64(3) || rec["user_id"] != float64(1) {
+				t.Fatalf("result line = %v, want action %s with user, room, event, draw and result IDs", rec, action)
+			}
+			if rec["time"] != "2026-12-03T10:00:00Z" {
+				t.Fatalf("time = %v, want the declaration time in RFC 3339", rec["time"])
+			}
+			if got := keysOf(rec); !slices.Equal(got, want) {
+				t.Fatalf("result line keys = %v, want %v", got, want)
+			}
+		}
+	})
+
+	t.Run("only the result lines carry result_id", func(t *testing.T) {
+		t.Parallel()
+		lines := logLines(t, events.ActionEntry{UserID: 1, Action: events.ActionDrawTeams, RoomID: 3, EventID: 9, DrawID: 12, ResultID: 40, At: testNow})
+		if _, ok := lines[0]["result_id"]; ok {
+			t.Fatalf("draw line = %v, want no result_id", lines[0])
+		}
+	})
+
 	t.Run("a nil logger drops every line without a panic", func(t *testing.T) {
 		t.Parallel()
 		events.NewSlogActionLogger(nil).LogAction(t.Context(), events.ActionEntry{Action: events.ActionCreate, At: testNow})

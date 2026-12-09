@@ -59,10 +59,21 @@ type eventJoinBody struct {
 	Joined  bool   `json:"joined"`
 }
 
-// eventCall sends one request of the event routes as a browser does: with the Origin of
-// the stack on the requests that change data, and no Origin on GET. A JSON body is sent when
-// body is not nil. It checks the status and returns the response.
+// eventCall sends one request of the event routes as eventSend does, checks the status and
+// returns the response.
 func eventCall(t *testing.T, b *browser, method, path string, body any, want int) response {
+	t.Helper()
+	r := eventSend(t, b, method, path, body)
+	if r.status != want {
+		t.Fatalf("%s %s: status = %d, want %d; body: %s", method, b.stack.origin+path, r.status, want, r.body)
+	}
+	return r
+}
+
+// eventSend sends one request of the event routes as a browser does: with the Origin of the
+// stack on the requests that change data, and no Origin on GET. A JSON body is sent when body
+// is not nil. It returns the response with any status.
+func eventSend(t *testing.T, b *browser, method, path string, body any) response {
 	t.Helper()
 	target := b.stack.origin + path
 	var payload io.Reader
@@ -92,9 +103,6 @@ func eventCall(t *testing.T, b *browser, method, path string, body any, want int
 	if err != nil {
 		t.Fatalf("reading body of %s %s: %v", method, target, err)
 	}
-	if resp.StatusCode != want {
-		t.Fatalf("%s %s: status = %d, want %d; body: %s", method, target, resp.StatusCode, want, got)
-	}
 	return response{status: resp.StatusCode, header: resp.Header, body: got}
 }
 
@@ -112,13 +120,15 @@ func (f *roomsFlow) joinRoomByLink(t *testing.T, b *browser) {
 	}
 }
 
-// eventSteps returns the event cases of REQ-E061, in order, and then the event type cases of
-// AC-T019. They run after the rooms steps, and they need the state those steps leave.
+// eventSteps returns the event cases of REQ-E061, in order, then the event type cases of
+// AC-T019, and then the match result cases of AC-M020 (docs/spec/match-results.md). They run
+// after the rooms steps, and they need the state those steps leave.
 func (f *roomsFlow) eventSteps() []struct {
 	name string
 	run  func(*testing.T)
 } {
-	return append([]struct {
+	d := &drawFlow{roomsFlow: f}
+	steps := append([]struct {
 		name string
 		run  func(*testing.T)
 	}{
@@ -127,7 +137,8 @@ func (f *roomsFlow) eventSteps() []struct {
 		{"REQ-E061 step 1: the creator creates an event with a maximum of 2", f.createEvent},
 		{"REQ-E061 step 2: the joiner joins the event", f.joinEvent},
 		{"REQ-E061 step 3: the outsider is refused with event_full", f.outsiderRefused},
-	}, f.drawSteps()...)
+	}, d.drawSteps()...)
+	return append(steps, (&resultFlow{drawFlow: d}).resultSteps()...)
 }
 
 // eventLink is step 0: the creator makes a new link, since the rooms cases revoked the last.
@@ -226,11 +237,10 @@ type eventPageBody struct {
 }
 
 // drawSteps returns the steps of AC-T019, in order.
-func (f *roomsFlow) drawSteps() []struct {
+func (d *drawFlow) drawSteps() []struct {
 	name string
 	run  func(*testing.T)
 } {
-	d := &drawFlow{roomsFlow: f}
 	return []struct {
 		name string
 		run  func(*testing.T)
@@ -424,4 +434,255 @@ func (d *drawFlow) drawAgain(t *testing.T) {
 	if got := d.latestDraw(t, d.creatorB); got.ID != again.ID {
 		t.Fatalf("latestDraw ID = %d, want the new draw %d", got.ID, again.ID)
 	}
+}
+
+// The match result cases (docs/spec/match-results.md AC-M020) run after AC-T019 step (12), with
+// the same room and the accounts creator, joiner and outsider, who are then its only active
+// members. A match cannot be created in the past, and the smoke test cannot set the clock of the
+// stack. So step (13) creates a match that starts 2 minutes after the test's clock time, cut to
+// the minute, and step (18) sends the declaration again every 5 seconds until the start time has
+// passed, for up to 4 minutes after it (REQ-M012: a match counts as finished from its start minute).
+const (
+	resultSmokeLead  = 2 * time.Minute
+	resultRetryEvery = 5 * time.Second
+	resultRetryFor   = 4 * time.Minute
+	resultSmokeMax   = 2
+	resultSmokeTeam  = 2
+)
+
+// resultBody is a result as EV3 and EV10 carry it (match results section 7.2).
+type resultBody struct {
+	ID          int64  `json:"id"`
+	DrawID      int64  `json:"drawId"`
+	WinningTeam string `json:"winningTeam"`
+	DeclaredAt  string `json:"declaredAt"`
+}
+
+// pointsRowBody is one row of the PT1 list.
+type pointsRowBody struct {
+	UserID  int64  `json:"userId"`
+	Login   string `json:"login"`
+	Name    string `json:"name"`
+	Surname string `json:"surname"`
+	Points  int    `json:"points"`
+}
+
+// resultFlow is the state of the match result cases: the football match M of step (13) and its
+// start time S, the draw D of step (15), the team W that holds the joiner and the team L that
+// holds the creator, and the result R1 of step (18).
+type resultFlow struct {
+	*drawFlow
+	matchM        eventBody
+	starts        time.Time
+	drawID        int64
+	winner, loser string
+	first         resultBody
+}
+
+// resultSteps returns the steps (13) to (22) of AC-M020, in order.
+func (r *resultFlow) resultSteps() []struct {
+	name string
+	run  func(*testing.T)
+} {
+	return []struct {
+		name string
+		run  func(*testing.T)
+	}{
+		{"AC-M020 step 13: the creator creates a football match that starts 2 minutes after the test clock", r.createMatchM},
+		{"AC-M020 step 14: the joiner joins the match", r.joinMatchM},
+		{"AC-M020 step 15: the creator draws the creator and the joiner", r.drawMatchM},
+		{"AC-M020 step 16: a declaration before the start time is event_not_finished", r.declareTooEarly},
+		{"AC-M020 step 17: the joiner's declaration is not_creator", r.joinerDeclares},
+		{"AC-M020 step 17a: a declaration on the event with no type is not_football_match", r.declareOnPlainEvent},
+		{"AC-M020 step 18: the creator declares the joiner's team once the start time has passed", r.declareWinner},
+		{"AC-M020 step 19: the outsider reads the result and the points", r.outsiderReadsResult},
+		{"AC-M020 step 20: a draw while the result exists is result_declared", r.drawBlocked},
+		{"AC-M020 step 21: the creator changes the result to the creator's team", r.changeResult},
+		{"AC-M020 step 22: the creator clears the result", r.clearResult},
+	}
+}
+
+func (r *resultFlow) resultPath(eventID int64) string {
+	return eventPath(r.beta.ID, eventID) + "/result"
+}
+
+func (r *resultFlow) pointsPath() string { return roomPath(r.beta.ID) + "/points" }
+
+// resultRequest is the body of EV10 for D with team; an empty team is null, a clear.
+func (r *resultFlow) resultRequest(team string) map[string]any {
+	body := map[string]any{"drawId": r.drawID, "winningTeam": nil}
+	if team != "" {
+		body["winningTeam"] = team
+	}
+	return body
+}
+
+// resultOf reads the result key of an EV3 or EV10 answer. The key must be present; it returns nil
+// for null.
+func resultOf(t *testing.T, resp response) *resultBody {
+	t.Helper()
+	raw, ok := decodeBody[map[string]json.RawMessage](t, resp)["result"]
+	if !ok {
+		t.Fatalf("answer has no result key; body: %s", resp.body)
+	}
+	var res *resultBody
+	if err := json.Unmarshal(raw, &res); err != nil {
+		t.Fatalf("result is not the result object or null: %v; body: %s", err, resp.body)
+	}
+	return res
+}
+
+// errorCodeOf returns the error code of an error envelope, or "" when the body is not one.
+func errorCodeOf(resp response) string {
+	var e struct {
+		Error struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(resp.body, &e); err != nil {
+		return ""
+	}
+	return e.Error.Code
+}
+
+// pageResult reads EV3 of M as b and returns its result.
+func (r *resultFlow) pageResult(t *testing.T, b *browser) *resultBody {
+	t.Helper()
+	return resultOf(t, eventCall(t, b, http.MethodGet, eventPath(r.beta.ID, r.matchM.ID), nil, http.StatusOK))
+}
+
+// requireRoomPoints reads PT1 as b and requires exactly the creator, the joiner and the outsider,
+// each with login, name and surname, and with the points of want. When first is not 0, that user
+// must be the first row.
+func (r *resultFlow) requireRoomPoints(t *testing.T, b *browser, first int64, want map[int64]int) {
+	t.Helper()
+	list := decodeBody[struct {
+		Points []pointsRowBody `json:"points"`
+	}](t, eventCall(t, b, http.MethodGet, r.pointsPath(), nil, http.StatusOK))
+	if len(list.Points) != len(want) {
+		t.Fatalf("points = %+v, want exactly the creator, the joiner and the outsider", list.Points)
+	}
+	for _, row := range list.Points {
+		p, ok := want[row.UserID]
+		if !ok || row.Points != p || row.Login == "" || row.Name == "" || row.Surname == "" {
+			t.Fatalf("points row %+v, want one of %v with login, name, surname and its points", row, want)
+		}
+	}
+	if first != 0 && list.Points[0].UserID != first {
+		t.Fatalf("points = %+v, want user %d first", list.Points, first)
+	}
+}
+
+func (r *resultFlow) createMatchM(t *testing.T) {
+	r.starts = time.Now().UTC().Truncate(time.Minute).Add(resultSmokeLead)
+	body := map[string]any{
+		"name":         "Result " + r.tag,
+		"startsAt":     r.starts.Format(time.RFC3339),
+		"maximumUsers": resultSmokeMax,
+		"type":         footballMatch,
+		"teamSize":     resultSmokeTeam,
+	}
+	resp := eventCall(t, r.creatorB, http.MethodPost, roomEventsPath(r.beta.ID), body, http.StatusCreated)
+	ev := decodeBody[eventBody](t, resp)
+	if ev.ID < 1 || ev.Type == nil || *ev.Type != footballMatch || ev.TeamSize == nil || *ev.TeamSize != resultSmokeTeam {
+		t.Fatalf("football match = %s, want type %s and teamSize %d", resp.body, footballMatch, resultSmokeTeam)
+	}
+	r.matchM = ev
+}
+
+func (r *resultFlow) joinMatchM(t *testing.T) {
+	join := decodeBody[eventJoinBody](t, eventCall(t, r.joinerB, http.MethodPost, eventPath(r.beta.ID, r.matchM.ID)+"/join", nil, http.StatusOK))
+	if join.EventID != r.matchM.ID || !join.Joined {
+		t.Fatalf("join = %+v, want event %d and joined true", join, r.matchM.ID)
+	}
+}
+
+func (r *resultFlow) drawMatchM(t *testing.T) {
+	path := eventPath(r.beta.ID, r.matchM.ID) + "/draws"
+	dr := decodeBody[drawBody](t, r.draw(t, r.creatorB, path, http.StatusCreated, r.creatorID, r.joinerID))
+	requireDrawOf(t, dr, r.creatorID, r.joinerID)
+	r.drawID = dr.ID
+	for _, team := range dr.Teams {
+		if team.Members[0].UserID == r.joinerID {
+			r.winner = team.Team
+		} else {
+			r.loser = team.Team
+		}
+	}
+}
+
+func (r *resultFlow) declareTooEarly(t *testing.T) {
+	resp := eventCall(t, r.creatorB, http.MethodPut, r.resultPath(r.matchM.ID), r.resultRequest(r.winner), http.StatusConflict)
+	requireError(t, resp, "event_not_finished", "")
+}
+
+func (r *resultFlow) joinerDeclares(t *testing.T) {
+	resp := eventCall(t, r.joinerB, http.MethodPut, r.resultPath(r.matchM.ID), r.resultRequest(r.winner), http.StatusForbidden)
+	requireError(t, resp, "not_creator", "")
+}
+
+func (r *resultFlow) declareOnPlainEvent(t *testing.T) {
+	resp := eventCall(t, r.creatorB, http.MethodPut, r.resultPath(r.event.ID), r.resultRequest(r.winner), http.StatusConflict)
+	requireError(t, resp, "not_football_match", "")
+}
+
+// declareWinner is step (18): it sends the declaration of step (16) again every 5 seconds while
+// the answer is event_not_finished and the test clock is less than 4 minutes after S.
+func (r *resultFlow) declareWinner(t *testing.T) {
+	deadline := r.starts.Add(resultRetryFor)
+	for {
+		resp := eventSend(t, r.creatorB, http.MethodPut, r.resultPath(r.matchM.ID), r.resultRequest(r.winner))
+		if resp.status == http.StatusOK {
+			res := resultOf(t, resp)
+			if res == nil || res.ID < 1 || res.DrawID != r.drawID || res.WinningTeam != r.winner || !drawnAtPattern.MatchString(res.DeclaredAt) {
+				t.Fatalf("result = %s, want draw %d, team %s and declaredAt in UTC to the second", resp.body, r.drawID, r.winner)
+			}
+			r.first = *res
+			return
+		}
+		if resp.status != http.StatusConflict || errorCodeOf(resp) != "event_not_finished" {
+			t.Fatalf("declaration: status = %d, body: %s; want 200, or 409 event_not_finished before the start time", resp.status, resp.body)
+		}
+		if !time.Now().Before(deadline) {
+			t.Fatalf("declaration still event_not_finished at %s, 4 minutes after the start time %s", time.Now().UTC().Format(time.RFC3339), r.starts.Format(time.RFC3339))
+		}
+		select {
+		case <-t.Context().Done():
+			t.Fatal("the test ended while the declaration waited for the start time")
+		case <-time.After(resultRetryEvery):
+		}
+	}
+}
+
+func (r *resultFlow) outsiderReadsResult(t *testing.T) {
+	got := r.pageResult(t, r.outsiderB)
+	if got == nil || got.ID != r.first.ID || got.DrawID != r.drawID || got.WinningTeam != r.winner {
+		t.Fatalf("result on the event page = %+v, want result %d of draw %d with team %s", got, r.first.ID, r.drawID, r.winner)
+	}
+	r.requireRoomPoints(t, r.outsiderB, r.joinerID, map[int64]int{r.joinerID: 1, r.creatorID: 0, r.outsiderID: 0})
+}
+
+func (r *resultFlow) drawBlocked(t *testing.T) {
+	path := eventPath(r.beta.ID, r.matchM.ID) + "/draws"
+	requireError(t, r.draw(t, r.creatorB, path, http.StatusConflict, r.creatorID, r.joinerID), "result_declared", "")
+}
+
+func (r *resultFlow) changeResult(t *testing.T) {
+	resp := eventCall(t, r.creatorB, http.MethodPut, r.resultPath(r.matchM.ID), r.resultRequest(r.loser), http.StatusOK)
+	got := resultOf(t, resp)
+	if got == nil || got.WinningTeam != r.loser || got.ID <= r.first.ID {
+		t.Fatalf("changed result = %s, want team %s with an ID above %d", resp.body, r.loser, r.first.ID)
+	}
+	r.requireRoomPoints(t, r.creatorB, r.creatorID, map[int64]int{r.creatorID: 1, r.joinerID: 0, r.outsiderID: 0})
+}
+
+func (r *resultFlow) clearResult(t *testing.T) {
+	resp := eventCall(t, r.creatorB, http.MethodPut, r.resultPath(r.matchM.ID), r.resultRequest(""), http.StatusOK)
+	if got := resultOf(t, resp); got != nil {
+		t.Fatalf("cleared result = %s, want result null", resp.body)
+	}
+	if got := r.pageResult(t, r.creatorB); got != nil {
+		t.Fatalf("result on the event page = %+v, want null after the clear", got)
+	}
+	r.requireRoomPoints(t, r.creatorB, 0, map[int64]int{r.creatorID: 0, r.joinerID: 0, r.outsiderID: 0})
 }

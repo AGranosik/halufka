@@ -273,3 +273,133 @@ describe('Dialog: the page behind it', () => {
     expect(document.querySelector('[inert]')).toBeNull();
   });
 });
+
+type Team = 'A' | 'B' | 'none';
+
+/**
+ * A dialog with radio groups, as the "Declare winner" dialog has (match-results handoff 10.8, item 1):
+ * the group "team" (named), the group "side" (named, nothing checked), two radios with no name, a text
+ * field, and the actions.
+ */
+function RadioHarness({ initial = null }: { initial?: Team | null }) {
+  const noTrigger: RefObject<HTMLElement | null> = { current: null };
+  const [team, setTeam] = useState<Team | null>(initial);
+  const option = (value: Team, label: string) => (
+    <label>
+      <input type="radio" name="team" value={value} checked={team === value} onChange={() => setTeam(value)} /> {label}
+    </label>
+  );
+  return (
+    <Dialog
+      title="Pick a team"
+      busy={false}
+      failed={false}
+      onDismiss={() => undefined}
+      returnFocusRef={noTrigger}
+      actions={
+        <>
+          <button type="button">Cancel</button>
+          <button type="button">Save</button>
+        </>
+      }
+    >
+      <fieldset aria-label="Team">
+        {option('A', 'Team A')}
+        {option('B', 'Team B')}
+        {option('none', 'No result')}
+      </fieldset>
+      <fieldset aria-label="Side">
+        <label>
+          <input type="radio" name="side" value="left" /> Left
+        </label>
+        <label>
+          <input type="radio" name="side" value="right" /> Right
+        </label>
+      </fieldset>
+      <label>
+        <input type="radio" /> Loose one
+      </label>
+      <label>
+        <input type="radio" /> Loose two
+      </label>
+      <label>
+        Note <input type="text" />
+      </label>
+    </Dialog>
+  );
+}
+
+const radio = (name: string) => screen.getByRole('radio', { name });
+
+describe('Dialog: a radio group is one Tab stop (match-results handoff 10.8, item 1)', () => {
+  it('stops once on each named group, on its first radio when none is checked, and on each radio with no name', async () => {
+    const user = userEvent.setup();
+    render(<RadioHarness />);
+    expect(button('Cancel')).toHaveFocus();
+
+    await user.tab();
+    expect(button('Save')).toHaveFocus();
+    await user.tab();
+    expect(radio('Team A')).toHaveFocus();
+    await user.tab();
+    expect(radio('Left')).toHaveFocus();
+    await user.tab();
+    expect(radio('Loose one')).toHaveFocus();
+    await user.tab();
+    expect(radio('Loose two')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
+    await user.tab();
+    expect(button('Cancel')).toHaveFocus();
+  });
+
+  it('stops on the checked radio of a group, with Tab and with Shift+Tab', async () => {
+    const user = userEvent.setup();
+    render(<RadioHarness initial="B" />);
+
+    await user.tab();
+    await user.tab();
+    expect(radio('Team B')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(button('Save')).toHaveFocus();
+
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(radio('Left')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(radio('Team B')).toHaveFocus();
+  });
+
+  it('lets the arrow keys move between the radios of a group and choose, and Tab then leaves the group', async () => {
+    const user = userEvent.setup();
+    render(<RadioHarness initial="A" />);
+    await user.tab();
+    await user.tab();
+    expect(radio('Team A')).toHaveFocus();
+
+    await user.keyboard('{ArrowDown}');
+    expect(radio('Team B')).toHaveFocus();
+    expect(radio('Team B')).toBeChecked();
+    await user.tab();
+    expect(radio('Left')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(radio('Team B')).toHaveFocus();
+  });
+
+  it('moves on from a radio that is not its group stop as from the group (focus set by a click or a script)', async () => {
+    const user = userEvent.setup();
+    render(<RadioHarness />);
+    radio('No result').focus();
+
+    await user.tab();
+    expect(radio('Left')).toHaveFocus();
+
+    radio('Team B').focus();
+    await user.tab({ shift: true });
+    expect(button('Save')).toHaveFocus();
+  });
+});

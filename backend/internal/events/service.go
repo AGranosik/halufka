@@ -10,11 +10,12 @@ import (
 	"time"
 )
 
-// Service runs the event actions (REQ-E001 to REQ-E079) and the team draw of a football
-// match (REQ-T020 to REQ-T031). The caller runs the Origin check and the session check first
-// (REQ-E044, REQ-E045). Each action takes the event row lock before it checks membership or
-// participation (REQ-E080), and the refusals are checked in the order of REQ-E076 and
-// REQ-T055. intn is the random source of the draw (REQ-T026).
+// Service runs the event actions (REQ-E001 to REQ-E079), the team draw of a football match
+// (REQ-T020 to REQ-T031), and its result and the points of a room (docs/spec/match-results.md).
+// The caller runs the Origin check and the session check first (REQ-E044, REQ-E045). Each action
+// takes the event row lock before it checks membership or participation (REQ-E080), and the
+// refusals are checked in the order of REQ-E076, REQ-T055 and REQ-M072. intn is the random source
+// of the draw (REQ-T026).
 type Service struct {
 	store Store
 	now   func() time.Time
@@ -56,7 +57,9 @@ type OptionalInt struct {
 // EventPage is the event page as one member sees it (EV3, REQ-E067). ViewerRemoved is true
 // only when the caller has no counted participation and was removed from the event (REQ-E021).
 // LatestDraw is the latest draw of a football match, and nil for an event with no type or a
-// football match with no draw (REQ-T052).
+// football match with no draw (REQ-T052). Result is the current result of a football match, and
+// nil for an event with no type or a match with no current result (REQ-M070). A result always
+// names LatestDraw.
 type EventPage struct {
 	Event         Event
 	IsCreator     bool
@@ -64,6 +67,7 @@ type EventPage struct {
 	ViewerRemoved bool
 	Participants  []Participant
 	LatestDraw    *Draw
+	Result        *Result
 }
 
 // JoinResult is the answer of Join. Joined is false when the user was already a
@@ -150,8 +154,8 @@ func (s *Service) List(ctx context.Context, userID, roomID int64) ([]Event, erro
 }
 
 // Page returns the event page to an active member: the event, the participant list, the
-// caller's flags (REQ-E039, REQ-E067), and the latest draw of a football match (REQ-T032,
-// REQ-T052).
+// caller's flags (REQ-E039, REQ-E067), and the latest draw and the current result of a football
+// match (REQ-T032, REQ-T052, REQ-M050, REQ-M070).
 func (s *Service) Page(ctx context.Context, userID, roomID, eventID int64) (EventPage, error) {
 	var out EventPage
 	err := s.store.InTx(ctx, func(tx Tx) error {
@@ -168,7 +172,7 @@ func (s *Service) Page(ctx context.Context, userID, roomID, eventID int64) (Even
 		}
 		out = EventPage{Event: ev, Participants: parts}
 		if ev.Type == TypeFootballMatch {
-			if out.LatestDraw, err = latestDraw(ctx, tx, eventID); err != nil {
+			if out.Result, out.LatestDraw, err = resultAndDraw(ctx, tx, eventID); err != nil {
 				return err
 			}
 		}
@@ -207,8 +211,9 @@ func removedFromEvent(ctx context.Context, tx Tx, eventID, userID int64) (bool, 
 
 // Edit changes the name, the time, the maximum or the team size of an event. Only its creator
 // may (REQ-E033 to REQ-E036, REQ-T019). The refusals run in the order of REQ-E076: membership,
-// the creator check, then the input with the team size rules (REQ-T016 to REQ-T018), then the
-// maximum against the seat count. The type is never changed (REQ-T011).
+// the creator check, then the input with the team size rules (REQ-T016 to REQ-T018), then a new
+// time of a football match with a current result (REQ-M023, REQ-M073), then the maximum against
+// the seat count. The type is never changed (REQ-T011).
 func (s *Service) Edit(ctx context.Context, userID, roomID, eventID int64, in EditInput) (Event, error) {
 	return s.EditFrom(ctx, userID, roomID, eventID, func() (EditInput, error) { return in, nil })
 }
@@ -239,6 +244,9 @@ func (s *Service) EditFrom(ctx context.Context, userID, roomID, eventID int64, r
 		if err != nil {
 			return err
 		}
+		if err := checkTimeChange(ctx, tx, ev, next); err != nil {
+			return err
+		}
 		seats, err := tx.Seats(ctx, eventID)
 		if err != nil {
 			return err
@@ -258,6 +266,17 @@ func (s *Service) EditFrom(ctx context.Context, userID, roomID, eventID int64, r
 	}
 	s.log.LogAction(ctx, ActionEntry{UserID: userID, Action: ActionEdit, RoomID: roomID, EventID: eventID, At: at})
 	return out, nil
+}
+
+// checkTimeChange refuses a new time of a football match while it has a current result, so that the
+// time that earned the points stays (REQ-M023). A time is new when it is another instant than the
+// stored one; a save that keeps the stored time is not a change. An event with no type has no
+// result, so it is not read.
+func checkTimeChange(ctx context.Context, tx Tx, ev, next Event) error {
+	if ev.Type != TypeFootballMatch || next.StartsAt.Equal(ev.StartsAt) {
+		return nil
+	}
+	return requireNoResult(ctx, tx, ev.ID, ErrResultBlocksTimeChange)
 }
 
 // Delete soft-deletes an event: it is hidden, and every open participation of an account that

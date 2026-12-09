@@ -24,6 +24,7 @@ const PAGE = {
   viewerRemoved: false,
   participants: [],
   latestDraw: null,
+  result: null,
 };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';
 const REMOVE_URL = 'DELETE /api/v1/rooms/3/events/21/participants/7';

@@ -26,6 +26,7 @@ const EVENT: EventPage = {
   viewerRemoved: false,
   participants: [],
   latestDraw: null,
+  result: null,
 };
 
 function makeWrapper(entry: string, client = createQueryClient()) {

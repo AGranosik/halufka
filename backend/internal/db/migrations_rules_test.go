@@ -29,6 +29,7 @@ var expectedMigrations = []string{
 	"0014_add_events_team_size.sql",
 	"0015_create_event_team_draws_table.sql",
 	"0016_create_event_team_draw_members_table.sql",
+	"0017_create_event_match_results_table.sql",
 }
 
 const baselineName = "0001_baseline.sql"

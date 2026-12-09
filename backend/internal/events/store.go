@@ -115,6 +115,19 @@ type Tx interface {
 	// the event now (REQ-E081). Each team is sorted by name, then surname (the column collation),
 	// then user ID. It returns ErrNotFound when there is no such draw.
 	Draw(ctx context.Context, drawID int64) (Draw, error)
+	// LatestResult returns the result row of eventID with the highest ID, a clear included
+	// (REQ-M030). Its WinningTeam is empty for a clear. It returns ErrNotFound when the event has
+	// no result row.
+	LatestResult(ctx context.Context, eventID int64) (Result, error)
+	// InsertResult stores a result row and returns its ID (REQ-M030). No row is ever changed or
+	// deleted. The caller holds the event row lock and has checked that the draw is the latest
+	// draw of the event (REQ-M021, REQ-M074); the database does not check it.
+	InsertResult(ctx context.Context, in NewResult) (int64, error)
+	// Points returns the points list of roomID (REQ-M042, REQ-M051, REQ-M052): every active member
+	// of the room, with the number of football matches of the room that are not deleted and whose
+	// current result names a winning team of which the member is a player (REQ-M040). The order is
+	// points, highest first, then name and surname (the column collation), then user ID.
+	Points(ctx context.Context, roomID int64) ([]MemberPoints, error)
 }
 
 // Event is a stored event as the services use it (REQ-E001, section 6). ParticipantCount
@@ -189,4 +202,44 @@ type DrawMember struct {
 	Name    string
 	Surname string
 	InEvent bool
+}
+
+// Team is a team of a draw: team A or team B (REQ-T027). A result names its winning team with it
+// (REQ-M020). The values are those of the API and of the team columns.
+type Team string
+
+// The two teams of a draw.
+const (
+	TeamA Team = "A"
+	TeamB Team = "B"
+)
+
+// Result is a stored result row of a football match (REQ-M030): the draw whose team won, the
+// winning team, and when it was declared, from the application clock (REQ-M074). WinningTeam is
+// empty for a clear. Who declared is stored, not shown, so it is not here (REQ-M050).
+type Result struct {
+	ID          int64
+	DrawID      int64
+	WinningTeam Team
+	DeclaredAt  time.Time
+}
+
+// NewResult is the input of InsertResult: the event, its latest draw, the winning team (empty for
+// a clear), the user who declared, and the time from the application clock (REQ-M030, REQ-M074).
+type NewResult struct {
+	EventID     int64
+	DrawID      int64
+	WinningTeam Team
+	DeclaredBy  int64
+	DeclaredAt  time.Time
+}
+
+// MemberPoints is one row of the points list of a room (REQ-M051, REQ-M052): an active member and
+// their points, 0 or more.
+type MemberPoints struct {
+	UserID  int64
+	Login   string
+	Name    string
+	Surname string
+	Points  int
 }

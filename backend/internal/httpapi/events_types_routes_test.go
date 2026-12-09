@@ -17,7 +17,7 @@ const sampleDrawJSON = `{"id":12,"drawnAt":"2026-12-07T14:04:05Z","teams":[` +
 	`{"team":"B","members":[]}]}`
 
 // TestEventRoutesCarryTheTypeAndTheTeamSize covers the type and team size fields of EV1 to EV4,
-// and latestDraw of EV3 (REQ-T050 to REQ-T052, REQ-T058).
+// and latestDraw and result of EV3 (REQ-T050 to REQ-T052, REQ-T058, REQ-M070).
 func TestEventRoutesCarryTheTypeAndTheTeamSize(t *testing.T) {
 	t.Parallel()
 	const room = "/api/v1/rooms/5/events"
@@ -30,6 +30,7 @@ func TestEventRoutesCarryTheTypeAndTheTeamSize(t *testing.T) {
 		body     string
 		football bool
 		draw     bool
+		result   bool
 		fail     string
 		status   int
 		code     string
@@ -84,12 +85,15 @@ func TestEventRoutesCarryTheTypeAndTheTeamSize(t *testing.T) {
 		{name: "list answers the type and the team size of a football match (AC-T001)", method: http.MethodGet, target: room, football: true,
 			status:  http.StatusOK,
 			contain: []string{`{"events":[{"id":7,"name":"Party","startsAt":"2026-12-07T13:30:00Z","maximumUsers":4,"participantCount":1,"type":"football_match","teamSize":4}]}`}},
-		{name: "the page of an event with no type answers type, teamSize and latestDraw null (AC-T026)", method: http.MethodGet, target: event,
-			status: http.StatusOK, contain: []string{`"participantCount":1,"type":null,"teamSize":null,`, `"latestDraw":null}`}},
-		{name: "the page of a football match with no draw answers latestDraw null (AC-T026)", method: http.MethodGet, target: event, football: true,
-			status: http.StatusOK, contain: []string{`"type":"football_match","teamSize":4,`, `"latestDraw":null}`}},
-		{name: "the page of a football match answers the latest draw (AC-T014, REQ-T052)", method: http.MethodGet, target: event, football: true, draw: true,
-			status: http.StatusOK, contain: []string{`"latestDraw":` + sampleDrawJSON + `}`}},
+		{name: "the page of an event with no type answers type, teamSize, latestDraw and result null (AC-T026, REQ-M070)", method: http.MethodGet, target: event,
+			status: http.StatusOK, contain: []string{`"participantCount":1,"type":null,"teamSize":null,`, `"latestDraw":null,"result":null}`}},
+		{name: "the page of a football match with no draw answers latestDraw and result null (AC-T026, REQ-M070)", method: http.MethodGet, target: event, football: true,
+			status: http.StatusOK, contain: []string{`"type":"football_match","teamSize":4,`, `"latestDraw":null,"result":null}`}},
+		{name: "the page of a football match with no result answers the latest draw and result null (AC-T014, REQ-T052, REQ-M070)", method: http.MethodGet, target: event,
+			football: true, draw: true, status: http.StatusOK, contain: []string{`"latestDraw":` + sampleDrawJSON + `,"result":null}`}},
+		{name: "the page of a football match with a result answers it in UTC to the second (AC-M001, REQ-M070)", method: http.MethodGet, target: event,
+			football: true, draw: true, result: true, status: http.StatusOK,
+			contain: []string{`"latestDraw":` + sampleDrawJSON + `,"result":` + sampleResultJSON + `}`}},
 		{name: "edit with a team size passes it as sent (AC-T033)", method: http.MethodPatch, target: event, body: `{"teamSize":2}`, football: true,
 			status: http.StatusOK, contain: []string{`"type":"football_match","teamSize":4}`},
 			check: func(t *testing.T, f *fakeEvents) {
@@ -129,6 +133,9 @@ func TestEventRoutesCarryTheTypeAndTheTeamSize(t *testing.T) {
 			fake := &fakeEvents{football: tt.football}
 			if tt.draw {
 				fake.draw = sampleDraw()
+			}
+			if tt.result {
+				fake.result = sampleResult()
 			}
 			if tt.fail != "" {
 				fake.err = eventErrorFor(tt.fail)

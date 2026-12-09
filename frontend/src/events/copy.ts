@@ -1,6 +1,7 @@
 /**
- * Event texts: the copy keys of docs/design/events/handoff.md, sections 5 and 10.2, and of
- * docs/design/event-types/handoff.md, section 10.1, as approved. Placeholders are arguments of functions. Texts that are reused from rooms or auth are taken from
+ * Event texts: the copy keys of docs/design/events/handoff.md, sections 5 and 10.2, of
+ * docs/design/event-types/handoff.md, section 10.1, and of docs/design/match-results/handoff.md,
+ * section 10.1, as approved. Placeholders are arguments of functions. Texts that are reused from rooms or auth are taken from
  * their own copy tables (ROOMS_COPY, COPY), not copied here.
  */
 export const EVENTS_COPY = {
@@ -61,6 +62,12 @@ export const EVENTS_COPY = {
     selectedNotParticipant: 'Someone you selected is no longer in the event. Check the list and draw again.',
     teamSizeChanged: 'The team size has changed. Check the list and draw again.',
     drawFailed: 'The teams were not drawn. Try again.',
+    eventNotFinished: 'This match has not finished yet.',
+    noDraw: 'Draw teams before you declare a winner.',
+    drawNotLatest: 'The teams have changed. Check them and declare the winner again.',
+    resultDeclaredDraw: 'A winner has been declared. Clear the result to draw again.',
+    resultDeclaredTime: 'A winner has been declared. Clear the result to change the time.',
+    resultFailed: 'The result was not saved. Try again.',
   },
   notAvailable: {
     title: 'This event is not available.',
@@ -79,6 +86,8 @@ export const EVENTS_COPY = {
     joinPassed: 'This event has passed. You can no longer join it.',
     leavePassed: 'This event has passed. You can no longer leave it.',
     removePassed: 'This event has passed. Participants can no longer be removed.',
+    resultNotYet: 'You can declare the winner after the match time has passed.',
+    drawBlocked: 'Clear the result to draw again.',
   },
   removedJoin: {
     title: 'You cannot join this event again.',
@@ -104,6 +113,7 @@ export const EVENTS_COPY = {
     notInTeam: 'Not in a team',
     notInEvent: 'Not in the event',
     noMembers: 'No players to show.',
+    winner: 'Winner',
   },
   draw: {
     title: 'Draw teams',
@@ -143,5 +153,22 @@ export const EVENTS_COPY = {
     notParticipant: 'You are no longer in this event.',
     deleted: (name: string): string => `Event "${name}" was deleted.`,
     teamsDrawn: 'Teams drawn.',
+    resultSaved: 'Result saved.',
+    resultCleared: 'Result cleared.',
+  },
+  result: {
+    declare: 'Declare winner',
+    change: 'Change result',
+  },
+  resultDialog: {
+    title: 'Declare winner',
+    none: 'No result',
+    submit: 'Save result',
+  },
+  points: {
+    heading: 'Points',
+    value: (n: number): string => (n === 1 ? '1 point' : `${n} points`),
+    loading: 'Loading points...',
+    errorTitle: 'The points could not be loaded.',
   },
 } as const;

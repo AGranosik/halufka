@@ -386,27 +386,7 @@ func waitForLockWaits(ctx context.Context, t *testing.T, pool *pgxpool.Pool, n i
 // holds, runs beforeCommit, commits holder, and returns the answer of the draw.
 func drawWhileLocked(ctx context.Context, t *testing.T, pool *pgxpool.Pool, holder pgx.Tx, beforeCommit func(), draw func() (events.Draw, error)) (events.Draw, error) {
 	t.Helper()
-	type outcome struct {
-		d   events.Draw
-		err error
-	}
-	done := make(chan outcome, 1)
-	go func() {
-		d, err := draw()
-		done <- outcome{d, err}
-	}()
-	waitForLockWaits(ctx, t, pool, 1)
-	beforeCommit()
-	if err := holder.Commit(ctx); err != nil {
-		t.Fatalf("commit of the lock holder: %v", err)
-	}
-	select {
-	case o := <-done:
-		return o.d, o.err
-	case <-time.After(30 * time.Second):
-		t.Fatal("the draw did not finish after the lock holder committed")
-		return events.Draw{}, nil
-	}
+	return actWhileLocked(ctx, t, pool, holder, beforeCommit, draw)
 }
 
 // lockRace is the set-up of a race test: a football match of maximum 6 and team size 4 with five

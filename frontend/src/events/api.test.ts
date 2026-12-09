@@ -3,9 +3,11 @@ import type { ApiResult } from '../api/client';
 import { jsonResponse, stubFetch } from '../test/fetch';
 import {
   createEvent,
+  declareResult,
   deleteEvent,
   drawTeams,
   getEvent,
+  getPoints,
   joinEvent,
   leaveEvent,
   listEvents,
@@ -33,6 +35,7 @@ const PAGE = {
   viewerRemoved: false,
   participants: [HOST, GUEST],
   latestDraw: null,
+  result: null,
 };
 /** The fields of today's create body, in today's order. */
 const DRAFT_FIELDS = { name: 'Padel', startsAt: '2026-12-07T14:30:00Z', maximumUsers: 4 };
@@ -60,6 +63,17 @@ const DRAW = {
   ],
 };
 const MATCH_PAGE = { ...PAGE, ...MATCH_RECORD, teamSize: 2, latestDraw: DRAW };
+
+/** The current result of MATCH_PAGE (REQ-M070): it names the latest draw; declaredAt is to the second. */
+const RESULT = { id: 40, drawId: 12, winningTeam: 'A', declaredAt: '2026-12-07T16:02:09Z' };
+
+/** The points list of a room (PT1), in the order the server sorted it (REQ-M052); 0 points included. */
+const ANNA_POINTS = { userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', points: 2 };
+const POINTS = [
+  ANNA_POINTS,
+  { userId: 30, login: 'zoe.w', name: 'Zoe', surname: 'Wright', points: 1 },
+  { userId: 1, login: 'peter.h', name: 'Peter', surname: 'Hall', points: 0 },
+];
 
 const ENVELOPE = { error: { code: 'not_found', message: 'Not found.', requestId: 'req-4' } };
 const noContent = (): Response => new Response(null, { status: 204 });
@@ -149,6 +163,23 @@ const ENDPOINTS: Endpoint[] = [
     success: () => jsonResponse(201, DRAW),
     wrongBody: () => jsonResponse(201, { id: 12 }),
   },
+  {
+    label: 'declareResult',
+    run: () => declareResult(ROOM_ID, EVENT_ID, { drawId: 12, winningTeam: 'A' }),
+    method: 'PUT',
+    url: '/api/v1/rooms/3/events/21/result',
+    body: { drawId: 12, winningTeam: 'A' },
+    success: () => jsonResponse(200, { result: RESULT }),
+    wrongBody: () => jsonResponse(200, {}),
+  },
+  {
+    label: 'getPoints',
+    run: () => getPoints(ROOM_ID),
+    method: 'GET',
+    url: '/api/v1/rooms/3/points',
+    success: () => jsonResponse(200, { points: POINTS }),
+    wrongBody: () => jsonResponse(200, {}),
+  },
 ];
 
 const NO_CONTENT_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.wrongBody === undefined);
@@ -156,7 +187,7 @@ const DECODED_ENDPOINTS = ENDPOINTS.flatMap((endpoint) =>
   endpoint.wrongBody === undefined ? [] : [{ label: endpoint.label, run: endpoint.run, wrongBody: endpoint.wrongBody }],
 );
 
-describe('events API: request shape (EV1-EV9)', () => {
+describe('events API: request shape (EV1-EV10, PT1)', () => {
   it.each(ENDPOINTS)('$label sends $method to $url with the body the spec asks for', async (endpoint) => {
     const fetchMock = stubFetch(() => Promise.resolve(endpoint.success()));
     await endpoint.run();
@@ -530,5 +561,146 @@ describe('drawTeams (EV9)', () => {
       ok: false,
       error: { kind: 'api', status, code },
     });
+  });
+});
+
+describe('getEvent (EV3): the current result (REQ-M070)', () => {
+  it('returns result null for an event with no type', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, PAGE)));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({ ok: true, data: { type: null, result: null } });
+  });
+
+  it('returns result null for a football match with no draw', async () => {
+    const page = { ...MATCH_PAGE, latestDraw: null, result: null };
+    stubFetch(() => Promise.resolve(jsonResponse(200, page)));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({ ok: true, data: page });
+  });
+
+  it('returns result null for a football match with a draw and no result (or a cleared one)', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, MATCH_PAGE)));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toMatchObject({ ok: true, data: { latestDraw: DRAW, result: null } });
+  });
+
+  it.each(['A', 'B'])('returns the result that names team %s of the latest draw, declaredAt to the second', async (team) => {
+    const page = { ...MATCH_PAGE, result: { ...RESULT, winningTeam: team } };
+    stubFetch(() => Promise.resolve(jsonResponse(200, page)));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({ ok: true, data: page });
+  });
+
+  it('rejects a result on an event with no type, which has no draw', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...PAGE, result: RESULT })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
+  });
+
+  it.each([
+    ['no result key', { result: undefined }],
+    ['a result that is not an object', { result: 'A' }],
+    ['a result with no id', { result: { ...RESULT, id: undefined } }],
+    ['a result with id 0', { result: { ...RESULT, id: 0 } }],
+    ['a result whose drawId is a string', { result: { ...RESULT, drawId: '12' } }],
+    ['a result whose drawId is not a whole number', { result: { ...RESULT, drawId: 12.5 } }],
+    ['a result with team C', { result: { ...RESULT, winningTeam: 'C' } }],
+    ['a result with a lower-case team', { result: { ...RESULT, winningTeam: 'a' } }],
+    ['a result with winningTeam null, because a cleared result is result null', { result: { ...RESULT, winningTeam: null } }],
+    ['a result with no declaredAt', { result: { ...RESULT, declaredAt: undefined } }],
+    ['a declaredAt with fractions of a second', { result: { ...RESULT, declaredAt: '2026-12-07T16:02:09.123Z' } }],
+    ['a declaredAt with an offset instead of Z', { result: { ...RESULT, declaredAt: '2026-12-07T17:02:09+01:00' } }],
+    ['a declaredAt without seconds', { result: { ...RESULT, declaredAt: '2026-12-07T16:02Z' } }],
+    ['a declaredAt that is not a real date', { result: { ...RESULT, declaredAt: '2026-13-07T16:02:09Z' } }],
+    ['a result on a football match with no draw', { latestDraw: null, result: RESULT }],
+    ['a result that names a draw other than the latest one', { result: { ...RESULT, drawId: 11 } }],
+  ])('rejects a football match page with %s', async (_name, change) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { ...MATCH_PAGE, ...change })));
+    await expect(getEvent(ROOM_ID, EVENT_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
+  });
+});
+
+describe('declareResult (EV10)', () => {
+  it('sends the draw and the winning team, byte for byte, and returns the stored result', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(200, { result: RESULT })));
+    await expect(declareResult(ROOM_ID, EVENT_ID, { drawId: 12, winningTeam: 'A' })).resolves.toEqual({
+      ok: true,
+      data: RESULT,
+    });
+    expect(sentBody(fetchMock)).toBe('{"drawId":12,"winningTeam":"A"}');
+  });
+
+  it('sends winningTeam null with the drawId to clear the result, and returns result null', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(200, { result: null })));
+    await expect(declareResult(ROOM_ID, EVENT_ID, { drawId: 12, winningTeam: null })).resolves.toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(sentBody(fetchMock)).toBe('{"drawId":12,"winningTeam":null}');
+  });
+
+  it('sends only drawId and winningTeam, even when the input object carries more', async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(jsonResponse(200, { result: RESULT })));
+    const carried = { id: 40, declaredAt: RESULT.declaredAt, drawId: 12, winningTeam: 'B' as const };
+    await declareResult(ROOM_ID, EVENT_ID, carried);
+    expect(sentBody(fetchMock)).toBe('{"drawId":12,"winningTeam":"B"}');
+  });
+
+  it.each([
+    ['no result key', {}],
+    ['a result that is not an object', { result: 'A' }],
+    ['a result with team C', { result: { ...RESULT, winningTeam: 'C' } }],
+    ['a result with no declaredAt', { result: { ...RESULT, declaredAt: undefined } }],
+  ])('rejects a 200 body with %s', async (_name, body) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, body)));
+    await expect(declareResult(ROOM_ID, EVENT_ID, { drawId: 12, winningTeam: 'A' })).resolves.toEqual({
+      ok: false,
+      error: { kind: 'invalid_response', status: 200 },
+    });
+  });
+
+  it.each([
+    ['origin_forbidden', 403],
+    ['not_creator', 403],
+    ['not_found', 404],
+    ['not_football_match', 409],
+    ['validation_failed', 400],
+    ['event_not_finished', 409],
+    ['no_draw', 409],
+    ['draw_not_latest', 409],
+  ])('maps %s (HTTP %i) to an api error with its code', async (code, status) => {
+    stubFetch(() => Promise.resolve(jsonResponse(status, { error: { code, message: 'Refused.', requestId: 'r6' } })));
+    await expect(declareResult(ROOM_ID, EVENT_ID, { drawId: 12, winningTeam: 'A' })).resolves.toMatchObject({
+      ok: false,
+      error: { kind: 'api', status, code },
+    });
+  });
+});
+
+describe('getPoints (PT1)', () => {
+  it('returns the rows in the order the server sent them, members with 0 points included (REQ-M051, REQ-M052)', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { points: POINTS })));
+    await expect(getPoints(ROOM_ID)).resolves.toEqual({ ok: true, data: POINTS });
+  });
+
+  it('accepts an empty list: the shape is valid, although the server always lists its caller', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { points: [] })));
+    await expect(getPoints(ROOM_ID)).resolves.toEqual({ ok: true, data: [] });
+  });
+
+  const row = ANNA_POINTS;
+  it.each([
+    ['negative points', { ...row, points: -1 }],
+    ['points that are not a whole number', { ...row, points: 1.5 }],
+    ['points that are a string', { ...row, points: '2' }],
+    ['no points', { ...row, points: undefined }],
+    ['a user ID of 0', { ...row, userId: 0 }],
+    ['no login', { ...row, login: undefined }],
+    ['a name that is not a string', { ...row, name: 7 }],
+    ['no surname', { ...row, surname: undefined }],
+    ['a row that is not an object', null],
+  ])('rejects a row with %s', async (_name, bad) => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { points: [bad] })));
+    await expect(getPoints(ROOM_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
+  });
+
+  it('rejects a body without the points array', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { rows: POINTS })));
+    await expect(getPoints(ROOM_ID)).resolves.toEqual({ ok: false, error: { kind: 'invalid_response', status: 200 } });
   });
 });

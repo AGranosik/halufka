@@ -6,8 +6,11 @@ import type {
   EventParticipant,
   EventRecord,
   EventSummary,
+  MatchResult,
+  PointsRow,
   TeamDraw,
   TeamMember,
+  TeamName,
 } from './api';
 import { ROOM_MEMBER, type Handler } from '../test/api';
 import { jsonResponse } from '../test/fetch';
@@ -38,6 +41,8 @@ export const JOIN_URL = 'POST /api/v1/rooms/3/events/21/join';
 export const LEAVE_URL = 'POST /api/v1/rooms/3/events/21/leave';
 export const removeUrl = (userId: number): string => `DELETE /api/v1/rooms/3/events/21/participants/${userId}`;
 export const DRAW_URL = 'POST /api/v1/rooms/3/events/21/draws';
+export const RESULT_URL = 'PUT /api/v1/rooms/3/events/21/result';
+export const POINTS_URL = 'GET /api/v1/rooms/3/points';
 
 /** The signed-in user of the tests (test/api.ts USER): Anna Kovacs. */
 export const VIEWER_ID = 7;
@@ -78,6 +83,29 @@ export function drawOf(teamA: TeamMember[], teamB: TeamMember[], id = 12): TeamD
   };
 }
 
+/** The time of a declaration, to the second (match-results section 7.2); midday, so the day is the same in every zone. */
+export const DECLARED_AT = '2026-12-05T12:47:31Z';
+
+/**
+ * A current result (EV3 `result`, the EV10 answer): the winning team of the draw with the given ID,
+ * which is the latest draw of the page (REQ-M070). The draw ID is that of `drawOf` unless given.
+ */
+export function resultOf(winningTeam: TeamName, drawId = 12, id = 40): MatchResult {
+  return { id, drawId, winningTeam, declaredAt: DECLARED_AT };
+}
+
+/** A row of the room's points list (PT1) for a person (REQ-M052). */
+export function pointsRow(person: Pick<EventParticipant, 'userId' | 'login' | 'name' | 'surname'>, points: number): PointsRow {
+  const { userId, login, name, surname } = person;
+  return { userId, login, name, surname, points };
+}
+
+/**
+ * The PT1 answer of room 3 before any result: its members with 0 points. A room page reads it when it
+ * opens (the Points section, match-results REQ-M064); the viewer is always listed (REQ-M051).
+ */
+export const NO_POINTS_BODY = { points: [pointsRow(ANNA, 0), pointsRow(PETER, 0)] };
+
 /** Freezes the clock at NOW. Only Date is faked, so the user-event delays keep working. */
 export function freezeClock(): void {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -102,11 +130,13 @@ type PageOptions = {
   /** No type unless given. */
   kind?: EventKind;
   latestDraw?: TeamDraw | null;
+  /** The current result; it must name `latestDraw` (REQ-M070). None unless given. */
+  result?: MatchResult | null;
 };
 
 /**
  * The event page (EV3) as the API answers it. The participant count defaults to the list length; the
- * event has no type and no draw unless they are given.
+ * event has no type, no draw and no result unless they are given.
  */
 export function eventPage(options: PageOptions = {}): EventPage {
   const participants = options.participants ?? [PETER, MIRA, BEN];
@@ -123,6 +153,7 @@ export function eventPage(options: PageOptions = {}): EventPage {
     viewerRemoved: options.viewerRemoved ?? false,
     participants,
     latestDraw: options.latestDraw ?? null,
+    result: options.result ?? null,
   };
 }
 

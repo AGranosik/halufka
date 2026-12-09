@@ -18,6 +18,10 @@ describe('failureOf (events)', () => {
     ['origin_forbidden', 'origin'],
     ['not_football_match', 'not_football_match'],
     ['selected_not_participant', 'selected_not_participant'],
+    ['event_not_finished', 'event_not_finished'],
+    ['no_draw', 'no_draw'],
+    ['draw_not_latest', 'draw_not_latest'],
+    ['result_declared', 'result_declared'],
   ])('maps the code %s to %s', (code, failure) => {
     expect(failureOf(new ApiRequestError(refusal(code)))).toBe(failure);
   });

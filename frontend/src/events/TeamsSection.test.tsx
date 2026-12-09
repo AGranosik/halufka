@@ -1,25 +1,31 @@
-import { screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ME, ROOM_CREATOR, USER, roomReply, roomRoute, stubApi, userReply } from '../test/api';
 import { renderApp } from '../test/renderApp';
-import type { TeamMember } from './api';
+import type { EventPage, TeamMember } from './api';
 import {
   ANNA,
   ANNA_CREATOR,
   BEN,
   EVENT_URL,
+  FUTURE,
   KATRIN,
   MIRA,
+  NOW,
   PAST,
   PETER,
   ROOM_AS_MEMBER,
+  VIEWER_ID,
   drawOf,
   eventPage,
   footballMatch,
   freezeClock,
   reply,
+  resultOf,
   teamMember,
 } from './testFixtures';
+import { TeamsSection } from './TeamsSection';
 
 type PageOptions = Parameters<typeof eventPage>[0];
 
@@ -152,10 +158,13 @@ describe('Teams section after a draw (REQ-T030, REQ-T032, DT-7, DT-8, AC-T013, A
     openEvent({ isCreator: true, participants: [ANNA_CREATOR, BEN], kind: footballMatch(2), latestDraw: draw }, ROOM_CREATOR);
     await heading();
 
+    // match-results REQ-M060: once there is a draw, the result control follows "Draw again" (DM-2).
     const buttons = within(teams()).getAllByRole('button');
-    expect(buttons).toHaveLength(1);
+    expect(buttons).toHaveLength(2);
     expect(buttons[0]).toHaveAccessibleName('Draw again');
     expect(buttons[0]).toHaveClass('btn--secondary');
+    expect(buttons[0]).not.toHaveAttribute('aria-disabled');
+    expect(buttons[1]).toHaveAccessibleName('Declare winner');
     expect(within(teams()).queryByText('No teams yet.')).not.toBeInTheDocument();
   });
 
@@ -177,5 +186,240 @@ describe('Teams section after a draw (REQ-T030, REQ-T032, DT-7, DT-8, AC-T013, A
     expect(screen.getByText('Football match, 1 v 1')).toBeInTheDocument();
     expect(rowsOf('Team A')).toHaveLength(2);
     expect(rowsOf('Team B')).toHaveLength(2);
+  });
+});
+
+/** The draw of the result tests: Anna (the creator) and Ben in Team A, Mira and Katrin in Team B. */
+const RESULT_DRAW = drawOf([teamMember(ANNA_CREATOR), teamMember(BEN)], [teamMember(MIRA), teamMember(KATRIN)]);
+
+/** The football match of the creator, Anna, with its draw; the match time has passed unless given. */
+const CREATOR_MATCH = {
+  isCreator: true,
+  isParticipant: true,
+  participants: [ANNA_CREATOR, BEN, MIRA, KATRIN],
+  maximumUsers: 6,
+  kind: footballMatch(4),
+  startsAt: PAST,
+  latestDraw: RESULT_DRAW,
+} satisfies PageOptions;
+
+const controls = () => within(teams()).getAllByRole('button');
+const RESULT_NOT_YET = 'You can declare the winner after the match time has passed.';
+const DRAW_BLOCKED = 'Clear the result to draw again.';
+
+describe('Teams section: the result control of the creator (match-results REQ-M060, REQ-M022, DM-2 to DM-4, 01)', () => {
+  beforeEach(() => {
+    freezeClock();
+  });
+
+  it('st1: before the match time, Declare winner follows Draw again, aria-disabled with its reason, and a press opens nothing', async () => {
+    openEvent({ ...CREATOR_MATCH, startsAt: FUTURE }, ROOM_CREATOR);
+    await heading();
+    const user = userEvent.setup();
+
+    expect(controls().map((control) => control.textContent)).toEqual(['Draw again', 'Declare winner']);
+    const [again, declare] = controls() as [HTMLElement, HTMLElement];
+    expect(again.parentElement).toBe(declare.parentElement);
+    expect(again.parentElement).toHaveClass('section-controls');
+    expect(again).not.toHaveAttribute('aria-disabled');
+    expect(declare).toHaveClass('btn--primary');
+    expect(declare).toBeEnabled();
+    expect(declare).toHaveAttribute('aria-disabled', 'true');
+    expect(declare).toHaveAccessibleDescription(RESULT_NOT_YET);
+    expect(within(teams()).getAllByText(RESULT_NOT_YET)).toHaveLength(1);
+
+    await user.click(declare);
+    declare.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(declare).toHaveFocus();
+  });
+
+  it('st2: after the match time, with no result, Declare winner is the enabled primary action, with no reason', async () => {
+    openEvent(CREATOR_MATCH, ROOM_CREATOR);
+    await heading();
+
+    const declare = within(teams()).getByRole('button', { name: 'Declare winner' });
+    expect(declare).toHaveClass('btn--primary');
+    expect(declare).not.toHaveAttribute('aria-disabled');
+    expect(declare).not.toHaveAttribute('aria-describedby');
+    expect(within(teams()).getByRole('button', { name: 'Draw again' })).not.toHaveAttribute('aria-disabled');
+    expect(within(teams()).queryByText(RESULT_NOT_YET)).not.toBeInTheDocument();
+    expect(within(teams()).queryByText(DRAW_BLOCKED)).not.toBeInTheDocument();
+  });
+
+  it('st4: with a result, Change result is secondary, and Draw again is aria-disabled with its reason and opens nothing', async () => {
+    openEvent({ ...CREATOR_MATCH, result: resultOf('B') }, ROOM_CREATOR);
+    await heading();
+    const user = userEvent.setup();
+
+    expect(controls().map((control) => control.textContent)).toEqual(['Draw again', 'Change result']);
+    const [again, change] = controls() as [HTMLElement, HTMLElement];
+    expect(change).toHaveClass('btn--secondary');
+    expect(change).not.toHaveAttribute('aria-disabled');
+    expect(again).toHaveClass('btn--secondary');
+    expect(again).toBeEnabled();
+    expect(again).toHaveAttribute('aria-disabled', 'true');
+    expect(again).toHaveAccessibleDescription(DRAW_BLOCKED);
+
+    await user.click(again);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(teams()).getByRole('heading', { level: 3, name: 'Team B Winner' })).toBeInTheDocument();
+  });
+
+  it('st9: after the match time with no draw yet, there is no result control, only Draw teams', async () => {
+    openEvent({ ...CREATOR_MATCH, latestDraw: null }, ROOM_CREATOR);
+    await heading();
+
+    expect(controls().map((control) => control.textContent)).toEqual(['Draw teams']);
+    expect(within(teams()).getByText('No teams yet.')).toBeInTheDocument();
+    expect(within(teams()).queryByText(RESULT_NOT_YET)).not.toBeInTheDocument();
+  });
+
+  it('st10: a result while the browser clock is behind: both controls aria-disabled, each with its reason, in the order of the controls', async () => {
+    openEvent({ ...CREATOR_MATCH, startsAt: FUTURE, result: resultOf('A') }, ROOM_CREATOR);
+    await heading();
+
+    const [again, change] = controls() as [HTMLElement, HTMLElement];
+    expect(change).toHaveAccessibleName('Change result');
+    expect(again).toHaveAccessibleDescription(DRAW_BLOCKED);
+    expect(change).toHaveAccessibleDescription(RESULT_NOT_YET);
+    const reasons = within(teams()).getAllByText(/^(Clear the result|You can declare)/);
+    expect(reasons.map((reason) => reason.textContent)).toEqual([DRAW_BLOCKED, RESULT_NOT_YET]);
+    const [, last] = reasons as [HTMLElement, HTMLElement];
+    const drawnAt = within(teams()).getByText(/^Drawn /);
+    expect(last.compareDocumentPosition(drawnAt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(teams()).getByRole('heading', { level: 3, name: 'Team A Winner' })).toBeInTheDocument();
+  });
+
+  it('shows no result control and no draw control to a member, before or after the match time (rule A)', async () => {
+    openEvent({ ...MEMBER_MATCH, startsAt: PAST, latestDraw: RESULT_DRAW });
+    await heading();
+
+    expect(within(teams()).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(teams()).queryByText(RESULT_NOT_YET)).not.toBeInTheDocument();
+  });
+});
+
+describe('Teams section: the winning team, for every viewer (match-results REQ-M062, DM-5, UM7, 01)', () => {
+  beforeEach(() => {
+    freezeClock();
+  });
+
+  it('st6: a member sees "Winner" in the title of the winning card, which is named with it and has the 2 px border', async () => {
+    const draw = drawOf([teamMember(ANNA), teamMember(BEN)], [teamMember(PETER), teamMember(MIRA)]);
+    openEvent({ ...MEMBER_MATCH, startsAt: PAST, latestDraw: draw, result: resultOf('A') });
+    await heading();
+
+    const winner = team('Team A Winner');
+    expect(winner).toHaveClass('team', 'team--winner');
+    const title = within(winner).getByRole('heading', { level: 3, name: 'Team A Winner' });
+    expect(within(title).getByText('Winner')).toHaveClass('badge', 'badge--winner');
+    expect(within(winner).getByRole('list', { name: 'Team A Winner' })).toBeInTheDocument();
+    expect(within(winner).getByText('You', { selector: '.badge' })).toBeInTheDocument();
+    expect(team('Team B')).not.toHaveClass('team--winner');
+    expect(team('Team B')).not.toHaveTextContent('Winner');
+    expect(team('Not in a team')).not.toHaveClass('team--winner');
+    expect(within(teams()).getAllByText('Winner')).toHaveLength(1);
+    expect(within(teams()).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('st7: with no result there is no badge and no text about a result', async () => {
+    openEvent({ ...MEMBER_MATCH, startsAt: PAST, latestDraw: RESULT_DRAW });
+    await heading();
+
+    expect(within(teams()).queryByText('Winner')).not.toBeInTheDocument();
+    expect(team('Team A')).not.toHaveClass('team--winner');
+    expect(team('Team B')).not.toHaveClass('team--winner');
+  });
+
+  it('st8: a winner who left the event after the draw stays in the winning card as "Not in the event"', async () => {
+    const draw = drawOf([teamMember(ANNA), { ...LEO }], [teamMember(BEN), teamMember(PETER)]);
+    openEvent({ ...MEMBER_MATCH, startsAt: PAST, latestDraw: draw, result: resultOf('A') });
+    await heading();
+
+    const [, leo] = within(team('Team A Winner')).getAllByRole('listitem');
+    expect(leo).toHaveTextContent('Leo Grant');
+    expect(leo).toHaveTextContent('Not in the event');
+  });
+
+  it('st11: a winning team with nobody to show keeps its badge and says "No players to show."', async () => {
+    const draw = drawOf([], [teamMember(ANNA), teamMember(BEN)]);
+    openEvent({ ...MEMBER_MATCH, startsAt: PAST, latestDraw: draw, result: resultOf('A') });
+    await heading();
+
+    const winner = team('Team A Winner');
+    expect(within(winner).getByText('No players to show.')).toBeInTheDocument();
+    expect(within(winner).queryByRole('list')).not.toBeInTheDocument();
+  });
+});
+
+type SectionEvent = Pick<EventPage, 'type' | 'isCreator' | 'startsAt' | 'latestDraw' | 'result' | 'participants'>;
+
+type SectionCallbacks = { notice?: string; onDraw?: () => void; onResult?: () => void };
+
+/** The section alone, with the clock given: the page passes its own clock, which ticks every 30 s (useNow). */
+function section(event: SectionEvent, now: Date, { notice, onDraw = vi.fn(), onResult = vi.fn() }: SectionCallbacks = {}) {
+  return (
+    <TeamsSection event={event} now={now} viewerId={VIEWER_ID} notice={notice ?? null} onDraw={onDraw} onResult={onResult} />
+  );
+}
+
+function renderSection(event: SectionEvent, now: Date) {
+  const onDraw = vi.fn();
+  const onResult = vi.fn();
+  const view = render(section(event, now, { onDraw, onResult }));
+  return { ...view, onDraw, onResult };
+}
+
+const SECTION_EVENT: SectionEvent = {
+  type: 'football_match',
+  isCreator: true,
+  participants: [ANNA_CREATOR, BEN],
+  latestDraw: drawOf([teamMember(ANNA_CREATOR)], [teamMember(BEN)]),
+  result: null,
+  startsAt: '2026-12-03T10:01:00Z',
+};
+
+describe('Teams section and the clock (match-results REQ-M012: finished from the start minute)', () => {
+  it('keeps Declare winner aria-disabled in the minute before the start, and enables it at the start minute', async () => {
+    const user = userEvent.setup();
+    const { rerender, onResult } = renderSection(SECTION_EVENT, new Date('2026-12-03T10:00:59Z'));
+    const declare = screen.getByRole('button', { name: 'Declare winner' });
+    expect(declare).toHaveAttribute('aria-disabled', 'true');
+    await user.click(declare);
+    expect(onResult).not.toHaveBeenCalled();
+
+    rerender(section(SECTION_EVENT, new Date('2026-12-03T10:01:00Z'), { onResult }));
+
+    const same = screen.getByRole('button', { name: 'Declare winner' });
+    expect(same).toBe(declare);
+    expect(same).not.toHaveAttribute('aria-disabled');
+    await user.click(same);
+    expect(onResult).toHaveBeenCalledWith(same);
+  });
+
+  it('opens the draw dialog from Draw again only while there is no result', async () => {
+    const user = userEvent.setup();
+    const { rerender, onDraw } = renderSection(SECTION_EVENT, NOW);
+    const again = screen.getByRole('button', { name: 'Draw again' });
+    await user.click(again);
+    expect(onDraw).toHaveBeenCalledWith(again);
+
+    rerender(section({ ...SECTION_EVENT, result: resultOf('A') }, NOW, { onDraw }));
+
+    expect(screen.getByRole('button', { name: 'Draw again' })).toBe(again);
+    await user.click(again);
+    expect(onDraw).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the notice at the top of the section, before the reasons and the draw time (DM-2, DM-6)', () => {
+    render(section({ ...SECTION_EVENT, result: resultOf('A') }, NOW, { notice: 'Result saved.' }));
+
+    const notice = screen.getByRole('status');
+    expect(notice).toHaveTextContent('Result saved.');
+    const reason = screen.getByText(DRAW_BLOCKED);
+    expect(notice.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(reason.compareDocumentPosition(screen.getByText(/^Drawn /)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

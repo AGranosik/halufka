@@ -513,7 +513,9 @@ ORDER BY 1`)
 		if err := rows.Err(); err != nil {
 			t.Fatalf("rows: %v", err)
 		}
-		want := []string{"event_participations_event_id_fkey", "event_participations_user_id_fkey",
+		want := []string{"event_match_results_declared_by_user_id_fkey", "event_match_results_draw_id_fkey",
+			"event_match_results_event_id_fkey",
+			"event_participations_event_id_fkey", "event_participations_user_id_fkey",
 			"event_team_draw_members_draw_id_fkey", "event_team_draw_members_user_id_fkey",
 			"event_team_draws_drawn_by_user_id_fkey", "event_team_draws_event_id_fkey",
 			"events_room_id_fkey", "password_resets_user_id_fkey", "room_invitations_room_id_fkey", "room_memberships_room_id_fkey", "room_memberships_user_id_fkey", "rooms_creator_user_id_fkey", "sessions_user_id_fkey"}

@@ -13,8 +13,9 @@ import (
 
 // PostgresStore is the Store of the event services. It keeps events and participations
 // in the tables of migrations 0011 and 0012, the type and the team size of an event in the
-// columns of 0013 and 0014, and the team draws in the tables of 0015 and 0016. It reads rooms
-// and accounts in the tables of the rooms and auth features.
+// columns of 0013 and 0014, the team draws in the tables of 0015 and 0016, and the results of a
+// football match in the table of 0017 (postgres_result.go). It reads rooms and accounts in the
+// tables of the rooms and auth features.
 type PostgresStore struct {
 	pool *pgxpool.Pool
 }
@@ -217,12 +218,6 @@ FROM event_team_draw_members m
 JOIN users u ON u.id = m.user_id
 WHERE m.draw_id = $1 AND u.status = 'active'
 ORDER BY m.team, u.name, u.surname, u.id`
-)
-
-// The team values of event_team_draw_members (REQ-T027).
-const (
-	teamA = "A"
-	teamB = "B"
 )
 
 // pgTx is the transaction of PostgresStore. It is valid only inside InTx.
@@ -436,10 +431,10 @@ func (t pgTx) InsertDraw(ctx context.Context, in NewDraw) (int64, error) {
 	users := make([]int64, 0, len(in.TeamA)+len(in.TeamB))
 	teams := make([]string, 0, cap(users))
 	for _, u := range in.TeamA {
-		users, teams = append(users, u), append(teams, teamA)
+		users, teams = append(users, u), append(teams, string(TeamA))
 	}
 	for _, u := range in.TeamB {
-		users, teams = append(users, u), append(teams, teamB)
+		users, teams = append(users, u), append(teams, string(TeamB))
 	}
 	if _, err := t.tx.Exec(ctx, insertDrawMembersSQL, id, users, teams); err != nil {
 		return 0, fmt.Errorf("inserting draw members: %w", err)
@@ -476,10 +471,10 @@ func (t pgTx) Draw(ctx context.Context, drawID int64) (Draw, error) {
 		if err := rows.Scan(&team, &m.UserID, &m.Login, &m.Name, &m.Surname, &m.InEvent); err != nil {
 			return Draw{}, fmt.Errorf("scanning draw member: %w", err)
 		}
-		switch team {
-		case teamA:
+		switch Team(team) {
+		case TeamA:
 			d.TeamA = append(d.TeamA, m)
-		case teamB:
+		case TeamB:
 			d.TeamB = append(d.TeamB, m)
 		default:
 			return Draw{}, fmt.Errorf("draw %d has a member in the unknown team %q", drawID, team)

@@ -129,3 +129,36 @@
 @container (min-width: 40rem) {
   .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Match-results classes (docs/design/match-results/handoff.md, section 4a), copied verbatim from the approved design tokens.css. */
+/* Teams section head with the creator's controls (DM-2): Draw again and the result control in one group,
+   after the title. The group sits beside the title when it fits. Otherwise it takes its own line, and on a
+   narrow screen the buttons stack and fill it. With one button the group is as wide as that button. */
+.section-controls { display: flex; flex-wrap: wrap; gap: var(--space-3); min-width: 0; }
+.section-controls .btn { flex: 1 1 auto; }
+
+/* The winning team (DM-5, REQ-M062): the text badge "Winner" in the card title and a 2 px border on that
+   card. The word carries the meaning; the colour only repeats it. Team A and Team B keep their places. */
+.badge--winner { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); }
+.team--winner { border: 2px solid var(--color-success); padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px); }
+.team--winner .team__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+
+/* Declare winner dialog (DM-7, UM8): a choice with a second line, the players of the team. The radio lines
+   up with the first line. The second line is the radio's description, not part of its name. */
+.choice--described { align-items: flex-start; }
+.choice--described .choice__input { margin-top: 0.125rem; }
+.choice__text { display: grid; gap: var(--space-1); min-width: 0; }
+.choice__desc { font-size: var(--text-sm); font-weight: 400; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.choice:has(input:disabled) .choice__desc { color: var(--color-disabled-text); }
+
+/* Points section of the room page (DM-9, DM-10, REQ-M064): ruled rows like the events rows, no boxes.
+   Name and login on the left, "You" after the viewer's name, the points on the right. No rank numbers. */
+.points-rows { list-style: none; margin: 0; padding: 0; min-width: 0; border-top: 1px solid var(--color-divider); }
+.points-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-4);
+  min-width: 0; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider);
+}
+.points-row__who { display: grid; min-width: 0; }
+.points-row__name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.points-row__login { color: var(--color-text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.points-row__value { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }

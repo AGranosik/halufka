@@ -50,7 +50,8 @@ type Deps struct {
 	JoinLimiter rooms.JoinLimiter
 	// InvitationBaseURL is the base address of the invitation links (REQ-R019).
 	InvitationBaseURL string
-	// EventStore serves the event routes EV1 to EV8, mounted when Resolver is set too.
+	// EventStore serves the event routes EV1 to EV10 and the points route PT1, mounted when
+	// Resolver is set too.
 	EventStore events.Store
 }
 

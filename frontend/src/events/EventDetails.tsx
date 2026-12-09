@@ -7,6 +7,7 @@ import { Screen } from '../components/Screen';
 import { useSessionUser } from '../session/useSessionUser';
 import { FOOTBALL_MATCH, type EventPage, type EventParticipant } from './api';
 import { EVENTS_COPY } from './copy';
+import { DeclareWinnerDialog } from './DeclareWinnerDialog';
 import { DrawTeamsDialog } from './DrawTeamsDialog';
 import { EditEventDialog } from './EditEventDialog';
 import { DeleteEventDialog, LeaveEventDialog, RemoveParticipantDialog } from './EventConfirmDialogs';
@@ -16,6 +17,7 @@ import { hasPassed, isFull } from './eventTiming';
 import { changeFailureText, joinFailureText, leaveFailureText, removeFailureText } from './failureMessages';
 import { failureOf } from './failures';
 import { ManageSection } from './ManageSection';
+import type { ResultOutcome } from './matchResult';
 import { ParticipantList } from './ParticipantList';
 import { SeatSection } from './SeatSection';
 import { halfOf } from './teamDraw';
@@ -28,8 +30,9 @@ import { useNow } from './useNow';
 import './events.css';
 
 /**
- * The one notice of the page (REQ-E071). It shows above the content, except "Teams drawn.", which
- * shows at the top of the Teams section, where the focus comes back after the draw (REQ-T045, PSC-1).
+ * The one notice of the page (REQ-E071). It shows above the content, except "Teams drawn.", "Result
+ * saved." and "Result cleared.", which show at the top of the Teams section, where the focus comes
+ * back after the draw or the result (REQ-T045, PSC-1; match-results REQ-M063, DM-6).
  */
 type EventNotice = { kind: 'success' | 'info'; text: string; place: 'top' | 'teams' };
 
@@ -39,12 +42,20 @@ type OpenDialog =
   | { kind: 'remove'; participant: EventParticipant }
   | { kind: 'delete' }
   | { kind: 'edit' }
-  | { kind: 'draw' };
+  | { kind: 'draw' }
+  | { kind: 'result' };
 
 type EventDetailsProps = { roomId: number; roomName: string; event: EventPage };
 
 function fullName(participant: EventParticipant): string {
   return `${participant.name} ${participant.surname}`;
+}
+
+/** The notice after a saved result: none when the request changed nothing (REQ-M032, REQ-M063). */
+function resultNotice(outcome: ResultOutcome): EventNotice | null {
+  if (outcome === 'unchanged') return null;
+  const text = outcome === 'saved' ? EVENTS_COPY.notice.resultSaved : EVENTS_COPY.notice.resultCleared;
+  return { kind: 'success', text, place: 'teams' };
 }
 
 /**
@@ -197,12 +208,12 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
         </section>
         {event.type === FOOTBALL_MATCH && (
           <TeamsSection
-            latestDraw={event.latestDraw}
-            participants={event.participants}
+            event={event}
+            now={now}
             viewerId={me.id}
-            canDraw={event.isCreator}
             notice={notice?.place === 'teams' ? notice.text : null}
             onDraw={(trigger) => openDialog({ kind: 'draw' }, trigger)}
+            onResult={(trigger) => openDialog({ kind: 'result' }, trigger)}
           />
         )}
       </section>
@@ -260,6 +271,20 @@ export function EventDetails({ roomId, roomName, event }: EventDetailsProps): Re
           onDrawn={() => {
             setDialog(null);
             setNotice({ kind: 'success', text: EVENTS_COPY.notice.teamsDrawn, place: 'teams' });
+          }}
+        />
+      )}
+      {dialog?.kind === 'result' && event.latestDraw !== null && (
+        <DeclareWinnerDialog
+          roomId={roomId}
+          eventId={event.id}
+          latestDraw={event.latestDraw}
+          result={event.result}
+          returnFocusRef={opener}
+          onCancel={() => setDialog(null)}
+          onSaved={(outcome) => {
+            setDialog(null);
+            setNotice(resultNotice(outcome));
           }}
         />
       )}

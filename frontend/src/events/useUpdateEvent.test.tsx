@@ -7,7 +7,7 @@ import { createQueryClient } from '../app/queryClient';
 import { errorReply, stubApi } from '../test/api';
 import { jsonResponse } from '../test/fetch';
 import { failureOf } from './failures';
-import { useEvent } from './queries';
+import { useEvent, useEventsList } from './queries';
 import { useUpdateEvent } from './useUpdateEvent';
 
 const PAGE = {
@@ -24,9 +24,23 @@ const PAGE = {
   viewerRemoved: false,
   participants: [],
   latestDraw: null,
+  result: null,
 };
 const EVENT_URL = 'GET /api/v1/rooms/3/events/21';
+const LIST_URL = 'GET /api/v1/rooms/3/events';
 const PATCH_URL = 'PATCH /api/v1/rooms/3/events/21';
+
+/** A football match with a draw; its result names that draw (REQ-M070). */
+const DRAW = {
+  id: 12,
+  drawnAt: '2026-12-05T18:04:05Z',
+  teams: [
+    { team: 'A', members: [{ userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', inEvent: true }] },
+    { team: 'B', members: [{ userId: 9, login: 'ben.carter', name: 'Ben', surname: 'Carter', inEvent: true }] },
+  ],
+};
+const MATCH = { ...PAGE, type: 'football_match', teamSize: 2, participantCount: 2, latestDraw: DRAW };
+const RESULT = { id: 40, drawId: 12, winningTeam: 'B', declaredAt: '2026-12-05T18:20:31Z' };
 
 function makeWrapper(entry: string) {
   const client = createQueryClient();
@@ -94,5 +108,31 @@ describe('useUpdateEvent (EV4)', () => {
     await waitFor(() => expect(result.current.update.isError).toBe(true));
     expect(failureOf(result.current.update.error)).toBe('not_found');
     await waitFor(() => expect(api.count(EVENT_URL)).toBe(2));
+  });
+
+  it('reads the event page again after 409 result_declared, before it reports the refusal, so the page shows the result (REQ-M023)', async () => {
+    const decided = { ...MATCH, result: RESULT };
+    const api = stubApi({
+      [EVENT_URL]: [() => jsonResponse(200, MATCH), () => jsonResponse(200, decided)],
+      [LIST_URL]: () => jsonResponse(200, { events: [] }),
+      [PATCH_URL]: errorReply(409, 'result_declared'),
+    });
+    const { result } = renderHook(
+      () => ({ update: useUpdateEvent(3, 21), event: useEvent(3, 21), list: useEventsList(3) }),
+      { wrapper: makeWrapper('/rooms/3/events/21') },
+    );
+    await waitFor(() => expect(result.current.event.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
+
+    act(() => {
+      result.current.update.mutate({ name: 'Five a side', startsAt: '2026-12-08T14:30:00Z' });
+    });
+
+    await waitFor(() => expect(result.current.update.isError).toBe(true));
+    expect(failureOf(result.current.update.error)).toBe('result_declared');
+    expect(api.count(EVENT_URL)).toBe(2);
+    expect(result.current.event.data?.result).toEqual(RESULT);
+    // Nothing changed (REQ-M023): the room's event list is not read again.
+    expect(api.count(LIST_URL)).toBe(1);
   });
 });

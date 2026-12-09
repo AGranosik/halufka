@@ -67,6 +67,16 @@ type fakeDrawMember struct {
 	team   string
 }
 
+// fakeResult is a stored result row (REQ-M030). team is empty for a clear.
+type fakeResult struct {
+	id         int64
+	eventID    int64
+	drawID     int64
+	team       events.Team
+	declaredBy int64
+	declaredAt time.Time
+}
+
 // fakePart is a participation row. ended is true when ended_at is set.
 type fakePart struct {
 	eventID  int64
@@ -91,35 +101,39 @@ var memberSince = testNow.Add(-24 * time.Hour)
 // so a rolled-back transaction leaves the state as it was. members holds the active room
 // membership of each user, with the time it was joined (REQ-E081, condition (e)).
 type fakeData struct {
-	users       map[int64]fakeUser
-	rooms       map[int64]bool
-	members     map[memberKey]time.Time
-	events      []fakeEvent
-	parts       []fakePart
-	draws       []fakeDraw
-	drawMembers []fakeDrawMember
-	lastEventID int64
-	lastDrawID  int64
+	users        map[int64]fakeUser
+	rooms        map[int64]bool
+	members      map[memberKey]time.Time
+	events       []fakeEvent
+	parts        []fakePart
+	draws        []fakeDraw
+	drawMembers  []fakeDrawMember
+	results      []fakeResult
+	lastEventID  int64
+	lastDrawID   int64
+	lastResultID int64
 }
 
 func (d fakeData) clone() fakeData {
 	return fakeData{
-		users:       maps.Clone(d.users),
-		rooms:       maps.Clone(d.rooms),
-		members:     maps.Clone(d.members),
-		events:      slices.Clone(d.events),
-		parts:       slices.Clone(d.parts),
-		draws:       slices.Clone(d.draws),
-		drawMembers: slices.Clone(d.drawMembers),
-		lastEventID: d.lastEventID,
-		lastDrawID:  d.lastDrawID,
+		users:        maps.Clone(d.users),
+		rooms:        maps.Clone(d.rooms),
+		members:      maps.Clone(d.members),
+		events:       slices.Clone(d.events),
+		parts:        slices.Clone(d.parts),
+		draws:        slices.Clone(d.draws),
+		drawMembers:  slices.Clone(d.drawMembers),
+		results:      slices.Clone(d.results),
+		lastEventID:  d.lastEventID,
+		lastDrawID:   d.lastDrawID,
+		lastResultID: d.lastResultID,
 	}
 }
 
 // fakeStore is an in-memory Store. InTx rolls the data back when fn returns an error.
 // The locks of the real store are not modelled: the tests run one action at a time. ops
-// records the calls of LockEvent and InsertDraw in order, so that a test can check when the
-// clock is read (REQ-T029); it is not rolled back.
+// records the calls of LockEvent, InsertDraw and InsertResult in order, so that a test can check
+// when the clock is read (REQ-T029, REQ-M074); it is not rolled back.
 type fakeStore struct {
 	data   fakeData
 	faults map[string]error
@@ -223,6 +237,28 @@ func (f *fakeStore) membersOf(drawID int64, team string) []int64 {
 	for _, m := range f.data.drawMembers {
 		if m.drawID == drawID && m.team == team {
 			out = append(out, m.userID)
+		}
+	}
+	return out
+}
+
+// seedResult adds a result row of eventID for drawID by its creator at testNow, and returns its
+// ID. An empty team is a clear. IDs are handed out in insertion order, as the identity column
+// does (REQ-M030).
+func (f *fakeStore) seedResult(eventID, drawID int64, team events.Team) int64 {
+	f.data.lastResultID++
+	f.data.results = append(f.data.results, fakeResult{
+		id: f.data.lastResultID, eventID: eventID, drawID: drawID, team: team, declaredBy: userCreator, declaredAt: testNow,
+	})
+	return f.data.lastResultID
+}
+
+// resultsOf returns the stored result rows of eventID, in insertion order.
+func (f *fakeStore) resultsOf(eventID int64) []fakeResult {
+	var out []fakeResult
+	for _, r := range f.data.results {
+		if r.eventID == eventID {
+			out = append(out, r)
 		}
 	}
 	return out
@@ -672,6 +708,86 @@ func (t fakeTx) Draw(_ context.Context, drawID int64) (events.Draw, error) {
 	}
 	slices.SortFunc(out.TeamA, byName)
 	slices.SortFunc(out.TeamB, byName)
+	return out, nil
+}
+
+// LatestResult returns the result row of eventID with the highest ID, a clear included (REQ-M030).
+func (t fakeTx) LatestResult(_ context.Context, eventID int64) (events.Result, error) {
+	if err := t.fault("LatestResult"); err != nil {
+		return events.Result{}, err
+	}
+	var latest *fakeResult
+	for i, r := range t.d().results {
+		if r.eventID == eventID && (latest == nil || r.id > latest.id) {
+			latest = &t.d().results[i]
+		}
+	}
+	if latest == nil {
+		return events.Result{}, events.ErrNotFound
+	}
+	return events.Result{ID: latest.id, DrawID: latest.drawID, WinningTeam: latest.team, DeclaredAt: latest.declaredAt}, nil
+}
+
+// InsertResult stores a result row. Like the database, it refuses a team other than A, B or none
+// (event_match_results_winning_team_check), and a draw or an event that does not exist (the
+// foreign keys). It does not check that the draw belongs to the event: no database rule does.
+func (t fakeTx) InsertResult(_ context.Context, in events.NewResult) (int64, error) {
+	t.store.ops = append(t.store.ops, "InsertResult")
+	if err := t.fault("InsertResult"); err != nil {
+		return 0, err
+	}
+	if in.WinningTeam != "" && in.WinningTeam != events.TeamA && in.WinningTeam != events.TeamB {
+		return 0, errors.New("fake: a winning team other than A or B")
+	}
+	if !slices.ContainsFunc(t.d().draws, func(d fakeDraw) bool { return d.id == in.DrawID }) || t.eventRoom(in.EventID) == 0 {
+		return 0, errors.New("fake: a result of a missing draw or event")
+	}
+	d := t.d()
+	d.lastResultID++
+	d.results = append(d.results, fakeResult{
+		id: d.lastResultID, eventID: in.EventID, drawID: in.DrawID, team: in.WinningTeam,
+		declaredBy: in.DeclaredBy, declaredAt: in.DeclaredAt,
+	})
+	return d.lastResultID, nil
+}
+
+// Points counts, for each user, the football matches of roomID that are not deleted and whose
+// latest result row names a team of its draw with the user in it, and lists every active member of
+// the room with that count (REQ-M040 to REQ-M044, REQ-M051). The order is points, highest first,
+// then name, surname and user ID; the fake compares names by bytes, not by the collation.
+func (t fakeTx) Points(ctx context.Context, roomID int64) ([]events.MemberPoints, error) {
+	if err := t.fault("Points"); err != nil {
+		return nil, err
+	}
+	won := map[int64]int{}
+	for _, e := range t.d().events {
+		if e.roomID != roomID || e.deleted || e.eventType != events.TypeFootballMatch {
+			continue
+		}
+		r, err := t.LatestResult(ctx, e.id)
+		if errors.Is(err, events.ErrNotFound) || r.WinningTeam == "" {
+			continue
+		}
+		for _, m := range t.d().drawMembers {
+			if m.drawID == r.DrawID && m.team == string(r.WinningTeam) {
+				won[m.userID]++
+			}
+		}
+	}
+	out := []events.MemberPoints{}
+	if !t.d().rooms[roomID] {
+		return out, nil
+	}
+	for key := range t.d().members {
+		u := t.d().users[key.userID]
+		if key.roomID != roomID || !u.active {
+			continue
+		}
+		out = append(out, events.MemberPoints{UserID: key.userID, Login: u.login, Name: u.name, Surname: u.surname, Points: won[key.userID]})
+	}
+	slices.SortFunc(out, func(a, b events.MemberPoints) int {
+		return cmp.Or(cmp.Compare(b.Points, a.Points), cmp.Compare(a.Name, b.Name), cmp.Compare(a.Surname, b.Surname), cmp.Compare(a.UserID, b.UserID))
+	})
 	return out, nil
 }
 
