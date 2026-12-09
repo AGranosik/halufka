@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka match results - design gallery (approved 2026-12-08)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Gallery layout only (presentation, not product UI). The same gallery classes as docs/design/event-types/index.html; values come from tokens.css. */
+.gallery { max-width: 76rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-7); display: grid; gap: var(--space-6); }
+.gallery h1 { font-size: var(--text-2xl); }
+.gallery p { color: var(--color-text-muted); max-width: 62rem; margin: 0; }
+.gallery code { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-sm); }
+.gallery a { color: var(--color-link); font-weight: 600; }
+.status-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.status-bar .badge, .badges .badge { white-space: normal; }
+.gallery-card { display: grid; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--color-divider); }
+.gallery-card__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; justify-content: space-between; }
+.gallery-card__head h2 { font-size: var(--text-lg); }
+.gallery-card__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); }
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.badge--approved { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); }
+.pair { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pair__label { font-size: var(--text-xs); font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 var(--space-2); }
+.dev-phone { width: 376px; max-width: 100%; padding: 8px; background: var(--color-text); border-radius: 36px; box-shadow: var(--shadow-card); }
+.dev-phone iframe { display: block; width: 360px; max-width: 100%; height: 640px; border: 0; border-radius: 28px; background: var(--color-page); }
+.dev-desk { border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-card); min-width: 0; }
+.dev-desk iframe { display: block; width: 100%; height: 640px; border: 0; background: var(--color-page); }
+.dev-desk__bar { padding: var(--space-2) var(--space-3); background: var(--color-hover); border-bottom: 1px solid var(--color-divider); font-size: var(--text-xs); }
+@media (min-width: 60rem) {
+  .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+</style>
+</head>
+<body>
+<main class="gallery">
+  <header>
+    <h1>halufka match results - design gallery (approved)</h1>
+    <p>Declare the winning team of a football match, and points for its players, on the approved event-types look (DT-1, DM-1). Each card shows one screen: a 360 px frame and a fluid desktop frame, and links to every state. Approved by the user at Gate A on 2026-12-08 ("Gate A: approve all as recommended."): the components, the decisions DM-1 to DM-10, the answers to the screen questions UM1 to UM15, every PROPOSAL, NEW and REUSED text, and the screens. The alternatives drawn for UM1, UM12 and N1 were not chosen and are not built. Decisions, flows, the copy table and the approval record: <code>handoff.md</code>; the build handoff for the react-developer: <code>handoff.md</code> section 10.</p>
+  </header>
+
+  <div class="status-bar" aria-label="Status">
+    <span class="badge badge--approved">Status: approved-style (2026-12-08)</span>
+    <span class="badge">Look: inherited event-types look (approved-style 2026-12-06)</span>
+    <span class="badge">Tokens: event-types copy, byte-identical, plus one class block</span>
+    <span class="badge">Copy: 17 PROPOSAL, 3 NEW, 17 REUSED (handoff.md section 6)</span>
+    <span class="badge">Approved changes to earlier decisions: DM-4 (replaces event-types DT-6), DM-9 (changes events D-E3)</span>
+    <span class="badge">Checks: 1280 px and 360 px, light and dark (handoff.md section 9)</span>
+    <span class="badge">Mobile pass: none (UM15 (a))</span>
+    <span class="badge">Build handoff: handoff.md section 10</span>
+  </div>
+
+  <p>Open a screen in a browser for the full page. Each state has a label, and the links open that state. Light or dark follows your system setting.</p>
+
+  <!-- Components -->
+  <section class="gallery-card" aria-labelledby="g00">
+    <div class="gallery-card__head">
+      <h2 id="g00">Components and states</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">11 groups</span><span class="badge">Contrast: all pass</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="components.html">Open components</a><a href="components.html#c1">Result control</a><a href="components.html#c2">Draw again with a result</a><a href="components.html#c3">Section head</a><a href="components.html#c4">Winning team</a><a href="components.html#c5">Notices</a><a href="components.html#c6">Dialog choices</a><a href="components.html#c7">Save result</a><a href="components.html#c8">Dialog</a><a href="components.html#c9">Points</a><a href="components.html#c10">Edit and draw refusals</a><a href="components.html#c11">Contrast</a></div>
+    <div class="pair">
+      <div><p class="pair__label">360 px</p><div class="dev-phone"><iframe src="components.html#c3" title="Components, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">components.html#c4</div><iframe src="components.html#c4" title="Components, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="gallery-card" aria-labelledby="g01">
+    <div class="gallery-card__head">
+      <h2 id="g01">01 Event page of a football match: Teams section with the result (/rooms/{id}/events/{eventId})</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">11 states</span><span class="badge">Changed screen</span><span class="badge">DM-4 changes DT-6</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/01-event-page-teams.html">Open screen 01</a><a href="screens/01-event-page-teams.html#st1">Before the match time</a><a href="screens/01-event-page-teams.html#st2">After the time, no result</a><a href="screens/01-event-page-teams.html#st3">Result saved</a><a href="screens/01-event-page-teams.html#st4">Result, no notice</a><a href="screens/01-event-page-teams.html#st5">Result cleared</a><a href="screens/01-event-page-teams.html#st6">Member, winning team</a><a href="screens/01-event-page-teams.html#st7">No result declared</a><a href="screens/01-event-page-teams.html#st8">Winner left the event</a><a href="screens/01-event-page-teams.html#st9">No draw yet</a><a href="screens/01-event-page-teams.html#st10">Browser clock behind</a><a href="screens/01-event-page-teams.html#st11">Winner with nobody to show</a></div>
+    <div class="pair">
+      <div><p class="pair__label">Result saved, 360 px</p><div class="dev-phone"><iframe src="screens/01-event-page-teams.html#st3" title="01 event page, result saved, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Result saved, fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/01-event-page-teams.html#st3</div><iframe src="screens/01-event-page-teams.html#st3" title="01 event page, result saved, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="gallery-card" aria-labelledby="g02">
+    <div class="gallery-card__head">
+      <h2 id="g02">02 Declare winner dialog</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">11 states</span><span class="badge">New screen</span><span class="badge">State 11: N1 alternative not chosen</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/02-declare-winner-dialog.html">Open screen 02</a><a href="screens/02-declare-winner-dialog.html#st1">Nothing chosen</a><a href="screens/02-declare-winner-dialog.html#st2">Ready</a><a href="screens/02-declare-winner-dialog.html#st3">From Change result</a><a href="screens/02-declare-winner-dialog.html#st4">No result chosen</a><a href="screens/02-declare-winner-dialog.html#st5">Saving</a><a href="screens/02-declare-winner-dialog.html#st6">Not finished (409)</a><a href="screens/02-declare-winner-dialog.html#st7">Teams changed (409)</a><a href="screens/02-declare-winner-dialog.html#st8">Not the creator (403)</a><a href="screens/02-declare-winner-dialog.html#st9">No draw (409)</a><a href="screens/02-declare-winner-dialog.html#st10">No connection</a><a href="screens/02-declare-winner-dialog.html#st11">Failed</a></div>
+    <div class="pair">
+      <div><p class="pair__label">Nothing chosen, 360 px</p><div class="dev-phone"><iframe src="screens/02-declare-winner-dialog.html#st1" title="02 declare winner dialog, nothing chosen, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Nothing chosen, fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/02-declare-winner-dialog.html#st1</div><iframe src="screens/02-declare-winner-dialog.html#st1" title="02 declare winner dialog, nothing chosen, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="gallery-card" aria-labelledby="g03">
+    <div class="gallery-card__head">
+      <h2 id="g03">03 Room page with the Points section (/rooms/{id})</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">8 states</span><span class="badge">Changed screen</span><span class="badge">DM-9 changes D-E3</span><span class="badge">States 7 and 8: UM1 alternatives, not chosen</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/03-room-page-points.html">Open screen 03</a><a href="screens/03-room-page-points.html#st1">Member</a><a href="screens/03-room-page-points.html#st2">Room creator</a><a href="screens/03-room-page-points.html#st3">Everyone 0 points</a><a href="screens/03-room-page-points.html#st4">Loading</a><a href="screens/03-room-page-points.html#st5">No connection</a><a href="screens/03-room-page-points.html#st6">Server error</a><a href="screens/03-room-page-points.html#st7">UM1 (b) below Members (not chosen)</a><a href="screens/03-room-page-points.html#st8">UM1 (c) above Events (not chosen)</a></div>
+    <div class="pair">
+      <div><p class="pair__label">Member, 360 px</p><div class="dev-phone"><iframe src="screens/03-room-page-points.html#st1" title="03 room page with points, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Member, fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/03-room-page-points.html#st1</div><iframe src="screens/03-room-page-points.html#st1" title="03 room page with points, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="gallery-card" aria-labelledby="g04">
+    <div class="gallery-card__head">
+      <h2 id="g04">04 Edit event dialog of a match with a result</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">4 states</span><span class="badge">Changed screen (one text)</span><span class="badge">State 3: UM12 alternative, not chosen</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/04-edit-event-dialog.html">Open screen 04</a><a href="screens/04-edit-event-dialog.html#st1">Unchanged dialog</a><a href="screens/04-edit-event-dialog.html#st2">New time refused (409)</a><a href="screens/04-edit-event-dialog.html#st3">UM12 (b) alert (not chosen)</a><a href="screens/04-edit-event-dialog.html#st4">Time in the past</a></div>
+    <div class="pair">
+      <div><p class="pair__label">New time refused, 360 px</p><div class="dev-phone"><iframe src="screens/04-edit-event-dialog.html#st2" title="04 edit event dialog, new time refused, 360 px"></iframe></div></div>
+      <div><p class="pair__label">New time refused, fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/04-edit-event-dialog.html#st2</div><iframe src="screens/04-edit-event-dialog.html#st2" title="04 edit event dialog, new time refused, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="gallery-card" aria-labelledby="g05">
+    <div class="gallery-card__head">
+      <h2 id="g05">05 Draw teams dialog refused by a declared result</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">2 states</span><span class="badge">Changed screen (one text)</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/05-draw-teams-dialog.html">Open screen 05</a><a href="screens/05-draw-teams-dialog.html#st1">Refused (409), final</a><a href="screens/05-draw-teams-dialog.html#st2">After Cancel</a></div>
+    <div class="pair">
+      <div><p class="pair__label">Refused, 360 px</p><div class="dev-phone"><iframe src="screens/05-draw-teams-dialog.html#st1" title="05 draw teams dialog, refused, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Refused, fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/05-draw-teams-dialog.html#st1</div><iframe src="screens/05-draw-teams-dialog.html#st1" title="05 draw teams dialog, refused, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="gallery-card" aria-labelledby="g06">
+    <div class="gallery-card__head">
+      <h2 id="g06">06 Messages: every new text, and where it shows</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-08</span><span class="badge">6 groups</span><span class="badge">Copy keys shown (final)</span><span class="badge">Group D: N1 alternative not chosen</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/06-messages.html">Open screen 06</a><a href="screens/06-messages.html#g1">A. Teams controls</a><a href="screens/06-messages.html#g2">B. Winner and notices</a><a href="screens/06-messages.html#g3">C. Dialog labels</a><a href="screens/06-messages.html#g4">D. Dialog refusals</a><a href="screens/06-messages.html#g5">E. Edit and draw refusals</a><a href="screens/06-messages.html#g6">F. Points</a></div>
+    <div class="pair">
+      <div><p class="pair__label">360 px</p><div class="dev-phone"><iframe src="screens/06-messages.html#g4" title="06 messages, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/06-messages.html#g4</div><iframe src="screens/06-messages.html#g4" title="06 messages, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <p>Unchanged screens (not drawn again): the create-event page and the room page events row (they show no result), the event page above the Teams section, the loading, error and not-available states of the event and room pages, and the confirmation dialogs (docs/design/events/ and docs/design/event-types/).</p>
+</main>
+</body>
+</html>

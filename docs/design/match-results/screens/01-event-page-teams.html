@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka match results - 01 Event page, Teams section</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>01 Event page of a football match: Teams section with the result (route /rooms/{id}/events/{eventId}, M-01)</h1>
+    <p>The built event page of a football match, with the match results parts in the Teams section: the result control for the event creator, "Draw again" disabled while a result exists, the "Winner" badge for every viewer, and the notices. Everything above the Teams section is the built page. Loading, errors and the not-available page are unchanged.</p>
+    <p>Sample: "Thursday hall ball", 3 v 3, 10 December 2026, 19:00 CET, drawn at 18:52. Team A: Ben, Hana, Lukas. Team B: Anna (the event creator), Jonas, Sofia. Mira is not in a team. Copy: handoff.md section 6. Decisions: DM-2 to DM-6; UM5 to UM7.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 11: creator, teams drawn, before the match time</p>
+    <p class="specimen__note">Now: 10 December 2026, 18:55 CET. The result control appears once the event has a draw (REQ-M060), after "Draw again" in the section head (DM-2, UM5). Before the match time it is shown disabled, with its reason under the head (rule B, events D-E5): it keeps the focus, the reason is read with it, and a press opens nothing. "Draw again" works as approved while there is no result.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span></p>
+            <section class="section" aria-labelledby="s1-m"><h2 class="section__title" id="s1-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s1-p"><h2 class="section__title" id="s1-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s1-teams" aria-labelledby="s1-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s1-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button">Draw again</button><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="s1-rw">Declare winner</button></div></div>
+              <p class="reason" id="s1-rw">You can declare the winner after the match time has passed.</p>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s1-ta"><h3 class="team__title" id="s1-ta">Team A</h3><ul class="team__list" aria-labelledby="s1-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s1-tb"><h3 class="team__title" id="s1-tb">Team B</h3><ul class="team__list" aria-labelledby="s1-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s1-tn"><h3 class="team__title" id="s1-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s1-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 11: creator, after the match time, no result yet</p>
+    <p class="specimen__note">From the start minute the match counts as finished (REQ-M012); the page decides this from the browser clock, the server decides for real. "Declare winner" is enabled and is the one primary action of the section (DM-3, UM6). It opens the dialog (screen 02). The rest of the page is the built page after the event time (Past, Remove shown disabled with its reason).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s2-m"><h2 class="section__title" id="s2-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s2-p"><h2 class="section__title" id="s2-p">Participants</h2><p class="reason" id="s2-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s2-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s2-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s2-rr">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s2-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s2-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s2-rr">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s2-teams" aria-labelledby="s2-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s2-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button">Draw again</button><button class="btn btn--primary" type="button">Declare winner</button></div></div>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s2-ta"><h3 class="team__title" id="s2-ta">Team A</h3><ul class="team__list" aria-labelledby="s2-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s2-tb"><h3 class="team__title" id="s2-tb">Team B</h3><ul class="team__list" aria-labelledby="s2-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s2-tn"><h3 class="team__title" id="s2-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s2-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 11: creator, just declared Team B the winner (F-M1)</p>
+    <p class="specimen__note">After "Save result" the dialog closes, the page reads the event again and "Result saved." shows at the top of the Teams section, the approved place of "Teams drawn." (DM-6, REQ-M063). The focus returns to the result control, which now reads "Change result" (secondary). The winning card shows "Winner" in its title and a 2 px border (DM-5, UM7). "Draw again" is shown disabled with "Clear the result to draw again." (DM-4, REQ-M022).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s3-m"><h2 class="section__title" id="s3-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s3-p"><h2 class="section__title" id="s3-p">Participants</h2><p class="reason" id="s3-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rr">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rr">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s3-teams" aria-labelledby="s3-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s3-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s3-rd">Draw again</button><button class="btn btn--secondary is-focus" type="button">Change result</button></div></div>
+              <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Result saved.</p></div>
+              <p class="reason" id="s3-rd">Clear the result to draw again.</p>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s3-ta"><h3 class="team__title" id="s3-ta">Team A</h3><ul class="team__list" aria-labelledby="s3-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team team--winner" aria-labelledby="s3-tb"><h3 class="team__title" id="s3-tb">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="s3-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s3-tn"><h3 class="team__title" id="s3-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s3-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 11: creator, a result, no notice (page opened later, or the same team saved again)</p>
+    <p class="specimen__note">The page with a result and no notice. Saving the team that is already the winner changes nothing on the server, so no notice shows (REQ-M032, REQ-M063); the page looks like this after it.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s4-m"><h2 class="section__title" id="s4-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s4-p"><h2 class="section__title" id="s4-p">Participants</h2><p class="reason" id="s4-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rr">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rr">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s4-teams" aria-labelledby="s4-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s4-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s4-rd">Draw again</button><button class="btn btn--secondary" type="button">Change result</button></div></div>
+              <p class="reason" id="s4-rd">Clear the result to draw again.</p>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s4-ta"><h3 class="team__title" id="s4-ta">Team A</h3><ul class="team__list" aria-labelledby="s4-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team team--winner" aria-labelledby="s4-tb"><h3 class="team__title" id="s4-tb">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="s4-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s4-tn"><h3 class="team__title" id="s4-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s4-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 11: creator, just cleared the result (F-M2, "No result")</p>
+    <p class="specimen__note">"Result cleared." at the top of the section. No card shows "Winner"; the points of Team B go down by 1 at once (REQ-M031). The control reads "Declare winner" (primary) again and has the focus. "Draw again" is enabled again.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s5-m"><h2 class="section__title" id="s5-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s5-p"><h2 class="section__title" id="s5-p">Participants</h2><p class="reason" id="s5-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s5-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s5-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s5-rr">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s5-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s5-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s5-rr">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s5-teams" aria-labelledby="s5-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s5-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button">Draw again</button><button class="btn btn--primary is-focus" type="button">Declare winner</button></div></div>
+              <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Result cleared.</p></div>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s5-ta"><h3 class="team__title" id="s5-ta">Team A</h3><ul class="team__list" aria-labelledby="s5-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s5-tb"><h3 class="team__title" id="s5-tb">Team B</h3><ul class="team__list" aria-labelledby="s5-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s5-tn"><h3 class="team__title" id="s5-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s5-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 11: member in the winning team (Jonas Berg)</p>
+    <p class="specimen__note">Every viewer sees the badge (REQ-M062). Members see no result control and no draw control (rule A). Who declared the result is not shown (REQ-M050). "You" marks the viewer in the card, as approved.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Joined</span><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s6-s"><h2 class="section__title" id="s6-s">Your seat</h2><div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s6-sr">Leave event</button><p class="reason" id="s6-sr">This event has passed. You can no longer leave it.</p></div></section>
+            <section class="section" aria-labelledby="s6-p"><h2 class="section__title" id="s6-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s6-teams" aria-labelledby="s6-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s6-tm">Teams</h2></div>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s6-ta"><h3 class="team__title" id="s6-ta">Team A</h3><ul class="team__list" aria-labelledby="s6-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team team--winner" aria-labelledby="s6-tb"><h3 class="team__title" id="s6-tb">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="s6-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s6-tn"><h3 class="team__title" id="s6-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s6-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 11: member, the match is over and no result is declared</p>
+    <p class="specimen__note">No badge and no text. A tied match gets no result, so it looks the same as a match whose result is not declared yet (REQ-M020, accepted with OQ-M4 (a)).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Joined</span><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s7-s"><h2 class="section__title" id="s7-s">Your seat</h2><div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s7-sr">Leave event</button><p class="reason" id="s7-sr">This event has passed. You can no longer leave it.</p></div></section>
+            <section class="section" aria-labelledby="s7-p"><h2 class="section__title" id="s7-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s7-teams" aria-labelledby="s7-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s7-tm">Teams</h2></div>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s7-ta"><h3 class="team__title" id="s7-ta">Team A</h3><ul class="team__list" aria-labelledby="s7-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s7-tb"><h3 class="team__title" id="s7-tb">Team B</h3><ul class="team__list" aria-labelledby="s7-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s7-tn"><h3 class="team__title" id="s7-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s7-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 11: Team A won; one of its players left the event after the draw</p>
+    <p class="specimen__note">Lukas left the event after the draw, before the match time. He is still a player of Team A, shows "Not in the event" as approved, and keeps the point (REQ-M040): points come from the stored draw, not from the current participants. Creator view.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>6 of 8 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s8-m"><h2 class="section__title" id="s8-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s8-p"><h2 class="section__title" id="s8-p">Participants</h2><p class="reason" id="s8-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s8-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s8-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s8-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s8-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s8-rr">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s8-teams" aria-labelledby="s8-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s8-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s8-rd">Draw again</button><button class="btn btn--secondary" type="button">Change result</button></div></div>
+              <p class="reason" id="s8-rd">Clear the result to draw again.</p>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team team--winner" aria-labelledby="s8-ta"><h3 class="team__title" id="s8-ta">Team A <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="s8-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul></section>
+                <section class="team" aria-labelledby="s8-tb"><h3 class="team__title" id="s8-tb">Team B</h3><ul class="team__list" aria-labelledby="s8-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s8-tn"><h3 class="team__title" id="s8-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s8-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st9">
+    <p class="specimen__label" id="st9">State 9 of 11: creator, after the match time, no draw yet</p>
+    <p class="specimen__note">No result control: it is hidden, not disabled, until the event has a draw (REQ-M060). "Draw teams" works after the time, as approved (REQ-T023). The group wraps the draw control in every state, so it is the same element when the result control appears.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-status-line"><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s9-m"><h2 class="section__title" id="s9-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s9-p"><h2 class="section__title" id="s9-p">Participants</h2><p class="reason" id="s9-rr">This event has passed. Participants can no longer be removed.</p>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s9-rr">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s9-rr">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s9-rr">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s9-rr">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s9-rr">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s9-rr">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s9-teams" aria-labelledby="s9-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s9-tm">Teams</h2><div class="section-controls"><button class="btn btn--primary" type="button">Draw teams</button></div></div>
+              <div class="empty"><p>No teams yet.</p></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st10">
+    <p class="specimen__label" id="st10">State 10 of 11: creator, a result, and the browser clock is behind the server (rare)</p>
+    <p class="specimen__note">The result was declared from another device; this browser still thinks it is before 19:00. Both controls are shown disabled, each with its reason, in the order of the controls. Once the browser clock reaches the start minute, "Change result" is enabled. The reverse (the browser clock ahead) offers "Declare winner" too early, and the server answers with screen 02 state 6.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span></p>
+            <section class="section" aria-labelledby="s10-m"><h2 class="section__title" id="s10-m">Manage event</h2><div class="actions"><button class="btn btn--secondary" type="button">Edit event</button><button class="btn btn--danger" type="button">Delete event</button></div></section>
+            <section class="section" aria-labelledby="s10-p"><h2 class="section__title" id="s10-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s10-teams" aria-labelledby="s10-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s10-tm">Teams</h2><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rd">Draw again</button><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s10-rw">Change result</button></div></div>
+              <p class="reason" id="s10-rd">Clear the result to draw again.</p>
+              <p class="reason" id="s10-rw">You can declare the winner after the match time has passed.</p>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team" aria-labelledby="s10-ta"><h3 class="team__title" id="s10-ta">Team A</h3><ul class="team__list" aria-labelledby="s10-ta"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+                <section class="team team--winner" aria-labelledby="s10-tb"><h3 class="team__title" id="s10-tb">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="s10-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s10-tn"><h3 class="team__title" id="s10-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s10-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st11">
+    <p class="specimen__label" id="st11">State 11 of 11: the winning team has nobody to show (rare)</p>
+    <p class="specimen__note">Every player of Team A has a deleted account, so the card shows the approved "No players to show." with the badge. Their points still count, but they are shown nowhere (REQ-M051). Member view (Mira, not in a team).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to Hall ball crew</a>
+            <h1>Thursday hall ball</h1>
+            <p class="page-meta"><span>Football match, 3 v 3</span><span>10 December 2026, 19:00 CET</span><span>4 of 8 seats taken</span><span class="event-status-line"><span class="badge">Joined</span><span class="badge">Past</span></span></p>
+            <section class="section" aria-labelledby="s11-s"><h2 class="section__title" id="s11-s">Your seat</h2><div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="s11-sr">Leave event</button><p class="reason" id="s11-sr">This event has passed. You can no longer leave it.</p></div></section>
+            <section class="section" aria-labelledby="s11-p"><h2 class="section__title" id="s11-p">Participants</h2>
+              <ul class="list" aria-label="Participants">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+              </ul>
+            </section>
+            <section class="section" id="s11-teams" aria-labelledby="s11-tm">
+              <div class="event-section__head"><h2 class="section__title" id="s11-tm">Teams</h2></div>
+              <p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p>
+              <div class="teams"><section class="team team--winner" aria-labelledby="s11-ta"><h3 class="team__title" id="s11-ta">Team A <span class="badge badge--winner">Winner</span></h3><p class="team__empty">No players to show.</p></section>
+                <section class="team" aria-labelledby="s11-tb"><h3 class="team__title" id="s11-tb">Team B</h3><ul class="team__list" aria-labelledby="s11-tb"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section></div>
+              <section class="team" aria-labelledby="s11-tn"><h3 class="team__title" id="s11-tn">Not in a team</h3><ul class="team__list" aria-labelledby="s11-tn"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Mira Patel</span><span class="team-member__login">mira.patel</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li></ul></section>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

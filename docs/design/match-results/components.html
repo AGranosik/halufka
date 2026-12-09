@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka match results - components and states (call 1, for Gate A)</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<main class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>halufka match results - components and states</h1>
+    <p>Design call 1 (2026-12-07), for Gate A. The new parts of the match results feature, each in every state it can be in. Everything else (buttons, fields, alerts, notices, dialogs, badges, the radio option, the team cards, the reason text, the section head) is the approved events and event-types set, reused unchanged from <code>docs/design/event-types/components.html</code>.</p>
+    <p>Look: the approved event-types look (DT-1, which inherits events D-E1). Colours follow the operating system (light or dark). Source of every value: <code>tokens.css</code>, a byte-identical copy of the event-types tokens plus one class block (handoff.md section 4a). No custom property was added or changed.</p>
+    <p>Copy: every text is tagged in handoff.md section 6 (PROPOSAL = spec 7.3 text, word for word; NEW = written in this step; REUSED = an approved events, event-types, rooms or auth text). Nothing here is approved yet.</p>
+    <p>Rules kept: 44 by 44 px hit areas (the whole option is the label). Focus ring 3 px. Meaning is carried by words, never by colour alone (the winning team says "Winner"; Team A and Team B otherwise look the same). A control refused because of the state keeps focus: aria-disabled, with its reason as the description (events D-E5). A pending request uses disabled with aria-busy (events REQ-E073).</p>
+  </header>
+
+  <!-- 1. Result control -->
+  <section class="doc-section" aria-labelledby="c1">
+    <h2 id="c1">1. Result control: "Declare winner" or "Change result" (event creator only, DM-3, UM6)</h2>
+    <p class="specimen__note">One button element in the Teams section head. Its label and class change, so the focus can come back to it after the dialog closes. Hidden while the event has no draw, and for everyone but the event creator (rule A). "Declare winner" is primary while there is no result. Before the match time it is aria-disabled, and the reason below the head describes it. With a result it reads "Change result" and is secondary. It only opens the dialog; it has no pending state of its own.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Declare winner: default</p><button class="btn btn--primary" type="button">Declare winner</button></div>
+      <div class="state-cell"><p class="specimen__label">Declare winner: hover</p><button class="btn btn--primary is-hover" type="button">Declare winner</button></div>
+      <div class="state-cell"><p class="specimen__label">Declare winner: focus</p><button class="btn btn--primary is-focus" type="button">Declare winner</button></div>
+      <div class="state-cell"><p class="specimen__label">Declare winner: active</p><button class="btn btn--primary is-active" type="button">Declare winner</button></div>
+      <div class="state-cell"><p class="specimen__label">Before the match time (aria-disabled, with its reason)</p>
+        <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c1e-r">Declare winner</button><p class="reason" id="c1e-r">You can declare the winner after the match time has passed.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Same, keyboard focus (the reason is read)</p>
+        <div class="control-group"><button class="btn btn--primary is-focus" type="button" aria-disabled="true" aria-describedby="c1f-r">Declare winner</button><p class="reason" id="c1f-r">You can declare the winner after the match time has passed.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Change result: default</p><button class="btn btn--secondary" type="button">Change result</button></div>
+      <div class="state-cell"><p class="specimen__label">Change result: hover</p><button class="btn btn--secondary is-hover" type="button">Change result</button></div>
+      <div class="state-cell"><p class="specimen__label">Change result: focus</p><button class="btn btn--secondary is-focus" type="button">Change result</button></div>
+      <div class="state-cell"><p class="specimen__label">Change result: active</p><button class="btn btn--secondary is-active" type="button">Change result</button></div>
+      <div class="state-cell"><p class="specimen__label">Hidden</p><p class="specimen__note">No draw yet: no result control (REQ-M060); the head shows only "Draw teams". Not the event creator: no control at all (rule A). Event creator no longer in the room: nobody sees it.</p></div>
+    </div>
+  </section>
+
+  <!-- 2. Draw again while a result exists -->
+  <section class="doc-section" aria-labelledby="c2">
+    <h2 id="c2">2. "Draw again" while the match has a result (DM-4, REQ-M022; changes event-types DT-6)</h2>
+    <p class="specimen__note">DT-6 said the draw control is never disabled. With a result it is aria-disabled, with the reason "Clear the result to draw again." below the head (events D-E5): it keeps the focus and its reason is read, and a press opens nothing. After the result is cleared it is the approved secondary "Draw again" again.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">With a result (aria-disabled, with its reason)</p>
+        <div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="c2a-r">Draw again</button><p class="reason" id="c2a-r">Clear the result to draw again.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Same, keyboard focus</p>
+        <div class="control-group"><button class="btn btn--secondary is-focus" type="button" aria-disabled="true" aria-describedby="c2b-r">Draw again</button><p class="reason" id="c2b-r">Clear the result to draw again.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">Same, hover (no change: it does nothing)</p>
+        <div class="control-group"><button class="btn btn--secondary is-hover" type="button" aria-disabled="true" aria-describedby="c2c-r">Draw again</button><p class="reason" id="c2c-r">Clear the result to draw again.</p></div></div>
+      <div class="state-cell"><p class="specimen__label">No result (unchanged, approved)</p><button class="btn btn--secondary" type="button">Draw again</button></div>
+    </div>
+  </section>
+
+  <!-- 3. Teams section head -->
+  <section class="doc-section" aria-labelledby="c3">
+    <h2 id="c3">3. Teams section head with both creator controls (DM-2, UM5)</h2>
+    <p class="specimen__note">The title "Teams", then one group with "Draw again" and the result control, in that order (the primary action last, as in the dialogs). The reasons sit below the head and above the draw time; a notice, when there is one, comes first (section 5). A narrow screen puts the group on its own line, and the two buttons stack and fill it (last specimen).</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">a. A draw, before the match time</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c3a"><div class="event-section__head"><h3 class="section__title" id="c3a">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button">Draw again</button><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="c3a-r">Declare winner</button></div></div><p class="reason" id="c3a-r">You can declare the winner after the match time has passed.</p><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">b. A draw, after the match time, no result</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c3b"><div class="event-section__head"><h3 class="section__title" id="c3b">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button">Draw again</button><button class="btn btn--primary" type="button">Declare winner</button></div></div><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">c. A result</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c3c"><div class="event-section__head"><h3 class="section__title" id="c3c">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="c3c-r">Draw again</button><button class="btn btn--secondary" type="button">Change result</button></div></div><p class="reason" id="c3c-r">Clear the result to draw again.</p><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">d. A result, and the browser clock is behind the server (rare, REQ-M012)</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c3d"><div class="event-section__head"><h3 class="section__title" id="c3d">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="c3d-r2">Draw again</button><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="c3d-r1">Change result</button></div></div><p class="reason" id="c3d-r2">Clear the result to draw again.</p><p class="reason" id="c3d-r1">You can declare the winner after the match time has passed.</p><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div>
+        <p class="specimen__note">The page decides "finished" from the browser clock (REQ-M012, third derivation). Once the browser clock reaches the start minute, Change result is enabled. Both reasons show, one per control, in the order of the controls.</p></div>
+      <div class="specimen"><p class="specimen__label">e. No draw yet (unchanged, approved): no result control</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c3e"><div class="event-section__head"><h3 class="section__title" id="c3e">Teams</h3><div class="section-controls"><button class="btn btn--primary" type="button">Draw teams</button></div></div><div class="empty"><p>No teams yet.</p></div></section></div>
+        <p class="specimen__note">The group wraps the draw control in every state, so the button stays the same element when the result control appears. With one button the group is as wide as the button, so this looks as approved.</p></div>
+      <div class="specimen"><p class="specimen__label">f. Not the event creator: the title only</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c3f"><div class="event-section__head"><h3 class="section__title" id="c3f">Teams</h3></div><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">g. Narrow screen (a phone, 360 px wide): the group takes its own line and the buttons stack</p>
+        <div class="specimen__frame specimen__frame--narrow"><div class="screen"><main class="main"><div class="card card--wide"><section class="section" aria-labelledby="c3g"><div class="event-section__head"><h3 class="section__title" id="c3g">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="c3g-r">Draw again</button><button class="btn btn--secondary" type="button">Change result</button></div></div><p class="reason" id="c3g-r">Clear the result to draw again.</p><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></main></div></div></div>
+    </div>
+  </section>
+
+  <!-- 4. Winning team card -->
+  <section class="doc-section" aria-labelledby="c4">
+    <h2 id="c4">4. The winning team: "Winner" badge and card (DM-5, UM7, REQ-M062)</h2>
+    <p class="specimen__note">Shown to every viewer. The text badge "Winner" sits in the card title, inside the heading, so the card and its list are named "Team B Winner". The winning card also gets a 2 px border in the success colour; the word carries the meaning, the colour only repeats it. Team A and Team B keep their places. Member rows keep their approved labels ("You", "Not in the event"). With no result, both cards are the approved plain cards.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Badge</p><div class="actions"><span class="badge badge--winner">Winner</span></div></div>
+      <div class="state-cell"><p class="specimen__label">Approved badges, for comparison</p><div class="actions"><span class="badge badge--you">You</span><span class="badge">Not in the event</span></div></div>
+    </div>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">a. Result Team B; the viewer (Anna) is in the winning team</p>
+        <div class="specimen__frame specimen__frame--plain"><div class="teams">
+          <section class="team" aria-labelledby="c4a-a"><h3 class="team__title" id="c4a-a">Team A</h3><ul class="team__list" aria-labelledby="c4a-a"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div></li></ul></section>
+          <section class="team team--winner" aria-labelledby="c4a-b"><h3 class="team__title" id="c4a-b">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="c4a-b"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section>
+        </div></div></div>
+      <div class="specimen"><p class="specimen__label">b. Result Team A; a winner who left the event after the draw keeps the point (REQ-M040)</p>
+        <div class="specimen__frame specimen__frame--plain"><div class="teams">
+          <section class="team team--winner" aria-labelledby="c4b-a"><h3 class="team__title" id="c4b-a">Team A <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="c4b-a"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul></section>
+          <section class="team" aria-labelledby="c4b-b"><h3 class="team__title" id="c4b-b">Team B</h3><ul class="team__list" aria-labelledby="c4b-b"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Sofia Rossi</span><span class="team-member__login">sofia.rossi</span></div></li></ul></section>
+        </div></div></div>
+      <div class="specimen"><p class="specimen__label">c. Narrow screen: the cards stack; the winner keeps its place (Team B second)</p>
+        <div class="specimen__frame specimen__frame--narrow specimen__frame--plain"><div class="teams">
+          <section class="team" aria-labelledby="c4c-a"><h3 class="team__title" id="c4c-a">Team A</h3><ul class="team__list" aria-labelledby="c4c-a"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Ben Carter</span><span class="team-member__login">ben.carter</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Hana Sato</span><span class="team-member__login">hana.sato</span></div></li></ul></section>
+          <section class="team team--winner" aria-labelledby="c4c-b"><h3 class="team__title" id="c4c-b">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="c4c-b"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li></ul></section>
+        </div></div></div>
+    </div>
+  </section>
+
+  <!-- 5. Notices -->
+  <section class="doc-section" aria-labelledby="c5">
+    <h2 id="c5">5. Notices after the dialog (DM-6, REQ-M063)</h2>
+    <p class="specimen__note">The events success notice (role status), at the top of the Teams section, right under the head: the approved place of "Teams drawn." (PSC-1). The focus returns to the result control, which sits right above it. A request that changes nothing shows no notice. The page has one notice at a time; opening any dialog clears it.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">After a declaration or a change</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c5a"><div class="event-section__head"><h3 class="section__title" id="c5a">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="c5a-r">Draw again</button><button class="btn btn--secondary is-focus" type="button">Change result</button></div></div><div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Result saved.</p></div><p class="reason" id="c5a-r">Clear the result to draw again.</p><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">After a clear</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c5b"><div class="event-section__head"><h3 class="section__title" id="c5b">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button">Draw again</button><button class="btn btn--primary is-focus" type="button">Declare winner</button></div></div><div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Result cleared.</p></div><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section></div></div>
+    </div>
+  </section>
+
+  <!-- 6. Dialog choices -->
+  <section class="doc-section" aria-labelledby="c6">
+    <h2 id="c6">6. Dialog choices: radio options with the players (DM-7, UM8)</h2>
+    <p class="specimen__note">The approved radio option (DT-2): each option is a label at least 44 px high, so a press anywhere on it chooses it; the native radio shows the choice and the 2 px primary border repeats it. The group is a fieldset named by the dialog title, so no new legend text is needed. Each team option has a second line with its players, in the order of the team card; it is the radio's description (aria-describedby), so the radio's name stays "Team A". "No result" shows only when the event has a result. Arrow keys move between the options (native radio group).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Nothing chosen (no result yet)</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input" type="radio" name="c6a" value="A" aria-describedby="c6a-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6a-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6a" value="B" aria-describedby="c6a-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6a-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">Hover on Team A</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described is-hover"><input class="choice__input" type="radio" name="c6b" value="A" aria-describedby="c6b-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6b-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6b" value="B" aria-describedby="c6b-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6b-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">Keyboard focus on Team A, nothing chosen</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input is-focus" type="radio" name="c6c" value="A" aria-describedby="c6c-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6c-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6c" value="B" aria-describedby="c6c-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6c-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">Team B chosen</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input" type="radio" name="c6d" value="A" aria-describedby="c6d-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6d-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6d" value="B" checked aria-describedby="c6d-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6d-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">Team B chosen, with hover and focus</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input" type="radio" name="c6e" value="A" aria-describedby="c6e-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6e-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described is-hover"><input class="choice__input is-focus" type="radio" name="c6e" value="B" checked aria-describedby="c6e-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6e-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">With a result: "No result" offered, "No result" chosen</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input" type="radio" name="c6f" value="A" aria-describedby="c6f-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6f-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6f" value="B" aria-describedby="c6f-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6f-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label><label class="choice"><input class="choice__input" type="radio" name="c6f" value="" checked>No result</label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">Disabled: saving, or refused for good (403)</p>
+        <fieldset class="choice-group" aria-label="Declare winner" disabled><label class="choice choice--described"><input class="choice__input" type="radio" name="c6g" value="A" aria-describedby="c6g-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6g-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6g" value="B" checked aria-describedby="c6g-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6g-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset></div>
+      <div class="state-cell"><p class="specimen__label">A team with nobody to show (every account deleted, rare)</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input" type="radio" name="c6h" value="A" aria-describedby="c6h-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c6h-da" aria-hidden="true">No players to show.</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c6h" value="B" aria-describedby="c6h-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c6h-db" aria-hidden="true">Ben Carter</span></span></label></fieldset>
+        <p class="specimen__note">The approved team card text "No players to show." (REUSED, event-types N5).</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Save result -->
+  <section class="doc-section" aria-labelledby="c7">
+    <h2 id="c7">7. "Save result" and "Cancel" in each state (DM-7, UM9)</h2>
+    <p class="specimen__note">Save result is the primary button, Cancel the secondary, as in every dialog. While nothing is chosen, Save result is aria-disabled with no reason text (spec: no new text, OQ-M16 (a)): it keeps the focus and a press sends nothing. While pending it uses the disabled attribute with aria-busy and reads "Saving..." (REUSED); Cancel is disabled too. After a final refusal (403, and the codes of UM11 marked final) it has the disabled attribute; Cancel stays enabled.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Nothing chosen (aria-disabled)</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" aria-disabled="true">Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Nothing chosen, focus on Save result</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary is-focus" type="button" aria-disabled="true">Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Ready</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Hover</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary is-hover" type="button">Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Focus</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary is-focus" type="button">Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Active</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary is-active" type="button">Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Saving (pending)</p><div class="actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="button" disabled aria-busy="true">Saving...</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Refused for good (disabled; Cancel open)</p><div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" disabled>Save result</button></div></div>
+      <div class="state-cell"><p class="specimen__label">Cancel: focus (the focus at open, UM10)</p><div class="actions"><button class="btn btn--secondary is-focus" type="button">Cancel</button><button class="btn btn--primary" type="button" aria-disabled="true">Save result</button></div></div>
+    </div>
+  </section>
+
+  <!-- 8. Dialog -->
+  <section class="doc-section" aria-labelledby="c8">
+    <h2 id="c8">8. Declare winner dialog (REQ-M061; every state in screen 02)</h2>
+    <p class="specimen__note">The built modal Dialog (the focus moves in, Tab stays inside, Escape and Cancel close it unless busy, the focus returns to the control that opened it). Order: title, alert (only after a refusal), the choices, then Cancel and Save result. The title is "Declare winner" also when it is opened from "Change result" (spec 7.3). No confirmation step: Save result saves at once.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">a. Opened from "Declare winner": nothing chosen</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c8a-t">
+          <h3 class="dialog__title" id="c8a-t">Declare winner</h3>
+          <form class="form" action="#" onsubmit="return false">
+            <fieldset class="choice-group" aria-labelledby="c8a-t"><label class="choice choice--described"><input class="choice__input" type="radio" name="c8a" value="A" aria-describedby="c8a-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c8a-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c8a" value="B" aria-describedby="c8a-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c8a-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label></fieldset>
+            <div class="dialog__actions"><button class="btn btn--secondary is-focus" type="button">Cancel</button><button class="btn btn--primary" type="submit" aria-disabled="true">Save result</button></div>
+          </form>
+        </div></div>
+      <div class="specimen"><p class="specimen__label">b. Opened from "Change result": the current result chosen, "No result" offered</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c8b-t">
+          <h3 class="dialog__title" id="c8b-t">Declare winner</h3>
+          <form class="form" action="#" onsubmit="return false">
+            <fieldset class="choice-group" aria-labelledby="c8b-t"><label class="choice choice--described"><input class="choice__input" type="radio" name="c8b" value="A" aria-describedby="c8b-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c8b-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c8b" value="B" checked aria-describedby="c8b-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c8b-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label><label class="choice"><input class="choice__input" type="radio" name="c8b" value="">No result</label></fieldset>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save result</button></div>
+          </form>
+        </div></div>
+      <div class="specimen"><p class="specimen__label">c. Refused: the teams changed (409 draw_not_latest), read again</p>
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="c8c-t">
+          <h3 class="dialog__title" id="c8c-t">Declare winner</h3>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The teams have changed. Check them and declare the winner again.</p></div></div>
+          <form class="form" action="#" onsubmit="return false">
+            <fieldset class="choice-group" aria-labelledby="c8c-t"><label class="choice choice--described"><input class="choice__input" type="radio" name="c8c" value="A" aria-describedby="c8c-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="c8c-da" aria-hidden="true">Anna Kovacs, Hana Sato, Mira Patel</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="c8c" value="B" aria-describedby="c8c-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="c8c-db" aria-hidden="true">Ben Carter, Jonas Berg, Sofia Rossi</span></span></label></fieldset>
+            <div class="dialog__actions"><button class="btn btn--secondary is-focus" type="button">Cancel</button><button class="btn btn--primary" type="submit" aria-disabled="true">Save result</button></div>
+          </form>
+        </div>
+        <p class="specimen__note">The new draw's players replace the old ones in the choices, and the choice is reset to the event's current result (here none), so Save result is aria-disabled again (UM11).</p></div>
+    </div>
+  </section>
+
+  <!-- 9. Points -->
+  <section class="doc-section" aria-labelledby="c9">
+    <h2 id="c9">9. Points section and rows (room page, DM-9, DM-10, UM1 to UM4, REQ-M064)</h2>
+    <p class="specimen__note">A section titled "Points", with ruled rows like the events rows (no boxes, so it reads as a table of numbers and not as a second member list). Each row: the name (bold), "You" after the viewer's name, the login (muted), and the points on the right, "{n} points" or "1 point", in tabular figures so they line up. The order is the server's: most points first, then name, surname, user ID. No rank numbers (UM3). Every active member is listed, also with 0 points, so the list is never empty. The rows are not links and not buttons. Only this section waits or fails: the rest of the room page stays usable (UM4).</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Rows: many points, 1 point, 0 points, the viewer, a long name</p>
+        <div class="specimen__frame specimen__frame--plain"><ol class="points-rows" aria-label="Points">
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span><span class="points-row__login">ben.carter</span></div><span class="points-row__value">4 points</span></li>
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Maximiliane Alexandra Oberhauser-Wittgenstein</span></span><span class="points-row__login">maximiliane.oberhauser.wittgenstein</span></div><span class="points-row__value">12 points</span></li>
+        </ol></div></div>
+      <div class="specimen"><p class="specimen__label">Loading (the built progress line of the events section)</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c9b" aria-busy="true"><h3 class="section__title" id="c9b">Points</h3><p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading points...</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">Error (no connection), with Try again</p>
+        <div class="specimen__frame specimen__frame--plain"><section class="section" aria-labelledby="c9c"><h3 class="section__title" id="c9c">Points</h3><div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div></section></div></div>
+      <div class="specimen"><p class="specimen__label">Try again: hover and focus</p>
+        <div class="actions"><button class="btn btn--secondary is-hover" type="button">Try again</button><button class="btn btn--secondary is-focus" type="button">Try again</button></div></div>
+      <div class="specimen"><p class="specimen__label">Narrow screen (360 px): the value stays on the right; long names wrap</p>
+        <div class="specimen__frame specimen__frame--narrow"><div class="screen"><main class="main"><div class="card card--wide"><section class="section" aria-labelledby="c9e"><h3 class="section__title" id="c9e">Points</h3><ol class="points-rows" aria-labelledby="c9e">
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span><span class="points-row__login">ben.carter</span></div><span class="points-row__value">4 points</span></li>
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+          <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Maximiliane Alexandra Oberhauser-Wittgenstein</span></span><span class="points-row__login">maximiliane.oberhauser.wittgenstein</span></div><span class="points-row__value">12 points</span></li>
+        </ol></section></div></main></div></div></div>
+    </div>
+  </section>
+
+  <!-- 10. Other dialogs -->
+  <section class="doc-section" aria-labelledby="c10">
+    <h2 id="c10">10. The refusal texts in the edit and draw dialogs (REQ-M065, UM12, UM13)</h2>
+    <p class="specimen__note">Neither dialog shows a result or checks one before submit; they show the server's refusal, 409 result_declared. Edit dialog: the text is on the Date and time field (UM12 (a)), the way 409 max_below_participants is on Maximum users. Draw dialog: an alert at the top, like the other draw refusals, and the refusal is final (UM13).</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Edit dialog: Date and time, refused (409 result_declared)</p>
+        <div class="field field--invalid"><label class="field__label" for="c10a">Date and time</label><p class="field__hint" id="c10a-h">In your time zone, CET.</p><input class="input" id="c10a" name="startsAt" type="datetime-local" value="2026-12-17T19:00" aria-invalid="true" aria-describedby="c10a-h c10a-e"><p class="field__error" id="c10a-e">A winner has been declared. Clear the result to change the time.</p></div></div>
+      <div class="specimen"><p class="specimen__label">Draw dialog: alert (409 result_declared), final</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">A winner has been declared. Clear the result to draw again.</p></div></div>
+        <div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" disabled>Draw teams</button></div></div>
+    </div>
+  </section>
+
+  <!-- 11. Contrast -->
+  <section class="doc-section" aria-labelledby="c11">
+    <h2 id="c11">11. Contrast of the new pairs (computed from the token values, light / dark)</h2>
+    <p class="specimen__note">WCAG 2.2 AA: 4.5:1 for text, 3:1 for control boundaries, focus rings and meaningful icons. Computed 2026-12-07 from tokens.css with the WCAG relative luminance formula. 37 pairs, 33 with a minimum: every one passes in both schemes. Full table: handoff.md section 7.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Text (4.5:1)</p>
+        <p>"Winner" badge text on its fill: 6.86 / 7.98. "Result saved." and "Result cleared." on the success fill: 14.02 / 12.19. Reason text (muted) on surface: 7.55 / 8.27.</p>
+        <p>Choice title on surface 15.65 / 13.93, on hover 13.92 / 12.31. Players line (muted) on surface 7.55 / 8.27, on hover 6.71 / 7.31.</p>
+        <p>Points name and value on surface: 15.65 / 13.93. Login (muted): 7.55 / 8.27. "You" badge on its fill: 13.92 / 12.31. "Not in the event" badge: 15.65 / 13.93.</p>
+        <p>Field error on surface: 6.57 / 8.03. Alert text on the error fill: 13.69 / 12.85. Primary button text: 6.09 / 7.91 (hover 7.90 / 10.02, active 10.59 / 6.33). Secondary button text: 15.65 / 13.93 (hover 13.92 / 12.31, active 11.23 / 10.23).</p>
+        <p>Disabled text on the disabled fill (exempt from 4.5:1): 4.79 / 5.03.</p>
+      </div>
+      <div class="specimen"><p class="specimen__label">Boundaries, focus and icons (3:1)</p>
+        <p>Winning card border (success) on surface: 7.66 / 9.11. Notice check mark on the success fill: 6.86 / 7.98.</p>
+        <p>Choice border on surface 4.61 / 5.42; hover border 6.71 / 7.31; checked border (primary) 6.09 / 6.88, on hover 5.42 / 6.07; radio checked fill 6.09 / 6.88. Secondary button border: 4.61 / 5.42.</p>
+        <p>Focus ring on surface 10.04 / 10.52, on hover 8.93 / 9.30, on the disabled fill (a focused aria-disabled control) 8.54 / 9.41. Reason icon ring 7.55 / 8.27. Alert icon fill on the error fill 5.75 / 7.40; its mark 6.57 / 9.23.</p>
+        <p>Decorative only (no minimum): the "Winner" badge border on its fill 6.86 / 7.98; the points row rule (divider) 1.39 / 1.36.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

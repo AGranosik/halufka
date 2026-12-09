@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka match results - 03 Room page, Points</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>03 Room page with the Points section (route /rooms/{id}, M-03)</h1>
+    <p>The built room page with one new section, "Points" (REQ-M064): every active member of the room and their points, computed from the declared results of the room's football matches. The events rows are unchanged and show no result (REQ-M065). States 7 and 8 are the alternatives of screen question UM1.</p>
+    <p>Sample: room "Hall ball crew", nine members. Copy: handoff.md section 6. Decisions: DM-9, DM-10; UM1 to UM4.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 8: member, default: Points directly below Events (UM1 (a))</p>
+    <p class="specimen__note">The new section "Points" (REQ-M064) sits directly below Events (DM-9). Every active member is listed, also with 0 points, most points first, then by name and surname (REQ-M051, REQ-M052). Each row: the name, "You" after the viewer's own name (UM2), the login, and "{n} points" or "1 point" on the right. No rank numbers (UM3). The rows are not links. The viewer is Mira Patel. The events rows show no result (REQ-M065).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s1-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s1-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s1-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s1-pt"><h2 class="section__title" id="s1-pt">Points</h2>
+              <ol class="points-rows" aria-labelledby="s1-pt">
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span></span><span class="points-row__login">anna.kovacs</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span><span class="points-row__login">jonas.berg</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Sofia Rossi</span></span><span class="points-row__login">sofia.rossi</span></div><span class="points-row__value">4 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span><span class="points-row__login">ben.carter</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Hana Sato</span></span><span class="points-row__login">hana.sato</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Lukas Novak</span></span><span class="points-row__login">lukas.novak</span></div><span class="points-row__value">2 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span><span class="points-row__login">diego.alvarez</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+              </ol>
+            </section>
+            <section class="section" aria-labelledby="s1-mem"><h2 class="section__title" id="s1-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s1-ms"><h2 class="section__title" id="s1-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 8: room creator: the same section, in the built creator order</p>
+    <p class="specimen__note">The built creator page: Events, Invitation link, Members, Room settings. Points goes directly below Events here too. The room creator has no result power as such and sees the same list (REQ-M011).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge badge--creator">Creator</span></p>
+            <section class="section" aria-labelledby="s2-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s2-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s2-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s2-pt"><h2 class="section__title" id="s2-pt">Points</h2>
+              <ol class="points-rows" aria-labelledby="s2-pt">
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span><span class="badge badge--you">You</span></span><span class="points-row__login">anna.kovacs</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span><span class="points-row__login">jonas.berg</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Sofia Rossi</span></span><span class="points-row__login">sofia.rossi</span></div><span class="points-row__value">4 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span><span class="points-row__login">ben.carter</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Hana Sato</span></span><span class="points-row__login">hana.sato</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Lukas Novak</span></span><span class="points-row__login">lukas.novak</span></div><span class="points-row__value">2 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span><span class="points-row__login">diego.alvarez</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+              </ol>
+            </section>
+            <section class="section" aria-labelledby="s2-inv"><h2 class="section__title" id="s2-inv">Invitation link</h2><div class="panel"><p class="panel__status">Active. Expires on 14 December 2026, 18:30 CET.</p><div class="actions"><button class="btn btn--secondary" type="button">Create new link</button><button class="btn btn--secondary" type="button">Turn off link</button></div></div></section>
+            <section class="section" aria-labelledby="s2-mem"><h2 class="section__title" id="s2-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Ben Carter</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Mira Patel</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Lukas Novak</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Sofia Rossi</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Jonas Berg</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Hana Sato</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Omar Farouk</span></button></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div><div class="member-item__action"><button class="btn btn--secondary" type="button">Remove<span class="visually-hidden"> Diego Alvarez</span></button></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s2-set"><h2 class="section__title" id="s2-set">Room settings</h2><div class="actions"><button class="btn btn--secondary" type="button">Rename room</button><button class="btn btn--danger" type="button">Delete room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 8: a room where no result is declared yet: everyone has 0 points</p>
+    <p class="specimen__note">The list is never empty, because the reader is an active member and is listed (REQ-M051), so there is no empty state. With equal points the order is name, then surname.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Friday futsal</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s3-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s3-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s3-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Friday futsal</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>18 December 2026, 20:00 CET</span><span>4 of 10 seats taken</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s3-pt"><h2 class="section__title" id="s3-pt">Points</h2>
+              <ol class="points-rows" aria-labelledby="s3-pt">
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Chris Doyle</span></span><span class="points-row__login">chris.doyle</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Zoe Lambert</span></span><span class="points-row__login">zoe.lambert</span></div><span class="points-row__value">0 points</span></li>
+              </ol>
+            </section>
+            <section class="section" aria-labelledby="s3-mem"><h2 class="section__title" id="s3-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Chris Doyle</span><span class="member-item__login">chris.doyle</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Zoe Lambert</span><span class="member-item__login">zoe.lambert</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s3-ms"><h2 class="section__title" id="s3-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 8: loading the points</p>
+    <p class="specimen__note">Only this section waits; the rest of the room page is usable (UM4). The built progress line of the events section with the NEW text "Loading points...".</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s4-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s4-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s4-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s4-pt" aria-busy="true"><h2 class="section__title" id="s4-pt">Points</h2>
+              <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading points...</p>
+              <div class="skeleton-stack" aria-hidden="true"><span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span></div>
+            </section>
+            <section class="section" aria-labelledby="s4-mem"><h2 class="section__title" id="s4-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s4-ms"><h2 class="section__title" id="s4-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st5">
+    <p class="specimen__label" id="st5">State 5 of 8: the points could not be loaded: no connection</p>
+    <p class="specimen__note">The alert is inside the section, as the events section does: the NEW title, the REUSED reason and "Try again", which reloads the points only. No stale rows are shown.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s5-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s5-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s5-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s5-pt"><h2 class="section__title" id="s5-pt">Points</h2>
+              <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+            </section>
+            <section class="section" aria-labelledby="s5-mem"><h2 class="section__title" id="s5-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s5-ms"><h2 class="section__title" id="s5-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st6">
+    <p class="specimen__label" id="st6">State 6 of 8: the points could not be loaded: server error (5xx)</p>
+    <p class="specimen__note">The same alert with the REUSED server text. A 404 (the viewer is no longer in the room, or the room was deleted) is the room page's own 404 and is unchanged.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s6-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s6-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s6-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s6-pt"><h2 class="section__title" id="s6-pt">Points</h2>
+              <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">Something went wrong on our side. Try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+            </section>
+            <section class="section" aria-labelledby="s6-mem"><h2 class="section__title" id="s6-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s6-ms"><h2 class="section__title" id="s6-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st7">
+    <p class="specimen__label" id="st7">State 7 of 8: UM1 alternative (b), not recommended: Points below Members</p>
+    <p class="specimen__note">Points as the last list, after Members and before Membership. The room page keeps the events D-E3 layout from Events to Members, but the points sit below a long member list, out of view on a phone.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s7-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s7-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s7-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s7-mem"><h2 class="section__title" id="s7-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s7-pt"><h2 class="section__title" id="s7-pt">Points</h2>
+              <ol class="points-rows" aria-labelledby="s7-pt">
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span></span><span class="points-row__login">anna.kovacs</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span><span class="points-row__login">jonas.berg</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Sofia Rossi</span></span><span class="points-row__login">sofia.rossi</span></div><span class="points-row__value">4 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span><span class="points-row__login">ben.carter</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Hana Sato</span></span><span class="points-row__login">hana.sato</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Lukas Novak</span></span><span class="points-row__login">lukas.novak</span></div><span class="points-row__value">2 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span><span class="points-row__login">diego.alvarez</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+              </ol>
+            </section>
+            <section class="section" aria-labelledby="s7-ms"><h2 class="section__title" id="s7-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st8">
+    <p class="specimen__label" id="st8">State 8 of 8: UM1 alternative (c), not recommended: Points above Events</p>
+    <p class="specimen__note">Points as the first section. This moves "Create event", the primary action of the room page (events D-E3), below a list that grows with the room.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s8-pt"><h2 class="section__title" id="s8-pt">Points</h2>
+              <ol class="points-rows" aria-labelledby="s8-pt">
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span></span><span class="points-row__login">anna.kovacs</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span><span class="points-row__login">jonas.berg</span></div><span class="points-row__value">5 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Sofia Rossi</span></span><span class="points-row__login">sofia.rossi</span></div><span class="points-row__value">4 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span><span class="points-row__login">ben.carter</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Hana Sato</span></span><span class="points-row__login">hana.sato</span></div><span class="points-row__value">3 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Lukas Novak</span></span><span class="points-row__login">lukas.novak</span></div><span class="points-row__value">2 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span><span class="points-row__login">diego.alvarez</span></div><span class="points-row__value">0 points</span></li>
+                <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+              </ol>
+            </section>
+            <section class="section" aria-labelledby="s8-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s8-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s8-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s8-mem"><h2 class="section__title" id="s8-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s8-ms"><h2 class="section__title" id="s8-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka match results - 04 Edit event dialog</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>04 Edit event dialog of a match with a result (M-04)</h1>
+    <p>The built edit dialog of a football match (event-types screen 05) on a match with a declared result. The only change is one refusal text for 409 result_declared (REQ-M065, spec 7.3). Fields are label, hint, input, error, as built.</p>
+    <p>Copy: handoff.md section 6. Decisions: DM-8; UM12, UM14.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 4: a football match with a result: the dialog is unchanged</p>
+    <p class="specimen__note">The edit dialog shows no result (REQ-M065) and checks nothing about it before the submit (UM14 (a)). A save that keeps the time and changes the name, the maximum or the team size succeeds as today, with "Event saved."; the result stays (REQ-M023).</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s1-dt">
+          <h2 class="dialog__title" id="s1-dt">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false" novalidate>
+            <div class="field"><label class="field__label" for="s1-name">Name</label><p class="field__hint" id="s1-name-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s1-name" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s1-name-h"></div>
+            <div class="field"><label class="field__label" for="s1-startsAt">Date and time</label><p class="field__hint" id="s1-startsAt-h">In your time zone, CET.</p><input class="input" id="s1-startsAt" name="startsAt" type="datetime-local" value="2026-12-10T19:00" aria-describedby="s1-startsAt-h"></div>
+            <div class="field"><label class="field__label" for="s1-maximumUsers">Maximum users</label><p class="field__hint" id="s1-maximumUsers-h">2 to 50 people, including you.</p><input class="input" id="s1-maximumUsers" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="8" aria-describedby="s1-maximumUsers-h"></div>
+            <div class="field"><label class="field__label" for="s1-teamSize">Team size</label><p class="field__hint" id="s1-teamSize-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s1-teamSize" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="6" aria-describedby="s1-teamSize-h"></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 4: a new time, refused by the server (409 result_declared): the text on Date and time (UM12 (a))</p>
+    <p class="specimen__note">The creator moved the match to 17 December and pressed "Save event". The server refuses a new time while the match has a result (REQ-M023) and nothing changes. The text shows on the Date and time field, the way "Set the maximum to ... or more." shows on Maximum users for 409 max_below_participants; the event is read again. The text clears when the field changes. To move the match, the creator clears the result first ("Change result", "No result").</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s2-dt">
+          <h2 class="dialog__title" id="s2-dt">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false" novalidate>
+            <div class="field"><label class="field__label" for="s2-name">Name</label><p class="field__hint" id="s2-name-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s2-name" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s2-name-h"></div>
+            <div class="field field--invalid"><label class="field__label" for="s2-startsAt">Date and time</label><p class="field__hint" id="s2-startsAt-h">In your time zone, CET.</p><input class="input" id="s2-startsAt" name="startsAt" type="datetime-local" value="2026-12-17T19:00" aria-invalid="true" aria-describedby="s2-startsAt-h s2-startsAt-e"><p class="field__error" id="s2-startsAt-e">A winner has been declared. Clear the result to change the time.</p></div>
+            <div class="field"><label class="field__label" for="s2-maximumUsers">Maximum users</label><p class="field__hint" id="s2-maximumUsers-h">2 to 50 people, including you.</p><input class="input" id="s2-maximumUsers" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="8" aria-describedby="s2-maximumUsers-h"></div>
+            <div class="field"><label class="field__label" for="s2-teamSize">Team size</label><p class="field__hint" id="s2-teamSize-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s2-teamSize" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="6" aria-describedby="s2-teamSize-h"></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 4: UM12 alternative (b), not recommended: the same text as an alert at the top</p>
+    <p class="specimen__note">The alert names no field, so the user has to find the time field; the field error of state 2 points at it and is read with the field.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s3-dt">
+          <h2 class="dialog__title" id="s3-dt">Edit event</h2>
+          <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">A winner has been declared. Clear the result to change the time.</p></div></div>
+          <form class="form" action="#" onsubmit="return false" novalidate>
+            <div class="field"><label class="field__label" for="s3-name">Name</label><p class="field__hint" id="s3-name-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s3-name" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s3-name-h"></div>
+            <div class="field"><label class="field__label" for="s3-startsAt">Date and time</label><p class="field__hint" id="s3-startsAt-h">In your time zone, CET.</p><input class="input" id="s3-startsAt" name="startsAt" type="datetime-local" value="2026-12-17T19:00" aria-describedby="s3-startsAt-h"></div>
+            <div class="field"><label class="field__label" for="s3-maximumUsers">Maximum users</label><p class="field__hint" id="s3-maximumUsers-h">2 to 50 people, including you.</p><input class="input" id="s3-maximumUsers" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="8" aria-describedby="s3-maximumUsers-h"></div>
+            <div class="field"><label class="field__label" for="s3-teamSize">Team size</label><p class="field__hint" id="s3-teamSize-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s3-teamSize" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="6" aria-describedby="s3-teamSize-h"></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 4: a new time in the past: the existing check comes first (unchanged)</p>
+    <p class="specimen__note">A time in the past is refused before the submit by the built check, with the approved text, and the server checks it before result_declared too (REQ-M023, second derivation). No new text.</p>
+    <div class="specimen__frame modal-demo modal-demo--grow">
+      <div class="modal-demo__page" aria-hidden="true"><p class="modal-demo__title">Thursday hall ball</p><ul class="list"><li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span></div></li><li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span></div></li></ul></div>
+      <div class="modal-demo__scrim"></div>
+      <div class="modal-demo__dialog">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="s4-dt">
+          <h2 class="dialog__title" id="s4-dt">Edit event</h2>
+          <form class="form" action="#" onsubmit="return false" novalidate>
+            <div class="field"><label class="field__label" for="s4-name">Name</label><p class="field__hint" id="s4-name-h">1 to 50 characters. Letters, digits, spaces and . , ! ? ' - ( ) &amp; : are allowed.</p><input class="input" id="s4-name" name="name" type="text" autocomplete="off" value="Thursday hall ball" aria-describedby="s4-name-h"></div>
+            <div class="field field--invalid"><label class="field__label" for="s4-startsAt">Date and time</label><p class="field__hint" id="s4-startsAt-h">In your time zone, CET.</p><input class="input" id="s4-startsAt" name="startsAt" type="datetime-local" value="2026-12-09T19:00" aria-invalid="true" aria-describedby="s4-startsAt-h s4-startsAt-e"><p class="field__error" id="s4-startsAt-e">Choose a time in the future.</p></div>
+            <div class="field"><label class="field__label" for="s4-maximumUsers">Maximum users</label><p class="field__hint" id="s4-maximumUsers-h">2 to 50 people, including you.</p><input class="input" id="s4-maximumUsers" name="maximumUsers" type="number" inputmode="numeric" min="2" max="50" step="1" value="8" aria-describedby="s4-maximumUsers-h"></div>
+            <div class="field"><label class="field__label" for="s4-teamSize">Team size</label><p class="field__hint" id="s4-teamSize-h">Players in both teams together. An even number from 2 to 50.</p><input class="input" id="s4-teamSize" name="teamSize" type="number" inputmode="numeric" min="2" max="50" step="2" value="6" aria-describedby="s4-teamSize-h"></div>
+            <div class="dialog__actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="submit">Save event</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

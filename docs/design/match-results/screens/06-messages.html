@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka match results - 06 Messages</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>06 Messages: every new text, and where it shows (M-06)</h1>
+    <p>Each text as it looks, with its row in the copy table (P = PROPOSAL, N = NEW, R = REUSED), its proposed copy key and the screen and state where the user meets it. PROPOSAL = spec 7.3 text, kept word for word (none changed). NEW = written in this step (not in the spec). REUSED = an approved events, event-types, rooms or auth text, unchanged. Every text waits for the user's approval at Gate A (REQ-M066).</p>
+    <p>Full table: handoff.md section 6 (17 PROPOSAL, 3 NEW, 17 REUSED). The keys are a proposal; design call 2 fixes them for the build. API codes are for reference; the user sees only the text.</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="g1">
+    <h2 id="g1">A. Teams section: the creator's controls and their reasons (event page)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Result control, no result (P1)</p>
+        <button class="btn btn--primary" type="button">Declare winner</button>
+        <p class="specimen__note">PROPOSAL P1, EVENTS_COPY.result.declare. Primary. M-01 st2, st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">Before the match time (P1 with P8)</p>
+        <div class="control-group"><button class="btn btn--primary" type="button" aria-disabled="true" aria-describedby="ma2-r">Declare winner</button><p class="reason" id="ma2-r">You can declare the winner after the match time has passed.</p></div>
+        <p class="specimen__note">PROPOSAL P8, EVENTS_COPY.reason.resultNotYet. The reason describes the aria-disabled control (rule B). M-01 st1; with "Change result", M-01 st10.</p></div>
+      <div class="state-cell"><p class="specimen__label">Result control, with a result (P2)</p>
+        <button class="btn btn--secondary" type="button">Change result</button>
+        <p class="specimen__note">PROPOSAL P2, EVENTS_COPY.result.change. Secondary. M-01 st3, st4, st8, st10; M-05 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">"Draw again" while a result exists (P9)</p>
+        <div class="control-group"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="ma4-r">Draw again</button><p class="reason" id="ma4-r">Clear the result to draw again.</p></div>
+        <p class="specimen__note">PROPOSAL P9, EVENTS_COPY.reason.drawBlocked. "Draw again" is the approved event-types text (DM-4). M-01 st3, st4, st8, st10; M-05 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">The section head with a result, as it reads in order</p>
+        <section class="section" aria-labelledby="ma5"><div class="event-section__head"><h3 class="section__title" id="ma5">Teams</h3><div class="section-controls"><button class="btn btn--secondary" type="button" aria-disabled="true" aria-describedby="ma5-r">Draw again</button><button class="btn btn--secondary" type="button">Change result</button></div></div><p class="reason" id="ma5-r">Clear the result to draw again.</p><p class="teams-drawn">Drawn 10 December 2026, 18:52 CET</p></section>
+        <p class="specimen__note">P2, P9 in place (DM-2). "Teams" and "Drawn {time}" are approved event-types texts. M-01 st4.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g2">
+    <h2 id="g2">B. The winning team and the notices (event page)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Badge (P5)</p>
+        <div class="actions"><span class="badge badge--winner">Winner</span></div>
+        <p class="specimen__note">PROPOSAL P5, EVENTS_COPY.teams.winner. Every viewer. M-01 st3, st4, st6, st8, st10, st11; M-05 st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">The badge in the winning card's title</p>
+        <div class="teams"><section class="team team--winner" aria-labelledby="mb2"><h3 class="team__title" id="mb2">Team B <span class="badge badge--winner">Winner</span></h3><ul class="team__list" aria-labelledby="mb2"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Anna Kovacs</span><span class="team-member__login">anna.kovacs</span></div><div class="team-member__badges"><span class="badge badge--you">You</span></div></li><li class="team-member"><div class="team-member__who"><span class="team-member__name">Jonas Berg</span><span class="team-member__login">jonas.berg</span></div></li></ul></section></div>
+        <p class="specimen__note">P5 with R3 ("Team B") and R10 ("You"). The card is named "Team B Winner" (DM-5). M-01 st3.</p></div>
+      <div class="state-cell"><p class="specimen__label">After a declaration or a change (P6)</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Result saved.</p></div>
+        <p class="specimen__note">PROPOSAL P6, EVENTS_COPY.notice.resultSaved. At the top of the Teams section (DM-6). M-01 st3.</p></div>
+      <div class="state-cell"><p class="specimen__label">After a clear (P7)</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Result cleared.</p></div>
+        <p class="specimen__note">PROPOSAL P7, EVENTS_COPY.notice.resultCleared. At the top of the Teams section (DM-6). M-01 st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">A winner who left the event after the draw (R11)</p>
+        <div class="team team--winner"><h3 class="team__title">Team A <span class="badge badge--winner">Winner</span></h3><ul class="team__list"><li class="team-member"><div class="team-member__who"><span class="team-member__name">Lukas Novak</span><span class="team-member__login">lukas.novak</span></div><div class="team-member__badges"><span class="badge">Not in the event</span></div></li></ul></div>
+        <p class="specimen__note">REUSED R11, EVENTS_COPY.teams.notInEvent (event-types P11), with P5 and R2. M-01 st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">A winning team with nobody to show (R12)</p>
+        <div class="team team--winner"><h3 class="team__title">Team A <span class="badge badge--winner">Winner</span></h3><p class="team__empty">No players to show.</p></div>
+        <p class="specimen__note">REUSED R12, EVENTS_COPY.teams.noMembers (event-types N5). M-01 st11.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g3">
+    <h2 id="g3">C. Declare winner dialog: title, choices and buttons</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Title and choices, with a result (P1, R2, R3, P3)</p>
+        <h3 class="dialog__title" id="mc1-t">Declare winner</h3>
+        <fieldset class="choice-group" aria-labelledby="mc1-t"><label class="choice choice--described"><input class="choice__input" type="radio" name="mc1" value="A" aria-describedby="mc1-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="mc1-da" aria-hidden="true">Ben Carter, Hana Sato, Lukas Novak</span></span></label><label class="choice choice--described"><input class="choice__input" type="radio" name="mc1" value="B" checked aria-describedby="mc1-db"><span class="choice__text"><span>Team B</span><span class="choice__desc" id="mc1-db" aria-hidden="true">Anna Kovacs, Jonas Berg, Sofia Rossi</span></span></label><label class="choice"><input class="choice__input" type="radio" name="mc1" value="">No result</label></fieldset>
+        <p class="specimen__note">PROPOSAL P1, EVENTS_COPY.resultDialog.title (the same text as the control, also when opened from "Change result"). REUSED R2 and R3, EVENTS_COPY.teams.teamA and .teamB. PROPOSAL P3, EVENTS_COPY.resultDialog.none, only with a result. The players lines are data, not copy (UM8). M-02 st3, st4; without "No result", M-02 st1, st2.</p></div>
+      <div class="state-cell"><p class="specimen__label">Players line of a team with nobody to show (R12)</p>
+        <fieldset class="choice-group" aria-label="Declare winner"><label class="choice choice--described"><input class="choice__input" type="radio" name="mc2" value="A" aria-describedby="mc2-da"><span class="choice__text"><span>Team A</span><span class="choice__desc" id="mc2-da" aria-hidden="true">No players to show.</span></span></label></fieldset>
+        <p class="specimen__note">REUSED R12, EVENTS_COPY.teams.noMembers, in a new place. Rare (every account of the team deleted). components.html section 6.</p></div>
+      <div class="state-cell"><p class="specimen__label">Buttons: nothing chosen (R1, P4)</p>
+        <div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button" aria-disabled="true">Save result</button></div>
+        <p class="specimen__note">REUSED R1, ROOMS_COPY.form.cancel. PROPOSAL P4, EVENTS_COPY.resultDialog.submit, aria-disabled with no reason text (OQ-M16 (a), UM9). M-02 st1, st7.</p></div>
+      <div class="state-cell"><p class="specimen__label">Buttons: ready</p>
+        <div class="actions"><button class="btn btn--secondary" type="button">Cancel</button><button class="btn btn--primary" type="button">Save result</button></div>
+        <p class="specimen__note">R1, P4. M-02 st2, st3, st4.</p></div>
+      <div class="state-cell"><p class="specimen__label">Pending (R4)</p>
+        <div class="actions"><button class="btn btn--secondary" type="button" disabled>Cancel</button><button class="btn btn--primary" type="button" disabled aria-busy="true">Saving...</button></div>
+        <p class="specimen__note">REUSED R4, EVENTS_COPY.edit.saving. M-02 st5.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g4">
+    <h2 id="g4">D. Declare winner dialog: refusals and failures (an alert at the top of the dialog)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">The match has not finished yet (409 event_not_finished)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">This match has not finished yet.</p></div></div>
+        <p class="specimen__note">PROPOSAL P10, EVENTS_COPY.error.eventNotFinished. Not final; the choice is kept. Only when the browser clock is ahead of the server. M-02 st6.</p></div>
+      <div class="state-cell"><p class="specimen__label">The teams changed (409 draw_not_latest)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The teams have changed. Check them and declare the winner again.</p></div></div>
+        <p class="specimen__note">PROPOSAL P12, EVENTS_COPY.error.drawNotLatest. Not final; the event is read again and the choice is reset. M-02 st7.</p></div>
+      <div class="state-cell"><p class="specimen__label">No draw (409 no_draw). NOT reachable from the UI</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Draw teams before you declare a winner.</p></div></div>
+        <p class="specimen__note">PROPOSAL P11, EVENTS_COPY.error.noDraw. Final. The control needs a draw, and a draw is never deleted. M-02 st9.</p></div>
+      <div class="state-cell"><p class="specimen__label">Not the creator (403 not_creator)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">Only the creator of this event can do this.</p></div></div>
+        <p class="specimen__note">REUSED R5, EVENTS_COPY.error.notCreator. Final. M-02 st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">No connection</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">We could not reach the server. Check your connection, then try again.</p></div></div>
+        <p class="specimen__note">REUSED R6, ROOMS_COPY.common.network. Not final. M-02 st10.</p></div>
+      <div class="state-cell"><p class="specimen__label">Origin refused (403 origin_forbidden)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">This request was blocked. Reload the page and try again.</p></div></div>
+        <p class="specimen__note">REUSED R7, ROOMS_COPY.common.origin. Not final. M-02 st10 (note).</p></div>
+      <div class="state-cell"><p class="specimen__label">Failed (5xx; 400; 409 not_football_match; any other answer) (NEW)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The result was not saved. Try again.</p></div></div>
+        <p class="specimen__note">NEW N1, EVENTS_COPY.error.resultFailed. Not final; the choice is kept. The pattern of the approved "The teams were not drawn. Try again." M-02 st11.</p></div>
+      <div class="state-cell"><p class="specimen__label">Gate A alternative for N1, not recommended</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">The change was not saved. Nothing changed. Try again.</p></div></div>
+        <p class="specimen__note">REUSED EVENTS_COPY.error.change, the react-developer's default. Not recommended: "change" does not match a first declaration.</p></div>
+      <div class="state-cell"><p class="specimen__label">Event gone or not a member any more (404)</p>
+        <p class="lead">The dialog closes; the page is read again; "This event is not available." with "It may have been deleted, or you may no longer be in this room." and "Back to your rooms".</p>
+        <p class="specimen__note">REUSED R13, R14, R15, EVENTS_COPY.notAvailable (events F-E7). Not a dialog state.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g5">
+    <h2 id="g5">E. Refusals in the edit and draw dialogs</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Edit dialog: a new time while a result exists (409 result_declared)</p>
+        <div class="field field--invalid"><label class="field__label" for="me1">Date and time</label><p class="field__hint" id="me1-h">In your time zone, CET.</p><input class="input" id="me1" name="startsAt" type="datetime-local" value="2026-12-17T19:00" aria-invalid="true" aria-describedby="me1-h me1-e"><p class="field__error" id="me1-e">A winner has been declared. Clear the result to change the time.</p></div>
+        <p class="specimen__note">PROPOSAL P14, EVENTS_COPY.error.resultDeclaredTime. The field error of Date and time (UM12 (a)). M-04 st2; as an alert, M-04 st3 (alternative).</p></div>
+      <div class="state-cell"><p class="specimen__label">Draw dialog: a winner was declared meanwhile (409 result_declared)</p>
+        <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__text">A winner has been declared. Clear the result to draw again.</p></div></div>
+        <p class="specimen__note">PROPOSAL P13, EVENTS_COPY.error.resultDeclaredDraw. Final (UM13). M-05 st1.</p></div>
+      <div class="state-cell"><p class="specimen__label">Edit dialog: a new time in the past (unchanged check, comes first)</p>
+        <div class="field field--invalid"><label class="field__label" for="me3">Date and time</label><p class="field__hint" id="me3-h">In your time zone, CET.</p><input class="input" id="me3" name="startsAt" type="datetime-local" value="2026-12-09T19:00" aria-invalid="true" aria-describedby="me3-h me3-e"><p class="field__error" id="me3-e">Choose a time in the future.</p></div>
+        <p class="specimen__note">REUSED R17, EVENTS_COPY.error.timePast. M-04 st4.</p></div>
+      <div class="state-cell"><p class="specimen__label">Edit dialog: a save that keeps the time</p>
+        <div class="notice notice--success" role="status"><span class="notice__icon" aria-hidden="true">&#10003;</span><p>Event saved.</p></div>
+        <p class="specimen__note">REUSED R16, EVENTS_COPY.notice.saved. The result stays (REQ-M023). F-M4; M-04 st1 (note).</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g6">
+    <h2 id="g6">F. Room page: the Points section</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Title and rows (P15, P16, P17, R10)</p>
+        <section class="section" aria-labelledby="mf1"><h3 class="section__title" id="mf1">Points</h3>
+          <ol class="points-rows" aria-labelledby="mf1">
+            <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span></span><span class="points-row__login">anna.kovacs</span></div><span class="points-row__value">5 points</span></li>
+            <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span><span class="badge badge--you">You</span></span><span class="points-row__login">mira.patel</span></div><span class="points-row__value">1 point</span></li>
+            <li class="points-row"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span><span class="points-row__login">omar.farouk</span></div><span class="points-row__value">0 points</span></li>
+          </ol></section>
+        <p class="specimen__note">PROPOSAL P15, EVENTS_COPY.points.heading. PROPOSAL P16 and P17, EVENTS_COPY.points.value(n): "{n} points", also for 0, and "1 point" for 1. REUSED R10, EVENTS_COPY.participants.you, in a new place (UM2). M-03 st1, st2, st3, st7, st8.</p></div>
+      <div class="state-cell"><p class="specimen__label">Loading (NEW)</p>
+        <section class="section" aria-labelledby="mf2" aria-busy="true"><h3 class="section__title" id="mf2">Points</h3><p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading points...</p></section>
+        <p class="specimen__note">NEW N2, EVENTS_COPY.points.loading. The pattern of the approved "Loading events...". M-03 st4.</p></div>
+      <div class="state-cell"><p class="specimen__label">Could not be loaded: no connection (NEW title)</p>
+        <section class="section" aria-labelledby="mf3"><h3 class="section__title" id="mf3">Points</h3><div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div></section>
+        <p class="specimen__note">NEW N3, EVENTS_COPY.points.errorTitle. REUSED R6, ROOMS_COPY.common.network, and R9, COPY.tryAgain. M-03 st5.</p></div>
+      <div class="state-cell"><p class="specimen__label">Could not be loaded: server error</p>
+        <section class="section" aria-labelledby="mf4"><h3 class="section__title" id="mf4">Points</h3><div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">Something went wrong on our side. Try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div></section>
+        <p class="specimen__note">NEW N3. REUSED R8, ROOMS_COPY.common.server, and R9. M-03 st6.</p></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

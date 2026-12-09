@@ -37,6 +37,7 @@ Later phases: none (round 3 item 10).
 Anything else: not stated. It is not specified here.
 
 Event types: see docs/spec/event-types.md. [user, 2026-12-05, event types OQ-T25 (a)]
+Match results (the declared winner of a football match, and points): see docs/spec/match-results.md; the rules of this file that it changes are listed in its section 9.3. [user, 2026-12-07, match results OQ-M15 (a)]
 
 ## 3. Users and roles
 - Visitor (not signed in): no event action. Every event route needs a signed-in user (REQ-E045; accepted OQ-E3, sign-in same as rooms REQ-R001, REQ-R002).

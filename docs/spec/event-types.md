@@ -62,6 +62,8 @@ Out of scope [R2 OQ-T6 (a)]: other event types; skill or position based balancin
 
 Later phases: none named [R2 OQ-T6 (a)]. Round 0 says "For now only one type"; which other types might come, and when, is not stated.
 
+Match results (the declared winner of a football match, and points): see docs/spec/match-results.md; the rules of this file that it changes are listed in its section 9.3. [user, 2026-12-07, match results OQ-M15 (a)]
+
 ## 3. Users and roles
 Roles are those of events.md section 3 (repo fact). This feature adds no role [R2 OQ-T8 (a)].
 - Event creator (events REQ-E081: the counted participation row with role creator): selects the people and runs the draw [R2 OQ-T7 (b), OQ-T8 (a)]; changes the team size of a football match [R4 OQ-T31 (b)].
