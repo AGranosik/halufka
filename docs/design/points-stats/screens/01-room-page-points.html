@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka points stats - 01 Room page, Points with Appearances and Win ratio</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>01 Room page: the section "Points" with Appearances and Win ratio (route /rooms/{id}, PS-01)</h1>
+    <p>Approved by the user at Gate A on 2026-12-11 ("go with recommendations"; handoff.md, top and section 8). Drawn in design call 1 (2026-12-10); design call 2 (2026-12-11) removed the alternatives that were not chosen. The approved room page (match-results screen 03, approved 2026-12-08) with one change: the section "Points" gains a heading row ("Points", "Appearances", "Win ratio") and every row shows three bare numbers instead of "{n} points" (spec REQ-PS030 to REQ-PS035). Its place (directly below Events, DM-9), the rows (DM-10), the order, "You", the loading line and the error do not change.</p>
+    <p>Sample: room "Hall ball crew", nine members, viewer Mira Patel. Win ratio = points / appearances, a whole percent, .5 rounded up (REQ-PS022): 5 of 8 is 63%. Omar Farouk joined recently and has played no match with a result: 0, 0 and a dash. Copy: screen 02; decisions and the build handoff: handoff.md (section 10).</p>
+    <p>Check at 360 px: open this page in a narrow window, or see the 360 px frames in index.html. Below 40rem of width each row takes two lines (state 1).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="st1">
+    <p class="specimen__label" id="st1">State 1 of 4: member, default (approved: DS-1 to DS-3, US-1 (a), US-2 (a))</p>
+    <p class="specimen__note">The heading row sits between the title and the first rule; its labels are muted and right-aligned over the numbers, and they are not buttons (no sorting). Points is bold (the approved value style), Appearances and Win ratio are regular, all in tabular figures. With 0 appearances the win ratio is a muted dash "–", read as "No appearances". The order is the server's, unchanged: most points first, then name and surname. Below 40rem: two lines per row (who; then the three numbers under their labels). Screen readers: the approved ordered list; the heading row is hidden from them, and each number carries its column name as text for screen readers only (pattern (a), transcript below).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s1-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s1-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s1-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s1-pt"><h2 class="section__title" id="s1-pt">Points</h2>
+              <div class="points-stats">
+                <div class="points-head" aria-hidden="true"><span></span><span class="points-head__label">Points</span><span class="points-head__label">Appearances</span><span class="points-head__label">Win ratio</span></div>
+                <ol class="points-rows" aria-labelledby="s1-pt">
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span></span> <span class="points-row__login">anna.kovacs</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>5</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>7</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>71%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span> <span class="points-row__login">jonas.berg</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>5</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>8</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>63%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Sofia Rossi</span></span> <span class="points-row__login">sofia.rossi</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>4</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>6</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>67%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span> <span class="points-row__login">ben.carter</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>3</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>7</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>43%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Hana Sato</span></span> <span class="points-row__login">hana.sato</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>3</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>3</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>100%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Lukas Novak</span></span> <span class="points-row__login">lukas.novak</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>2</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>8</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>25%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span> <span class="badge badge--you">You</span></span> <span class="points-row__login">mira.patel</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>1</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>3</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>33%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span> <span class="points-row__login">diego.alvarez</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>4</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>0%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span> <span class="points-row__login">omar.farouk</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+                </ol>
+              </div>
+            </section>
+            <section class="section" aria-labelledby="s1-mem"><h2 class="section__title" id="s1-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s1-ms"><h2 class="section__title" id="s1-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+    <p class="specimen__label">What a screen reader gets: pattern (a), the list (approved)</p>
+    <ol class="transcript"><li><span class="transcript__role">heading level 2:</span> Points</li><li><span class="transcript__role">(heading row: hidden from screen readers, not read)</span></li><li><span class="transcript__role">list, named:</span> Points, 9 items</li><li><span class="transcript__role">item 1:</span> Anna Kovacs anna.kovacs Points 5 Appearances 7 Win ratio 71%</li><li><span class="transcript__role">item 2:</span> Jonas Berg jonas.berg Points 5 Appearances 8 Win ratio 63%</li><li><span class="transcript__role">item 7:</span> Mira Patel You mira.patel Points 1 Appearances 3 Win ratio 33%</li><li><span class="transcript__role">item 9:</span> Omar Farouk omar.farouk Points 0 Appearances 0 Win ratio No appearances</li><li><span class="transcript__role">end of list</span></li></ol>
+    <p class="specimen__note">Items 1, 2, 7 and 9 shown; every item has the same form. Read line by line, each number cell is its own line ("Points 5", "Appearances 7", "Win ratio 71%"), so the column name comes with the number in every reading mode. This is the accessible text the markup gives (the frontend tests can check it); no screen-reader test was run in this step.</p>
+  </section>
+  <section class="doc-section" aria-labelledby="st2">
+    <p class="specimen__label" id="st2">State 2 of 4: no result declared yet in the room: everyone 0, 0 and a dash</p>
+    <p class="specimen__note">Every active member is listed, also with 0 appearances, so the list is never empty and there is no empty state (REQ-M051, unchanged). With equal points the order is name, then surname. Every win ratio is the dash, read as "No appearances". The heading row is shown, because there are rows.</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Friday futsal</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s2-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s2-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s2-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Friday futsal</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>18 December 2026, 20:00 CET</span><span>4 of 10 seats taken</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s2-pt"><h2 class="section__title" id="s2-pt">Points</h2>
+              <div class="points-stats">
+                <div class="points-head" aria-hidden="true"><span></span><span class="points-head__label">Points</span><span class="points-head__label">Appearances</span><span class="points-head__label">Win ratio</span></div>
+                <ol class="points-rows" aria-labelledby="s2-pt">
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Chris Doyle</span></span> <span class="points-row__login">chris.doyle</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span> <span class="badge badge--you">You</span></span> <span class="points-row__login">mira.patel</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span> <span class="points-row__login">omar.farouk</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Zoe Lambert</span></span> <span class="points-row__login">zoe.lambert</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+                </ol>
+              </div>
+            </section>
+            <section class="section" aria-labelledby="s2-mem"><h2 class="section__title" id="s2-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Chris Doyle</span><span class="member-item__login">chris.doyle</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Zoe Lambert</span><span class="member-item__login">zoe.lambert</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s2-ms"><h2 class="section__title" id="s2-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+  <section class="doc-section" aria-labelledby="st3">
+    <p class="specimen__label" id="st3">State 3 of 4: loading the points: no heading row</p>
+    <p class="specimen__note">Unchanged (UM4): only this section waits, with the built progress line and "Loading points...". The heading row is part of the list, so it is not shown while the section loads (REQ-PS033). Drawn as built: no skeleton and no aria-busy (match-results handoff 10.8, item 4).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s3-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s3-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s3-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s3-pt"><h2 class="section__title" id="s3-pt">Points</h2>
+              <p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading points...</p>
+            </section>
+            <section class="section" aria-labelledby="s3-mem"><h2 class="section__title" id="s3-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s3-ms"><h2 class="section__title" id="s3-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+  <section class="doc-section" aria-labelledby="st4">
+    <p class="specimen__label" id="st4">State 4 of 4: the points could not be loaded: no heading row</p>
+    <p class="specimen__note">Unchanged (UM4): the section error with "The points could not be loaded.", the reason and "Try again", which reloads the points only. No heading row and no stale rows (REQ-PS033). A server error shows the same alert with "Something went wrong on our side. Try again." (match-results 03 state 6, unchanged).</p>
+    <div class="specimen__frame">
+      <div class="screen">
+        <header class="app-header"><a class="brand" href="#">halufka</a><nav class="nav" aria-label="Main"><a class="nav-link" href="#" aria-current="page">Rooms</a><button class="btn btn--quiet" type="button">Log out</button></nav></header>
+        <main class="main">
+          <div class="card card--wide">
+            <a class="back-link" href="#">Back to your rooms</a>
+            <h1>Hall ball crew</h1>
+            <p class="page-meta"><span class="badge">Member</span></p>
+            <section class="section" aria-labelledby="s4-ev">
+              <div class="event-section__head"><h2 class="section__title" id="s4-ev">Events</h2><a class="btn btn--primary" href="#">Create event</a></div>
+              <ul class="event-rows" aria-labelledby="s4-ev">
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Kickabout in the park</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>28 November 2026, 10:00 CET</span><span>8 of 10 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Thursday hall ball</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>10 December 2026, 19:00 CET</span><span>7 of 8 seats taken</span><span class="event-row__status"><span class="badge">Past</span></span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Christmas dinner</a></div><div class="event-row__meta"><span>18 December 2026, 19:30 CET</span><span>6 of 14 seats taken</span></div></li>
+                <li class="event-row"><div class="event-row__title"><a class="event-row__name" href="#">Sunday five-a-side</a><span class="event-type">Football match</span></div><div class="event-row__meta"><span>20 December 2026, 11:00 CET</span><span>10 of 10 seats taken</span><span class="event-row__status"><span class="badge">Full</span></span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s4-pt"><h2 class="section__title" id="s4-pt">Points</h2>
+              <div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div>
+            </section>
+            <section class="section" aria-labelledby="s4-mem"><h2 class="section__title" id="s4-mem">Members</h2>
+              <ul class="list" aria-label="Members">
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Anna Kovacs</span><span class="member-item__login">anna.kovacs</span></div><div class="member-item__badges"><span class="badge badge--creator">Creator</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Ben Carter</span><span class="member-item__login">ben.carter</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Mira Patel</span><span class="member-item__login">mira.patel</span></div><div class="member-item__badges"><span class="badge badge--you">You</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Lukas Novak</span><span class="member-item__login">lukas.novak</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Sofia Rossi</span><span class="member-item__login">sofia.rossi</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Jonas Berg</span><span class="member-item__login">jonas.berg</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Hana Sato</span><span class="member-item__login">hana.sato</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Omar Farouk</span><span class="member-item__login">omar.farouk</span></div></li>
+                <li class="member-item"><div class="member-item__who"><span class="member-item__name">Diego Alvarez</span><span class="member-item__login">diego.alvarez</span></div></li>
+              </ul>
+            </section>
+            <section class="section" aria-labelledby="s4-ms"><h2 class="section__title" id="s4-ms">Membership</h2><div class="actions"><button class="btn btn--secondary" type="button">Leave room</button></div></section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+  <section class="doc-section" aria-labelledby="nc">
+    <p class="specimen__label" id="nc">Not chosen at Gate A (2026-12-11): the former states 5 and 6</p>
+    <p class="specimen__note">Design call 1 drew two alternatives here, and the user chose the recommended answers instead. Do not build them. State 5 was US-1 (b), one line per row on a narrow screen (the names got about 88 px at 360 px); the user chose (a), two lines per row (state 1). State 6 was US-2 (b), a table instead of the list; the user chose (a), the list with the column names for screen readers only (state 1, transcript). Design call 2 removed both drawings and their CSS; handoff.md section 5 keeps their description.</p>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka points stats - 02 Texts</title>
+<link rel="stylesheet" href="../tokens.css">
+</head>
+<body>
+<div class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>02 Texts: every text of the changed section, and where it shows (PS-02)</h1>
+    <p>Approved by the user at Gate A on 2026-12-11 ("go with recommendations"): every text as written. Each text as it looks, with its row in the copy table (handoff.md section 6), its copy key (final; handoff.md section 10.1) and where the user meets it. S = PROPOSAL, spec 7.3 text, kept word for word (none changed), approved 2026-12-11. NEW: none (no text was written in this step). REUSED = an approved match-results text, unchanged.</p>
+    <p>"Points" is used twice: as the section title (approved 2026-12-08, P15) and, new, as the heading of the first number column (S1). The keys are separate, so either can change later without the other. The keys shown here are final (design call 2).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="g1">
+    <h2 id="g1">A. Heading row (PROPOSAL, spec 7.3, approved 2026-12-11; REQ-PS033)</h2>
+    <p class="specimen__note">Shown once, over the numbers, only when the rows are shown (not while loading or after an error). Muted labels, right-aligned over their column. Plain text, not buttons. The row is hidden from screen readers, and the same words are read before each number (group C; pattern (a), US-2 (a)).</p>
+    <div class="specimen__frame specimen__frame--plain specimen__frame--page">
+      <section class="section" aria-labelledby="g1-pt"><h3 class="section__title" id="g1-pt">Points</h3>
+        <div class="points-stats">
+          <div class="points-head" aria-hidden="true"><span></span><span class="points-head__label">Points</span><span class="points-head__label">Appearances</span><span class="points-head__label">Win ratio</span></div>
+        </div>
+      </section>
+    </div>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">S1 Points</p><p class="specimen__note">PROPOSAL, approved 2026-12-11. Key EVENTS_COPY.points.columns.points. Heading of the first number column; the same word as the section title (P15, points.heading), on purpose a separate key. 01 states 1 and 2.</p></div>
+      <div class="state-cell"><p class="specimen__label">S2 Appearances</p><p class="specimen__note">PROPOSAL, approved 2026-12-11. Key EVENTS_COPY.points.columns.appearances. Heading of the second number column. 01 states 1 and 2.</p></div>
+      <div class="state-cell"><p class="specimen__label">S3 Win ratio</p><p class="specimen__note">PROPOSAL, approved 2026-12-11. Key EVENTS_COPY.points.columns.winRatio. Heading of the third number column. 01 states 1 and 2.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g2">
+    <h2 id="g2">B. The cells (PROPOSAL, spec 7.3, approved 2026-12-11; REQ-PS022, REQ-PS023, REQ-PS033)</h2>
+    <p class="specimen__note">Bare numbers. The approved "{n} points" / "1 point" is no longer shown (group D).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">S4 Points: {n}</p><div class="actions"><span class="points-row__value"><span class="visually-hidden">Points </span>5</span></div>
+        <p class="specimen__note">PROPOSAL, approved 2026-12-11. The number as digits, no key. Bold. Never negative (REQ-M041).</p></div>
+      <div class="state-cell"><p class="specimen__label">S5 Appearances: {n}</p><div class="actions"><span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>8</span></div>
+        <p class="specimen__note">PROPOSAL, approved 2026-12-11. The number as digits, no key. Regular weight.</p></div>
+      <div class="state-cell"><p class="specimen__label">S6 Win ratio: {p}%</p><div class="actions"><span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>63%</span></div>
+        <p class="specimen__note">PROPOSAL, approved 2026-12-11. Key EVENTS_COPY.points.percent(p). A whole percent, nearest, .5 up, from the exact value: 5 of 8 is 63%, 23 of 40 is 58%, 199 of 200 is 100%, 1 of 201 is 0% (REQ-PS022).</p></div>
+      <div class="state-cell"><p class="specimen__label">S7 Win ratio, 0 appearances: &ndash;</p><div class="actions"><span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No appearances</span></span></div>
+        <p class="specimen__note">PROPOSAL, approved 2026-12-11. Key EVENTS_COPY.points.noRatio. An en dash, U+2013 (not a hyphen), muted, hidden from screen readers. Read as S8. 01 state 1 (Omar Farouk), state 2 (everyone).</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g3">
+    <h2 id="g3">C. For screen readers only (REQ-PS023, REQ-PS035; no visible text added)</h2>
+    <p class="specimen__note">Not visible. Pattern (a), approved (US-2 (a)): each number cell starts with its column name in text for screen readers only, so a row is read as "Anna Kovacs anna.kovacs Points 5 Appearances 7 Win ratio 71%". The names are S1 to S3, the same keys (no new text).</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Column names before each number</p><p>"Points ", "Appearances ", "Win ratio "</p>
+        <p class="specimen__note">S1, S2, S3 with a trailing space, in a visually hidden span before the number. No new key.</p></div>
+      <div class="state-cell"><p class="specimen__label">S8 No appearances</p><p>"No appearances"</p>
+        <p class="specimen__note">PROPOSAL, approved 2026-12-11. Key EVENTS_COPY.points.noAppearances. Follows the hidden dash, in a visually hidden span. Read with its column name: "Win ratio No appearances" (REQ-PS035).</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g4">
+    <h2 id="g4">D. No longer shown in the rows (REQ-PS033)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">P16 {n} points</p><p class="specimen__note">Approved 2026-12-08 (match-results), key EVENTS_COPY.points.value(n). Replaced by the bare number under "Points" (S4). The key is removed (handoff.md section 10.1).</p></div>
+      <div class="state-cell"><p class="specimen__label">P17 1 point</p><p class="specimen__note">Approved 2026-12-08, the singular of points.value. Replaced by "1" under "Points".</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g5">
+    <h2 id="g5">E. Unchanged around them (REUSED, approved 2026-12-08)</h2>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">P15 Section title</p><h3 class="section__title">Points</h3><p class="specimen__note">EVENTS_COPY.points.heading. The h2 of the section and the name of the list.</p></div>
+      <div class="state-cell"><p class="specimen__label">R10 You</p><div class="actions"><span class="badge badge--you">You</span></div><p class="specimen__note">EVENTS_COPY.participants.you, after the viewer's name.</p></div>
+      <div class="state-cell"><p class="specimen__label">N2 Loading</p><p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading points...</p><p class="specimen__note">EVENTS_COPY.points.loading. 01 state 3; no heading row.</p></div>
+      <div class="state-cell"><p class="specimen__label">N3, R6, R8, R9 Error</p><div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div><p class="specimen__note">EVENTS_COPY.points.errorTitle with ROOMS_COPY.common.network (or common.server, "Something went wrong on our side. Try again.") and COPY.tryAgain. 01 state 4; no heading row.</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

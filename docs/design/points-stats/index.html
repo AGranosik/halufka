@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka points stats - design gallery (approved 2026-12-11)</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Gallery layout only (presentation, not product UI). The gallery classes of docs/design/match-results/index.html; values come from tokens.css. */
+.gallery { max-width: 76rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-7); display: grid; gap: var(--space-6); }
+.gallery h1 { font-size: var(--text-2xl); }
+.gallery p { color: var(--color-text-muted); max-width: 62rem; margin: 0; }
+.gallery code { font-family: ui-monospace, Consolas, monospace; font-size: var(--text-sm); }
+.gallery a { color: var(--color-link); font-weight: 600; }
+.status-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.badge--approved { border-color: var(--color-success); background: var(--color-success-bg); color: var(--color-success); }
+.status-bar .badge, .badges .badge { white-space: normal; }
+.gallery-card { display: grid; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--color-divider); }
+.gallery-card__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; justify-content: space-between; }
+.gallery-card__head h2 { font-size: var(--text-lg); }
+.gallery-card__links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); }
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pair { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pair__label { font-size: var(--text-xs); font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 var(--space-2); }
+.dev-phone { width: 376px; max-width: 100%; padding: 8px; background: var(--color-text); border-radius: 36px; box-shadow: var(--shadow-card); }
+.dev-phone iframe { display: block; width: 360px; max-width: 100%; height: 640px; border: 0; border-radius: 28px; background: var(--color-page); }
+.dev-desk { border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-card); min-width: 0; }
+.dev-desk iframe { display: block; width: 100%; height: 640px; border: 0; background: var(--color-page); }
+.dev-desk__bar { padding: var(--space-2) var(--space-3); background: var(--color-hover); border-bottom: 1px solid var(--color-divider); font-size: var(--text-xs); }
+@media (min-width: 60rem) {
+  .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .pair--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<main class="gallery">
+  <header>
+    <h1>halufka points stats - design gallery</h1>
+    <p>The room page section "Points" gains a heading row and two columns, Appearances and Win ratio (spec docs/spec/points-stats.md, REQ-PS030 to REQ-PS041). Built on the approved match-results look (approved-style 2026-12-08): the same tokens, the same place directly below Events (DM-9), the same ruled rows, "You", order, loading line and error (DM-10, UM2 to UM4). Approved by the user at Gate A on 2026-12-11 ("go with recommendations"): the inherited look (DS-1), the heading row (DS-2), the desktop rows (DS-3), two lines per row on narrow screens (US-1 (a)), the list with the column names for screen readers only (US-2 (a)), and every text as written. The alternatives US-1 (b) and US-2 (b) were not chosen; they are not drawn any more and are not built. Decisions, the copy table and the approval record: <code>handoff.md</code>; the build handoff for the react-developer: <code>handoff.md</code> section 10.</p>
+  </header>
+
+  <div class="status-bar" aria-label="Status">
+    <span class="badge badge--approved">Status: approved-style (2026-12-11)</span>
+    <span class="badge">Look: inherited match-results look (approved-style 2026-12-08)</span>
+    <span class="badge">Tokens: match-results copy, byte-identical, plus one class block</span>
+    <span class="badge">Copy: 8 PROPOSAL (spec 7.3), approved; 0 NEW; P16 and P17 no longer shown</span>
+    <span class="badge">Contrast: no new colour pair, all pass</span>
+    <span class="badge">Checks: 1280 px and 360 px, light and dark (handoff.md sections 9 and 11)</span>
+    <span class="badge">Mobile pass: none (REQ-PS041)</span>
+  </div>
+
+  <p>Open a screen in a browser for the full page. Each state has a label, and the links open that state. Light or dark follows your system setting. The 360 px frames show the room page as a phone does; the room page there sits inside the mockup page, so it is a little narrower than a real 360 px screen.</p>
+
+  <!-- 01 -->
+  <section class="gallery-card" aria-labelledby="g01">
+    <div class="gallery-card__head">
+      <h2 id="g01">01 Room page: section "Points" with Appearances and Win ratio (/rooms/{id})</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-11</span><span class="badge">4 states</span><span class="badge">Changed screen</span><span class="badge">Former states 5 and 6 (US-1 (b), US-2 (b)): not chosen, removed</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/01-room-page-points.html">Open screen 01</a><a href="screens/01-room-page-points.html#st1">Member</a><a href="screens/01-room-page-points.html#st2">No result yet: everyone 0</a><a href="screens/01-room-page-points.html#st3">Loading (no heading row)</a><a href="screens/01-room-page-points.html#st4">Error (no heading row)</a><a href="screens/01-room-page-points.html#nc">Not chosen: former states 5 and 6</a></div>
+    <div class="pair">
+      <div><p class="pair__label">Member, 360 px</p><div class="dev-phone"><iframe src="screens/01-room-page-points.html#s1-pt" title="01 room page, points, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Member, fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/01-room-page-points.html#s1-pt</div><iframe src="screens/01-room-page-points.html#s1-pt" title="01 room page, points, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- US-1 and US-2: the approved answers -->
+  <section class="gallery-card" aria-labelledby="gu">
+    <div class="gallery-card__head">
+      <h2 id="gu">US-1 and US-2: the approved answers (Gate A, 2026-12-11)</h2>
+      <div class="badges"><span class="badge badge--approved">US-1 (a) approved</span><span class="badge badge--approved">US-2 (a) approved</span><span class="badge">(b) of each: not chosen, removed</span></div>
+    </div>
+    <p>US-1, narrow screens: (a) two lines per row, the three numbers under the name and their labels. US-2, screen readers: (a) the approved list; each number carries its column name as text for screen readers only ("Points 5, Appearances 7, Win ratio 71%"), and the heading row is hidden from them. Not chosen and no longer drawn: US-1 (b), one line per row, and US-2 (b), a table (handoff.md section 5 describes them).</p>
+    <div class="gallery-card__links"><a href="components.html#c2">US-1 (a) with long names, 360 px</a><a href="components.html#c5">US-2 (a) structure and transcript</a><a href="screens/01-room-page-points.html#st1">Both on the room page: screen 01 state 1</a></div>
+    <div class="pair pair--even">
+      <div><p class="pair__label">US-1 (a) Two lines, in a true 360 px frame</p><div class="dev-desk"><div class="dev-desk__bar">components.html#c2</div><iframe src="components.html#c2" title="US-1 (a) two lines, 360 px frame"></iframe></div></div>
+      <div><p class="pair__label">US-2 (a) List, column names for screen readers only</p><div class="dev-desk"><div class="dev-desk__bar">components.html#c5</div><iframe src="components.html#c5" title="US-2 (a) list, transcript"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- Components -->
+  <section class="gallery-card" aria-labelledby="g00">
+    <div class="gallery-card__head">
+      <h2 id="g00">Components and states</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-11</span><span class="badge">6 groups (3 and 6: not chosen, removed)</span><span class="badge">Contrast: all pass</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="components.html">Open components</a><a href="components.html#c1">Rows, full width</a><a href="components.html#c2">360 px, two lines</a><a href="components.html#c4">Number cells</a><a href="components.html#c5">Screen readers</a><a href="components.html#c7">Loading and error</a><a href="components.html#c8">Contrast</a></div>
+    <div class="pair">
+      <div><p class="pair__label">360 px</p><div class="dev-phone"><iframe src="components.html#c2" title="Components, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">components.html#c1</div><iframe src="components.html#c1" title="Components, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="gallery-card" aria-labelledby="g02">
+    <div class="gallery-card__head">
+      <h2 id="g02">02 Texts: every text of the section, and where it shows</h2>
+      <div class="badges"><span class="badge badge--approved">Approved 2026-12-11</span><span class="badge">5 groups</span><span class="badge">Copy keys shown (final)</span><span class="badge">"Points": section title and column heading</span></div>
+    </div>
+    <div class="gallery-card__links"><a href="screens/02-texts.html">Open screen 02</a><a href="screens/02-texts.html#g1">A. Heading row</a><a href="screens/02-texts.html#g2">B. Cells</a><a href="screens/02-texts.html#g3">C. Screen readers only</a><a href="screens/02-texts.html#g4">D. No longer shown</a><a href="screens/02-texts.html#g5">E. Unchanged</a></div>
+    <div class="pair">
+      <div><p class="pair__label">360 px</p><div class="dev-phone"><iframe src="screens/02-texts.html#g1" title="02 texts, 360 px"></iframe></div></div>
+      <div><p class="pair__label">Fluid desktop</p><div class="dev-desk"><div class="dev-desk__bar">screens/02-texts.html#g2</div><iframe src="screens/02-texts.html#g2" title="02 texts, desktop"></iframe></div></div>
+    </div>
+  </section>
+
+  <p>Unchanged screens (not drawn again): the rest of the room page (Events, Members, Membership, Invitation link, Room settings; the room creator's page has the same Points section), the rooms list, the event page and every dialog (docs/design/match-results/ and earlier).</p>
+</main>
+</body>
+</html>

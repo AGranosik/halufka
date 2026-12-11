@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>halufka points stats - components and states (approved 2026-12-11)</title>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<main class="doc doc--wrap">
+  <header class="doc-section doc-section--top">
+    <h1>halufka points stats - components and states</h1>
+    <p>Approved by the user at Gate A on 2026-12-11 ("go with recommendations"): DS-1 to DS-3, US-1 (a), US-2 (a) and every text as written (handoff.md, top and section 8). Drawn in design call 1 (2026-12-10); design call 2 (2026-12-11) removed the alternatives that were not chosen (sections 3 and 6). The one changed part: the section "Points" of the room page gains a heading row and two number columns, Appearances and Win ratio (spec REQ-PS030 to REQ-PS035). Everything else is the approved match-results set (docs/design/match-results/, approved 2026-12-08), reused unchanged: the section and its title, the ruled rows (DM-10), "You" (UM2), the loading line and the section error (UM4).</p>
+    <p>Look (DS-1): inherited. <code>tokens.css</code> is a byte-identical copy of the match-results tokens plus one class block (handoff.md section 4a). No custom property was added or changed, and no colour pair is new (section 8). Colours follow the operating system (light or dark).</p>
+    <p>Copy: every new text is a PROPOSAL from spec 7.3, word for word, approved 2026-12-11 (screen 02; keys: handoff.md section 10.1). Rules kept: meaning in words, never colour alone; the rows are not links or buttons, so they have no hover, focus, active or disabled state; the heading labels are plain text, not buttons (sorting by a column is out of scope, spec section 2).</p>
+  </header>
+
+  <section class="doc-section" aria-labelledby="c1">
+    <h2 id="c1">1. Rows with the heading row, full width (DS-2, DS-3)</h2>
+    <p class="specimen__note">From 40rem of width a row is one line: who, then Points (bold, the approved value style), Appearances and Win ratio (regular), right-aligned in tabular figures under muted heading labels. The three number columns are 6rem wide each, so every row lines up with the heading row. Cases: 3-digit numbers, a half-way ratio (23 of 40 is 58%, .5 rounded up), 100%, 0%, 0 appearances (the dash), the viewer, a long name and login. Order: the server's (most points first; unchanged).</p>
+        <div class="specimen__frame specimen__frame--page specimen__frame--plain">
+          <section class="section" aria-labelledby="c1x"><h3 class="section__title" id="c1x">Points</h3>
+            <div class="points-stats">
+              <div class="points-head" aria-hidden="true"><span></span><span class="points-head__label">Points</span><span class="points-head__label">Appearances</span><span class="points-head__label">Win ratio</span></div>
+              <ol class="points-rows" aria-labelledby="c1x">
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Maximiliane Alexandra Oberhauser-Wittgenstein</span></span> <span class="points-row__login">maximiliane.oberhauser.wittgenstein</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>87</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>112</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>78%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span> <span class="points-row__login">jonas.berg</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>23</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>40</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>58%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span> <span class="points-row__login">ben.carter</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>4</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>9</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>44%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span> <span class="badge badge--you">You</span></span> <span class="points-row__login">mira.patel</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>1</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>1</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>100%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span> <span class="points-row__login">diego.alvarez</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>5</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>0%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span> <span class="points-row__login">omar.farouk</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c2">
+    <h2 id="c2">2. Narrow screen, 360 px: two lines per row (US-1 (a), approved)</h2>
+    <p class="specimen__note">Below 40rem the who part takes the first line and the three numbers the second, each under its heading label; the labels are 13 px here (14 px from 40rem), and the middle column is a quarter wider than the other two, so "Appearances" fits from about 293 px of screen width. Long names and logins wrap; nothing is clipped; the page does not scroll sideways. The frame is 360 px wide (the room page card inside it, as on a phone).</p>
+        <div class="specimen__frame specimen__frame--phone"><div class="screen"><main class="main"><div class="card card--wide">
+            <section class="section" aria-labelledby="c2x"><h3 class="section__title" id="c2x">Points</h3>
+              <div class="points-stats">
+                <div class="points-head" aria-hidden="true"><span></span><span class="points-head__label">Points</span><span class="points-head__label">Appearances</span><span class="points-head__label">Win ratio</span></div>
+                <ol class="points-rows" aria-labelledby="c2x">
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Maximiliane Alexandra Oberhauser-Wittgenstein</span></span> <span class="points-row__login">maximiliane.oberhauser.wittgenstein</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>87</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>112</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>78%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Jonas Berg</span></span> <span class="points-row__login">jonas.berg</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>23</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>40</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>58%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Ben Carter</span></span> <span class="points-row__login">ben.carter</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>4</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>9</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>44%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span> <span class="badge badge--you">You</span></span> <span class="points-row__login">mira.patel</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>1</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>1</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>100%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Diego Alvarez</span></span> <span class="points-row__login">diego.alvarez</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>5</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>0%</span></li>
+                  <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span> <span class="points-row__login">omar.farouk</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+                </ol>
+              </div>
+            </section>
+        </div></main></div></div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c3">
+    <h2 id="c3">3. Not chosen: one line per row on a narrow screen (US-1 (b))</h2>
+    <p class="specimen__note">Not chosen at Gate A (2026-12-11); do not build it. Design call 1 drew it here as the alternative of US-1: below 40rem the three numbers stayed on the name line in columns 3.5rem wide, so at 360 px the names got about 88 px and broke inside words. The user chose (a), two lines per row (section 2). Design call 2 removed the drawing and its CSS; handoff.md section 5 keeps the description.</p>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c4">
+    <h2 id="c4">4. The number cells, and what a screen reader reads (DS-3, REQ-PS035)</h2>
+    <p class="specimen__note">Each specimen is one row's cells at full width. "Read as" is the text of the cell for a screen reader in pattern (a): a column name for screen readers only, then the number. The dash is hidden from screen readers and followed by "No appearances" for screen readers only.</p>
+    <div class="state-grid">
+      <div class="state-cell"><p class="specimen__label">Points: bold</p>
+        <div class="actions"><span class="points-row__value"><span class="visually-hidden">Points </span>5</span></div>
+        <p class="specimen__note">Read as "Points 5". The approved value style (DM-10), now a bare number.</p></div>
+      <div class="state-cell"><p class="specimen__label">Appearances: regular</p>
+        <div class="actions"><span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>112</span></div>
+        <p class="specimen__note">Read as "Appearances 112".</p></div>
+      <div class="state-cell"><p class="specimen__label">Win ratio: regular, percent</p>
+        <div class="actions"><span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>58%</span></div>
+        <p class="specimen__note">Read as "Win ratio 58%". 23 of 40 is 57.5, rounded up (REQ-PS022).</p></div>
+      <div class="state-cell"><p class="specimen__label">Win ratio: 0 appearances</p>
+        <div class="actions"><span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></div>
+        <p class="specimen__note">A muted en dash (U+2013). Read as "Win ratio No appearances" (REQ-PS023, REQ-PS035).</p></div>
+      <div class="state-cell"><p class="specimen__label">Win ratio: 0 wins</p>
+        <div class="actions"><span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>0%</span></div>
+        <p class="specimen__note">Played, never won: "0%", in the text colour. Only "no appearances" gets the dash.</p></div>
+      <div class="state-cell"><p class="specimen__label">Heading label</p>
+        <div class="actions"><span class="points-head__label">Win ratio</span></div>
+        <p class="specimen__note">Muted, 600 weight, right-aligned. Plain text: no hover, focus or pressed state, because it does nothing.</p></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c5">
+    <h2 id="c5">5. Screen-reader pattern (a): the list, with column names for screen readers only (US-2 (a), approved)</h2>
+    <p class="specimen__note">Structure: the approved ordered list named "Points" (DM-10) stays. The heading row before it is hidden from screen readers (aria-hidden). Each number cell starts with its column name in text for screen readers only ("Points ", "Appearances ", "Win ratio "), the same words as the heading labels; no visible text is added. The dash is hidden, and "No appearances" follows it for screen readers only.</p>
+        <div class="specimen__frame specimen__frame--page specimen__frame--plain">
+          <section class="section" aria-labelledby="c5x"><h3 class="section__title" id="c5x">Points</h3>
+            <div class="points-stats">
+              <div class="points-head" aria-hidden="true"><span></span><span class="points-head__label">Points</span><span class="points-head__label">Appearances</span><span class="points-head__label">Win ratio</span></div>
+              <ol class="points-rows" aria-labelledby="c5x">
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Anna Kovacs</span></span> <span class="points-row__login">anna.kovacs</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>5</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>7</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>71%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Mira Patel</span> <span class="badge badge--you">You</span></span> <span class="points-row__login">mira.patel</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>1</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>3</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Win ratio </span>33%</span></li>
+                <li class="points-row points-row--stats"><div class="points-row__who"><span class="points-row__name"><span>Omar Farouk</span></span> <span class="points-row__login">omar.farouk</span></div> <span class="points-row__value"><span class="visually-hidden">Points </span>0</span> <span class="points-row__value points-row__value--plain"><span class="visually-hidden">Appearances </span>0</span> <span class="points-row__value points-row__value--plain points-row__value--none"><span class="visually-hidden">Win ratio </span><span aria-hidden="true">–</span><span class="visually-hidden">No appearances</span></span></li>
+              </ol>
+            </div>
+          </section>
+        </div>
+    <p class="specimen__label">What a screen reader gets</p>
+    <ol class="transcript"><li><span class="transcript__role">heading level 2:</span> Points</li><li><span class="transcript__role">(heading row: hidden from screen readers, not read)</span></li><li><span class="transcript__role">list, named:</span> Points, 3 items</li><li><span class="transcript__role">item 1:</span> Anna Kovacs anna.kovacs Points 5 Appearances 7 Win ratio 71%</li><li><span class="transcript__role">item 2:</span> Mira Patel You mira.patel Points 1 Appearances 3 Win ratio 33%</li><li><span class="transcript__role">item 3:</span> Omar Farouk omar.farouk Points 0 Appearances 0 Win ratio No appearances</li><li><span class="transcript__role">end of list</span></li></ol>
+    <p class="specimen__note">For: the column name is part of the cell's own text, so it is read in every reading mode (item by item, line by line, or the whole page), in every browser and screen reader, and the narrow layout changes nothing for screen readers. The approved list and its roles stay (fewer test changes). Against: the visible heading row itself is not read (each cell carries the name instead), and the names repeat in every row (three short words).</p>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c6">
+    <h2 id="c6">6. Not chosen: a table (US-2 (b))</h2>
+    <p class="specimen__note">Not chosen at Gate A (2026-12-11); do not build it. Design call 1 drew it here as the alternative of US-2: a table named "Points" with column headers, the name and login as row headers and explicit ARIA table roles. The user chose (a), the approved list with the column names for screen readers only (section 5). Design call 2 removed the drawing and its CSS; handoff.md section 5 keeps the description.</p>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c7">
+    <h2 id="c7">7. Loading and error: no heading row (REQ-PS033, REQ-PS034; unchanged)</h2>
+    <p class="specimen__note">The section body shows exactly one of: the error, the loading line, or the heading row with the rows. The heading row belongs to the rows, so it is not shown while the section loads or after it failed. Both states are the approved ones (UM4), drawn as built.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Loading</p>
+        <div class="specimen__frame specimen__frame--plain specimen__frame--page"><section class="section" aria-labelledby="c7a"><h3 class="section__title" id="c7a">Points</h3><p class="progress" role="status"><span class="spinner" aria-hidden="true"></span>Loading points...</p></section></div></div>
+      <div class="specimen"><p class="specimen__label">Error (no connection), with Try again</p>
+        <div class="specimen__frame specimen__frame--plain specimen__frame--page"><section class="section" aria-labelledby="c7b"><h3 class="section__title" id="c7b">Points</h3><div class="alert" role="alert"><span class="alert__icon" aria-hidden="true">!</span><div class="alert__body"><p class="alert__title">The points could not be loaded.</p><p class="alert__text">We could not reach the server. Check your connection, then try again.</p><button class="btn btn--secondary" type="button">Try again</button></div></div></section></div></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="c8">
+    <h2 id="c8">8. Contrast (computed from the token values, light / dark)</h2>
+    <p class="specimen__note">WCAG 2.2 AA: 4.5:1 for text. Computed 2026-12-10 from tokens.css with the WCAG relative luminance formula. No new colour pair: the new parts use the text and muted colours on the card surface, as the approved rows do. 0 failures. Full table: handoff.md section 7.</p>
+    <div class="specimen-grid">
+      <div class="specimen"><p class="specimen__label">Text (4.5:1)</p>
+        <p>Heading labels (muted) on surface: 7.55 / 8.27. Points, Appearances and Win ratio numbers (text) on surface: 15.65 / 13.93. Dash (muted) on surface: 7.55 / 8.27.</p>
+        <p>Unchanged around them: name (text) 15.65 / 13.93; login (muted) 7.55 / 8.27; "You" badge text on its fill 13.92 / 12.31.</p>
+        <p>Decorative (no minimum): the row rules (divider) on surface 1.39 / 1.36.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

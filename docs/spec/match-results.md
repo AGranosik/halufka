@@ -67,6 +67,8 @@ Out of scope [R1 OQ-M14 (a)]: a tie or draw result, and a 'not played' result; t
 
 Later phases: none named [R1 OQ-M14 (a)].
 
+Points stats (appearances and win ratio columns in the section 'Points' of the room page): see docs/spec/points-stats.md; the rules of this file that it changes are listed in its section 9.3. [user, 2026-12-10, points stats OQ-PS10 (a)]
+
 ## 3. Users and roles
 Roles are those of events.md section 3 and event-types.md section 3 (repo fact).
 - Declarer ("admin" in round 0): the event creator (the counted participation row with role creator, events REQ-E081). No new role [R1 OQ-M2 (a)].
