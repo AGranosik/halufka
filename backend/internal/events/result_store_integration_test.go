@@ -54,7 +54,17 @@ func pointsMap(list []events.MemberPoints) map[int64]int {
 	return out
 }
 
-// readPoints returns the points list of roomID from the store.
+// appearancesMap returns the appearances of each listed user.
+func appearancesMap(list []events.MemberPoints) map[int64]int {
+	out := map[int64]int{}
+	for _, p := range list {
+		out[p.UserID] = p.Appearances
+	}
+	return out
+}
+
+// readPoints returns the points list of roomID from the store. It fails the test when a row has
+// points below 0 or above its appearances (AC-PS011).
 func readPoints(t *testing.T, s *events.PostgresStore, roomID int64) []events.MemberPoints {
 	t.Helper()
 	var out []events.MemberPoints
@@ -63,20 +73,38 @@ func readPoints(t *testing.T, s *events.PostgresStore, roomID int64) []events.Me
 		out, err = tx.Points(t.Context(), roomID)
 		return err
 	})
+	for _, p := range out {
+		if p.Points < 0 || p.Points > p.Appearances {
+			t.Fatalf("points row %+v of room %d has points outside 0 to its appearances (AC-PS011)", p, roomID)
+		}
+	}
 	return out
 }
 
 // requirePoints fails the test unless the points list of roomID is exactly want, in order: each
-// entry a user ID and its points.
-func requirePoints(t *testing.T, s *events.PostgresStore, roomID int64, want ...[2]int64) {
+// entry a user ID, its points and its appearances.
+func requirePoints(t *testing.T, s *events.PostgresStore, roomID int64, want ...[3]int64) {
 	t.Helper()
 	got := readPoints(t, s, roomID)
-	var pairs [][2]int64
+	var rows [][3]int64
 	for _, p := range got {
-		pairs = append(pairs, [2]int64{p.UserID, int64(p.Points)})
+		rows = append(rows, [3]int64{p.UserID, int64(p.Points), int64(p.Appearances)})
 	}
-	if !slices.Equal(pairs, want) {
-		t.Fatalf("points of room %d = %v, want %v ([user ID, points])", roomID, pairs, want)
+	if !slices.Equal(rows, want) {
+		t.Fatalf("points of room %d = %v, want %v ([user ID, points, appearances])", roomID, rows, want)
+	}
+}
+
+// requireCounts fails the test unless got has exactly the users of want, each with its count.
+func requireCounts(t *testing.T, what string, got, want map[int64]int) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("%s = %v, want %v", what, got, want)
+	}
+	for id, n := range want {
+		if c, ok := got[id]; !ok || c != n {
+			t.Fatalf("%s = %v, want %v", what, got, want)
+		}
 	}
 }
 
@@ -198,7 +226,7 @@ func TestPointsOnPostgres(t *testing.T) {
 		eveBrown := insertNamedUser(t, pool, 104, "eve", "Brown")
 		roomID := seedRoom(t, pool, "Names", zoe, eveBrown, emile, adam, eveAdams)
 
-		requirePoints(t, s, roomID, [2]int64{adam, 0}, [2]int64{emile, 0}, [2]int64{eveAdams, 0}, [2]int64{eveBrown, 0}, [2]int64{zoe, 0})
+		requirePoints(t, s, roomID, [3]int64{adam, 0, 0}, [3]int64{emile, 0, 0}, [3]int64{eveAdams, 0, 0}, [3]int64{eveBrown, 0, 0}, [3]int64{zoe, 0, 0})
 		got := readPoints(t, s, roomID)
 		if row := got[1]; row.Login != "named"+letters(102) || row.Name != "Émile" || row.Surname != "Zed" {
 			t.Fatalf("row = %+v, want the stored login, name and surname", row)
@@ -211,7 +239,8 @@ func TestPointsOnPostgres(t *testing.T) {
 		draw := storeDraw(t, s, match, u[0], []int64{u[0], u[1]}, []int64{u[2], u[3]})
 		storeResult(t, s, match, draw, u[0], events.TeamA)
 
-		got := pointsMap(readPoints(t, s, roomID))
+		list := readPoints(t, s, roomID)
+		got := pointsMap(list)
 		want := map[int64]int{u[0]: 1, u[1]: 1, u[2]: 0, u[3]: 0, u[4]: 0}
 		if len(got) != len(want) {
 			t.Fatalf("points = %v, want %v", got, want)
@@ -221,6 +250,8 @@ func TestPointsOnPostgres(t *testing.T) {
 				t.Fatalf("points = %v, want %v", got, want)
 			}
 		}
+		// Both teams of the draw have 1 appearance; the participant in no team has 0 (REQ-PS013).
+		requireCounts(t, "appearances", appearancesMap(list), map[int64]int{u[0]: 1, u[1]: 1, u[2]: 1, u[3]: 1, u[4]: 0})
 	})
 
 	t.Run("only the latest row counts: a change moves the point, and a clear removes it (AC-M009, REQ-M030, REQ-M044)", func(t *testing.T) {
@@ -231,14 +262,19 @@ func TestPointsOnPostgres(t *testing.T) {
 		if got := pointsMap(readPoints(t, s, roomID)); got[u[0]] != 1 || got[u[1]] != 0 {
 			t.Fatalf("points after A = %v, want the creator with 1", got)
 		}
+		requireCounts(t, "appearances after A", appearancesMap(readPoints(t, s, roomID)), map[int64]int{u[0]: 1, u[1]: 1})
 		storeResult(t, s, match, draw, u[0], events.TeamB)
 		if got := pointsMap(readPoints(t, s, roomID)); got[u[0]] != 0 || got[u[1]] != 1 {
 			t.Fatalf("points after B = %v, want the member with 1", got)
 		}
+		// A change keeps the appearances (AC-PS002).
+		requireCounts(t, "appearances after B", appearancesMap(readPoints(t, s, roomID)), map[int64]int{u[0]: 1, u[1]: 1})
 		storeResult(t, s, match, draw, u[0], "")
 		if got := pointsMap(readPoints(t, s, roomID)); got[u[0]] != 0 || got[u[1]] != 0 {
 			t.Fatalf("points after the clear = %v, want 0 for both", got)
 		}
+		// A clear removes them (AC-PS002, REQ-PS011).
+		requireCounts(t, "appearances after the clear", appearancesMap(readPoints(t, s, roomID)), map[int64]int{u[0]: 0, u[1]: 0})
 	})
 
 	t.Run("the teams of an earlier draw get nothing; the result's draw counts", func(t *testing.T) {
@@ -248,7 +284,7 @@ func TestPointsOnPostgres(t *testing.T) {
 		latest := storeDraw(t, s, match, u[0], []int64{u[1]}, []int64{u[0]})
 		storeResult(t, s, match, latest, u[0], events.TeamA)
 
-		requirePoints(t, s, roomID, [2]int64{u[1], 1}, [2]int64{u[0], 0})
+		requirePoints(t, s, roomID, [3]int64{u[1], 1, 1}, [3]int64{u[0], 0, 1})
 	})
 
 	t.Run("a deleted match does not count, and its rows are kept (AC-M012, REQ-M043)", func(t *testing.T) {
@@ -263,6 +299,8 @@ func TestPointsOnPostgres(t *testing.T) {
 		if got := pointsMap(readPoints(t, s, roomID)); got[u[0]] != 0 || len(got) != 2 {
 			t.Fatalf("points after the delete = %v, want both members with 0", got)
 		}
+		// A deleted match gives no appearance (AC-PS002, REQ-PS011).
+		requireCounts(t, "appearances after the delete", appearancesMap(readPoints(t, s, roomID)), map[int64]int{u[0]: 0, u[1]: 0})
 		if rows := resultsOn(t, pool, match); len(rows) != 1 {
 			t.Fatalf("result rows after the delete = %d, want the row kept", len(rows))
 		}
@@ -286,6 +324,9 @@ func TestPointsOnPostgres(t *testing.T) {
 		if got := pointsMap(readPoints(t, s, roomS)); got[u[1]] != 1 || got[u[0]] != 0 {
 			t.Fatalf("points of room S = %v, want the member with 1", got)
 		}
+		// Appearances add up per room too (AC-PS004, REQ-PS014).
+		requireCounts(t, "appearances of room R", appearancesMap(readPoints(t, s, roomR)), map[int64]int{u[0]: 2, u[1]: 2})
+		requireCounts(t, "appearances of room S", appearancesMap(readPoints(t, s, roomS)), map[int64]int{u[0]: 1, u[1]: 1})
 	})
 
 	t.Run("a player who left the event keeps the point (REQ-M040)", func(t *testing.T) {
@@ -297,7 +338,7 @@ func TestPointsOnPostgres(t *testing.T) {
 			t.Fatalf("Leave: %v", err)
 		}
 
-		requirePoints(t, s, roomID, [2]int64{u[1], 1}, [2]int64{u[0], 0})
+		requirePoints(t, s, roomID, [3]int64{u[1], 1, 1}, [3]int64{u[0], 0, 1})
 	})
 
 	t.Run("a soft-deleted account is not listed, and the others keep their points (AC-M014, REQ-M051)", func(t *testing.T) {
@@ -307,7 +348,7 @@ func TestPointsOnPostgres(t *testing.T) {
 		storeResult(t, s, match, draw, u[0], events.TeamA)
 		softDeleteUser(t, pool, u[1])
 
-		requirePoints(t, s, roomID, [2]int64{u[2], 1}, [2]int64{u[0], 0})
+		requirePoints(t, s, roomID, [3]int64{u[2], 1, 1}, [3]int64{u[0], 0, 1})
 	})
 
 	t.Run("a former member is not listed; after a rejoin the member is listed with the points (AC-M010, REQ-M051)", func(t *testing.T) {
@@ -317,9 +358,10 @@ func TestPointsOnPostgres(t *testing.T) {
 		storeResult(t, s, match, draw, u[0], events.TeamA)
 		endMembership(t, pool, roomID, u[1], dbNow)
 
-		requirePoints(t, s, roomID, [2]int64{u[0], 0}, [2]int64{u[2], 0})
+		requirePoints(t, s, roomID, [3]int64{u[0], 0, 0}, [3]int64{u[2], 0, 1})
 		insertMembership(t, pool, roomID, u[1], dbNow.Add(time.Minute), nil)
-		requirePoints(t, s, roomID, [2]int64{u[1], 1}, [2]int64{u[0], 0}, [2]int64{u[2], 0})
+		// After the rejoin, the appearance is listed again (AC-PS003, REQ-PS012).
+		requirePoints(t, s, roomID, [3]int64{u[1], 1, 1}, [3]int64{u[0], 0, 0}, [3]int64{u[2], 0, 1})
 	})
 
 	t.Run("a result row on an event with no type does not count", func(t *testing.T) {
@@ -331,7 +373,77 @@ func TestPointsOnPostgres(t *testing.T) {
 		draw := storeDraw(t, s, plain, creator, []int64{anna}, []int64{creator})
 		storeResult(t, s, plain, draw, creator, events.TeamA)
 
-		requirePoints(t, s, roomID, [2]int64{creator, 0}, [2]int64{anna, 0})
+		requirePoints(t, s, roomID, [3]int64{creator, 0, 0}, [3]int64{anna, 0, 0})
+	})
+
+	t.Run("the players of both teams of the result's draw have 1 appearance; the creator and a participant in no team, and a match with a draw and no result, give none (AC-PS001, REQ-PS010, REQ-PS011, REQ-PS013)", func(t *testing.T) {
+		t.Parallel()
+		roomID, e1, u := room(t, 6000, 5)
+		d1 := storeDraw(t, s, e1, u[0], []int64{u[1], u[2]}, []int64{u[3], u[4]})
+		storeResult(t, s, e1, d1, u[0], events.TeamA)
+		e2 := createMatch(t, svc, u[0], roomID, 6, 4)
+		joinAll(t, svc, roomID, e2.ID, u[1], u[2], u[3], u[4])
+		storeDraw(t, s, e2.ID, u[0], []int64{u[1], u[3]}, []int64{u[2], u[4]})
+
+		requirePoints(t, s, roomID,
+			[3]int64{u[1], 1, 1}, [3]int64{u[2], 1, 1},
+			[3]int64{u[0], 0, 0}, [3]int64{u[3], 0, 1}, [3]int64{u[4], 0, 1}, [3]int64{u[5], 0, 0})
+	})
+
+	t.Run("a player only in an earlier draw of the match gets no appearance; the result's draw counts (REQ-PS010)", func(t *testing.T) {
+		t.Parallel()
+		roomID, match, u := room(t, 6100, 2)
+		storeDraw(t, s, match, u[0], []int64{u[0], u[2]}, []int64{u[1]})
+		latest := storeDraw(t, s, match, u[0], []int64{u[1]}, []int64{u[0]})
+		storeResult(t, s, match, latest, u[0], events.TeamA)
+
+		requirePoints(t, s, roomID, [3]int64{u[1], 1, 1}, [3]int64{u[0], 0, 1}, [3]int64{u[2], 0, 0})
+	})
+
+	t.Run("a match with result rows A, a clear and B gives each player 1 appearance, not one per row (REQ-PS010)", func(t *testing.T) {
+		t.Parallel()
+		roomID, match, u := room(t, 6200, 2)
+		draw := storeDraw(t, s, match, u[0], []int64{u[0]}, []int64{u[1]})
+		for _, team := range []events.Team{events.TeamA, "", events.TeamB} {
+			storeResult(t, s, match, draw, u[0], team)
+		}
+
+		requirePoints(t, s, roomID, [3]int64{u[1], 1, 1}, [3]int64{u[0], 0, 1}, [3]int64{u[2], 0, 0})
+		storeResult(t, s, match, draw, u[0], events.TeamA)
+		requirePoints(t, s, roomID, [3]int64{u[0], 1, 1}, [3]int64{u[1], 0, 1}, [3]int64{u[2], 0, 0})
+		if n := len(resultsOn(t, pool, match)); n != 4 {
+			t.Fatalf("result rows = %d, want 4", n)
+		}
+	})
+
+	t.Run("a player who left the match or was removed from it after the draw keeps the appearance (AC-PS003, REQ-PS012)", func(t *testing.T) {
+		t.Parallel()
+		roomID, match, u := room(t, 6300, 2)
+		draw := storeDraw(t, s, match, u[0], []int64{u[1]}, []int64{u[0], u[2]})
+		storeResult(t, s, match, draw, u[0], events.TeamB)
+		if err := svc.Leave(t.Context(), u[1], roomID, match); err != nil {
+			t.Fatalf("Leave: %v", err)
+		}
+		if err := svc.Remove(t.Context(), u[0], roomID, match, u[2]); err != nil {
+			t.Fatalf("Remove: %v", err)
+		}
+
+		requirePoints(t, s, roomID, [3]int64{u[0], 1, 1}, [3]int64{u[2], 1, 1}, [3]int64{u[1], 0, 1})
+	})
+
+	t.Run("appearances add up over the matches of the room and do not change the order: points, then name, surname and user ID (REQ-PS014, REQ-PS032)", func(t *testing.T) {
+		t.Parallel()
+		roomID, m1, u := room(t, 6400, 4)
+		storeResult(t, s, m1, storeDraw(t, s, m1, u[0], []int64{u[1], u[2]}, []int64{u[0], u[4]}), u[0], events.TeamA)
+		m2 := createMatch(t, svc, u[0], roomID, 6, 4)
+		joinAll(t, svc, roomID, m2.ID, u[1], u[3])
+		storeResult(t, s, m2.ID, storeDraw(t, s, m2.ID, u[0], []int64{u[3]}, []int64{u[1], u[0]}), u[0], events.TeamA)
+
+		// u[1] (1 of 2) is before u[2] and u[3] (1 of 1) by name: neither appearances nor the ratio
+		// decide the order.
+		requirePoints(t, s, roomID,
+			[3]int64{u[1], 1, 2}, [3]int64{u[2], 1, 1}, [3]int64{u[3], 1, 1},
+			[3]int64{u[0], 0, 2}, [3]int64{u[4], 0, 1})
 	})
 
 	t.Run("a deleted room lists nobody", func(t *testing.T) {

@@ -388,6 +388,100 @@ func TestResultRacesOnPostgres(t *testing.T) {
 	})
 }
 
+// pointsViewProblem returns what is wrong with a PT1 answer of a result race, or "" when the answer
+// is one view of the database: the two members, each with points from 0 to its appearances
+// (AC-PS011), and either no result (0 points and 0 appearances for both) or one result of the draw
+// of both (1 appearance each, 1 point in all).
+func pointsViewProblem(list []events.MemberPoints) string {
+	if len(list) != 2 {
+		return fmt.Sprintf("points list %+v, want the two members", list)
+	}
+	points := 0
+	for _, row := range list {
+		if row.Points < 0 || row.Points > row.Appearances {
+			return fmt.Sprintf("points row %+v has points outside 0 to its appearances (AC-PS011)", row)
+		}
+		points += row.Points
+	}
+	a0, a1 := list[0].Appearances, list[1].Appearances
+	if (a0 == 0 && a1 == 0 && points == 0) || (a0 == 1 && a1 == 1 && points == 1) {
+		return ""
+	}
+	return fmt.Sprintf("points list %+v is not one view: want 0 and 0 for both, or 1 appearance each and 1 point in all (REQ-PS015)", list)
+}
+
+// TestPointsWhileResultsChangeOnPostgres covers REQ-PS015 and AC-PS011 on the real tables: a reader
+// reads PT1 again and again while a writer declares team A, clears and declares team B, 100 times.
+// Points and appearances come from one statement, so every answer sees one result or none, and no
+// row has more points than appearances. The writer stops the reader through the context when it is
+// done, or either one stops both at the first problem; the test waits for both.
+func TestPointsWhileResultsChangeOnPostgres(t *testing.T) {
+	t.Parallel()
+	const rounds = 100
+	teams := []*string{strPtr("A"), nil, strPtr("B")}
+	r := newResultRace(t, 5900)
+	svc := r.service(func() time.Time { return afterStart }, nil)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	var (
+		mu       sync.Mutex
+		problems []string
+		reads    int
+	)
+	report := func(format string, args ...any) {
+		mu.Lock()
+		defer mu.Unlock()
+		problems = append(problems, fmt.Sprintf(format, args...))
+		cancel()
+	}
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		defer cancel()
+		for i := range rounds {
+			for _, team := range teams {
+				if ctx.Err() != nil {
+					return
+				}
+				if _, err := r.declare(t.Context(), svc, team); err != nil {
+					report("round %d, team %q: SetResult: %v", i, teamText(team), err)
+					return
+				}
+			}
+		}
+	})
+	// The reader reads at least once, and then until the context is cancelled. Its reads run on the
+	// test's context, so that a cancel never fails a read.
+	wg.Go(func() {
+		for {
+			list, err := svc.Points(t.Context(), r.member, r.room)
+			if err != nil {
+				report("Points: %v", err)
+				return
+			}
+			if msg := pointsViewProblem(list); msg != "" {
+				report("read %d: %s", reads+1, msg)
+				return
+			}
+			reads++
+			select {
+			case <-ctx.Done():
+				return
+			default:
+			}
+		}
+	})
+	wg.Wait()
+
+	if len(problems) != 0 {
+		t.Fatalf("after %d good reads: %v", reads, problems)
+	}
+	if n := len(resultsOn(t, r.pool, r.match)); n != rounds*len(teams) {
+		t.Fatalf("result rows = %d, want %d: every request changed the result", n, rounds*len(teams))
+	}
+	t.Logf("%d reads of PT1 while %d results were stored", reads, rounds*len(teams))
+}
+
 // teamText is the team of a stored row, and "" for a clear.
 func teamText(team *string) string {
 	if team == nil {

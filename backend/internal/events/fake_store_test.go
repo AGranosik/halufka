@@ -752,14 +752,16 @@ func (t fakeTx) InsertResult(_ context.Context, in events.NewResult) (int64, err
 }
 
 // Points counts, for each user, the football matches of roomID that are not deleted and whose
-// latest result row names a team of its draw with the user in it, and lists every active member of
-// the room with that count (REQ-M040 to REQ-M044, REQ-M051). The order is points, highest first,
-// then name, surname and user ID; the fake compares names by bytes, not by the collation.
+// latest result row names a team of its draw with the user in it (the points), and those whose
+// latest result row names a team and whose draw has the user in either team (the appearances). It
+// lists every active member of the room with both counts (REQ-M040 to REQ-M044, REQ-M051,
+// REQ-PS010 to REQ-PS014). The order is points, highest first, then name, surname and user ID; the
+// fake compares names by bytes, not by the collation.
 func (t fakeTx) Points(ctx context.Context, roomID int64) ([]events.MemberPoints, error) {
 	if err := t.fault("Points"); err != nil {
 		return nil, err
 	}
-	won := map[int64]int{}
+	won, played := map[int64]int{}, map[int64]int{}
 	for _, e := range t.d().events {
 		if e.roomID != roomID || e.deleted || e.eventType != events.TypeFootballMatch {
 			continue
@@ -769,7 +771,11 @@ func (t fakeTx) Points(ctx context.Context, roomID int64) ([]events.MemberPoints
 			continue
 		}
 		for _, m := range t.d().drawMembers {
-			if m.drawID == r.DrawID && m.team == string(r.WinningTeam) {
+			if m.drawID != r.DrawID {
+				continue
+			}
+			played[m.userID]++
+			if m.team == string(r.WinningTeam) {
 				won[m.userID]++
 			}
 		}
@@ -783,7 +789,10 @@ func (t fakeTx) Points(ctx context.Context, roomID int64) ([]events.MemberPoints
 		if key.roomID != roomID || !u.active {
 			continue
 		}
-		out = append(out, events.MemberPoints{UserID: key.userID, Login: u.login, Name: u.name, Surname: u.surname, Points: won[key.userID]})
+		out = append(out, events.MemberPoints{
+			UserID: key.userID, Login: u.login, Name: u.name, Surname: u.surname,
+			Points: won[key.userID], Appearances: played[key.userID],
+		})
 	}
 	slices.SortFunc(out, func(a, b events.MemberPoints) int {
 		return cmp.Or(cmp.Compare(b.Points, a.Points), cmp.Compare(a.Name, b.Name), cmp.Compare(a.Surname, b.Surname), cmp.Compare(a.UserID, b.UserID))

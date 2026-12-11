@@ -4,6 +4,7 @@ package events_test
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"sync/atomic"
 	"testing"
@@ -29,12 +30,18 @@ func (c *testClock) set(at time.Time) { c.ns.Store(at.UnixNano()) }
 func (c *testClock) now() time.Time { return time.Unix(0, c.ns.Load()).UTC() }
 
 // requireMemberPoints fails the test unless the points list of roomID that reader gets through svc
-// lists exactly the users of want, each with its points.
+// lists exactly the users of want, each with its points, and no row has points below 0 or above its
+// appearances (AC-PS011).
 func requireMemberPoints(t *testing.T, svc *events.Service, reader, roomID int64, want map[int64]int) {
 	t.Helper()
 	list, err := svc.Points(t.Context(), reader, roomID)
 	if err != nil {
 		t.Fatalf("Points of room %d for %d: %v", roomID, reader, err)
+	}
+	for _, row := range list {
+		if row.Points < 0 || row.Points > row.Appearances {
+			t.Fatalf("points row %+v of room %d has points outside 0 to its appearances (AC-PS011)", row, roomID)
+		}
 	}
 	got := pointsMap(list)
 	if len(got) != len(want) {
@@ -47,7 +54,19 @@ func requireMemberPoints(t *testing.T, svc *events.Service, reader, roomID int64
 	}
 }
 
+// requireMemberAppearances fails the test unless the points list of roomID that reader gets through
+// svc lists exactly the users of want, each with its appearances (REQ-PS010, REQ-PS050).
+func requireMemberAppearances(t *testing.T, svc *events.Service, reader, roomID int64, want map[int64]int) {
+	t.Helper()
+	list, err := svc.Points(t.Context(), reader, roomID)
+	if err != nil {
+		t.Fatalf("Points of room %d for %d: %v", roomID, reader, err)
+	}
+	requireCounts(t, fmt.Sprintf("appearances of room %d", roomID), appearancesMap(list), want)
+}
+
 // teamPoints returns the points map that gives each user of winners 1 and each user of others 0.
+// With the players of a draw as winners, it is also the appearances map of one match.
 func teamPoints(winners, others []int64) map[int64]int {
 	out := map[int64]int{}
 	for _, u := range winners {
@@ -142,6 +161,9 @@ func TestMatchResultFlowOnPostgres(t *testing.T) {
 		requirePageResult(t, svc, u, room, match.ID, first)
 	}
 	requireMemberPoints(t, svc, viewer, room, teamPoints(teamA, append(slices.Clone(teamB), viewer)))
+	// AC-PS001: both teams of the draw have 1 appearance; the viewer, in no team, has 0.
+	players := slices.Concat(teamA, teamB)
+	requireMemberAppearances(t, svc, viewer, room, teamPoints(players, []int64{viewer}))
 
 	// AC-M021: the same team and draw again changes nothing.
 	clock.set(declaredAt.Add(time.Hour))
@@ -190,6 +212,8 @@ func TestMatchResultFlowOnPostgres(t *testing.T) {
 	}
 	requirePageResult(t, svc, p2, room, match.ID, changed)
 	requireMemberPoints(t, svc, creator, room, teamPoints(teamB, append(slices.Clone(teamA), viewer)))
+	// AC-PS002: a change keeps the appearances.
+	requireMemberAppearances(t, svc, creator, room, teamPoints(players, []int64{viewer}))
 
 	cleared, err := svc.SetResult(ctx, creator, room, match.ID, resultOf(d1.ID, nil))
 	if err != nil || cleared != nil {
@@ -197,6 +221,8 @@ func TestMatchResultFlowOnPostgres(t *testing.T) {
 	}
 	requirePageResult(t, svc, p2, room, match.ID, nil)
 	requireMemberPoints(t, svc, creator, room, teamPoints(nil, []int64{creator, p1, p2, p3, viewer}))
+	// AC-PS002: a clear removes them.
+	requireMemberAppearances(t, svc, creator, room, teamPoints(nil, []int64{creator, p1, p2, p3, viewer}))
 	rows = resultsOn(t, pool, match.ID)
 	if len(rows) != 3 || rows[2].team != nil || rows[2].drawID != d1.ID {
 		t.Fatalf("stored rows = %+v, want A, B and a clear of draw %d", rows, d1.ID)
@@ -222,12 +248,16 @@ func TestMatchResultFlowOnPostgres(t *testing.T) {
 	}
 	requirePageResult(t, svc, viewer, room, match.ID, final)
 	requireMemberPoints(t, svc, creator, room, teamPoints(memberIDs(d2.TeamA), slices.Concat(memberIDs(d2.TeamB), []int64{p2, p3, viewer})))
+	// Only the players of the new draw, which the result names, have an appearance (REQ-PS010).
+	requireMemberAppearances(t, svc, creator, room, teamPoints(slices.Concat(memberIDs(d2.TeamA), memberIDs(d2.TeamB)), []int64{p2, p3, viewer}))
 
 	// AC-M012: the deleted match no longer counts, and its rows are kept.
 	if err := svc.Delete(ctx, creator, room, match.ID); err != nil {
 		t.Fatalf("Delete: %v", err)
 	}
 	requireMemberPoints(t, svc, viewer, room, teamPoints(nil, []int64{creator, p1, p2, p3, viewer}))
+	// AC-PS002: the deleted match counts for no one.
+	requireMemberAppearances(t, svc, viewer, room, teamPoints(nil, []int64{creator, p1, p2, p3, viewer}))
 	rows = resultsOn(t, pool, match.ID)
 	if len(rows) != 4 {
 		t.Fatalf("result rows after the delete = %d, want the 4 rows kept", len(rows))
@@ -375,22 +405,30 @@ func TestPointsServiceOnPostgres(t *testing.T) {
 		if !slices.Equal(ids, []int64{x, z, y}) || !slices.Equal(points, []int{2, 2, 0}) {
 			t.Fatalf("points for %d = %v with %v, want X, Z, Y with 2, 2, 0 (AC-M014)", reader, ids, points)
 		}
+		// Y lost both matches: 2 appearances, and the order is still by points (REQ-PS032).
+		if got := appearancesOf(list); !slices.Equal(got, []int{2, 2, 2}) {
+			t.Fatalf("appearances for %d = %v, want 2, 2, 2 (AC-PS004)", reader, got)
+		}
 		if row := list[1]; row.Login != "named"+letters(4202) || row.Name != "xena" || row.Surname != "Brown" {
 			t.Fatalf("row = %+v, want Z's login, name and surname", row)
 		}
 	}
 	requireMemberPoints(t, svc, z, other, map[int64]int{z: 1, x: 0})
+	// AC-PS004: appearances add up per room.
+	requireMemberAppearances(t, svc, z, other, map[int64]int{z: 1, x: 1})
 	if _, err := svc.Points(ctx, outsider, room); !errors.Is(err, events.ErrNotFound) {
 		t.Fatalf("Points for a non-member error = %v, want ErrNotFound", err)
 	}
 
 	endMembership(t, pool, room, y, matchStart.Add(time.Hour))
 	requireMemberPoints(t, svc, z, room, map[int64]int{x: 2, z: 2})
+	requireMemberAppearances(t, svc, z, room, map[int64]int{x: 2, z: 2})
 	if _, err := svc.Points(ctx, y, room); !errors.Is(err, events.ErrNotFound) {
 		t.Fatalf("Points for a former member error = %v, want ErrNotFound", err)
 	}
 	softDeleteUser(t, pool, x)
 	requireMemberPoints(t, svc, z, room, map[int64]int{z: 2})
+	requireMemberAppearances(t, svc, z, room, map[int64]int{z: 2})
 
 	if _, err := pool.Exec(ctx, `UPDATE rooms SET deleted_at = now() WHERE id = $1`, other); err != nil {
 		t.Fatalf("delete room: %v", err)

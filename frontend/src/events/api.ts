@@ -3,7 +3,7 @@ import { isBoolean, isRecord, isString } from '../api/guards';
 
 /**
  * Typed calls for the events endpoints EV1 to EV10 and the points of a room, PT1 (docs/spec/events.md,
- * docs/spec/event-types.md and docs/spec/match-results.md, section 7.2). Errors come back as the
+ * docs/spec/event-types.md, docs/spec/match-results.md and docs/spec/points-stats.md, section 7.2). Errors come back as the
  * shared `ApiResult`; the callers map `error.code` with `failureOf` (failures.ts). The time field is `startsAt` in every request and response (section
  * 7.2), in RFC 3339 UTC with 'Z' at minute precision (section 7.4).
  */
@@ -72,8 +72,20 @@ export type MatchResult = { id: number; drawId: number; winningTeam: TeamName; d
  */
 export type ResultRequest = { drawId: number; winningTeam: TeamName | null };
 
-/** A row of the points list of a room (PT1, REQ-M052): an active member and their points, 0 or more. */
-export type PointsRow = { userId: number; login: string; name: string; surname: string; points: number };
+/**
+ * A row of the points list of a room (PT1, REQ-M052): an active member, their points (the wins,
+ * points-stats REQ-PS020) and their appearances (REQ-PS010, REQ-PS050), counts of 0 or more. Every
+ * match that gives a point also gives an appearance, so points are never above appearances (points-stats
+ * section 4.3); the decoder refuses a row that breaks this.
+ */
+export type PointsRow = {
+  userId: number;
+  login: string;
+  name: string;
+  surname: string;
+  points: number;
+  appearances: number;
+};
 
 /**
  * The event page (EV3). `isCreator`, `isParticipant` and `viewerRemoved` describe the caller.
@@ -278,13 +290,17 @@ function decodeResultAnswer(value: unknown): MatchResult | null | undefined {
   return isRecord(value) ? decodeCurrentResult(value.result) : undefined;
 }
 
+/**
+ * Both counts must be there (points-stats REQ-PS050). A row with more points than appearances is
+ * refused, so the section shows its error instead of a win ratio above 100% (points-stats section 4.3,
+ * AC-PS011).
+ */
 function decodePointsRow(value: unknown): PointsRow | undefined {
   if (!isRecord(value)) return undefined;
-  const { userId, login, name, surname, points } = value;
-  if (!isId(userId) || !isString(login) || !isString(name) || !isString(surname) || !isCount(points)) {
-    return undefined;
-  }
-  return { userId, login, name, surname, points };
+  const { userId, login, name, surname, points, appearances } = value;
+  if (!isId(userId) || !isString(login) || !isString(name) || !isString(surname)) return undefined;
+  if (!isCount(points) || !isCount(appearances) || points > appearances) return undefined;
+  return { userId, login, name, surname, points, appearances };
 }
 
 /** The PT1 answer: { points: [...] }, kept in the server's order (REQ-M052). */

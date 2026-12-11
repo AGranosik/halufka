@@ -227,10 +227,13 @@ describe('journeys of the match results feature', () => {
     const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent);
     expect(titles.slice(0, 2)).toEqual(['Events', 'Points']);
     expect(rows.map((row) => row.textContent)).toEqual([
-      'Peter Hall peter.h 3 points',
-      'Anna Kovacs You anna.k 1 point',
-      'Ben Carter ben.carter 0 points',
+      'Peter Hall peter.h Points 3 Appearances 3 Win ratio 100%',
+      'Anna Kovacs You anna.k Points 1 Appearances 1 Win ratio 100%',
+      'Ben Carter ben.carter Points 0 Appearances 0 Win ratio –No appearances',
     ]);
+    const head = screen.getByRole('region', { name: 'Points' }).querySelector('.points-head');
+    expect(head).toHaveAttribute('aria-hidden', 'true');
+    expect(Array.from(head?.children ?? [], (label) => label.textContent)).toEqual(['', 'Points', 'Appearances', 'Win ratio']);
     const link = await screen.findByRole('link', { name: MATCH_NAME });
     expect(link.closest('li')).toHaveTextContent('Football match');
     expect(link.closest('li')).not.toHaveTextContent(/Winner|Team A|point/);

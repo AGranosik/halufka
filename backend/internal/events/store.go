@@ -125,8 +125,11 @@ type Tx interface {
 	InsertResult(ctx context.Context, in NewResult) (int64, error)
 	// Points returns the points list of roomID (REQ-M042, REQ-M051, REQ-M052): every active member
 	// of the room, with the number of football matches of the room that are not deleted and whose
-	// current result names a winning team of which the member is a player (REQ-M040). The order is
-	// points, highest first, then name and surname (the column collation), then user ID.
+	// current result names a winning team of which the member is a player (REQ-M040), and the
+	// number of those matches whose result's draw has the member in team A or team B, the
+	// appearances (REQ-PS010 to REQ-PS014). Both counts are read in one statement, so that they see
+	// the same results (REQ-PS015). The order is points, highest first, then name and surname (the
+	// column collation), then user ID; appearances do not change it (REQ-PS032).
 	Points(ctx context.Context, roomID int64) ([]MemberPoints, error)
 }
 
@@ -234,12 +237,14 @@ type NewResult struct {
 	DeclaredAt  time.Time
 }
 
-// MemberPoints is one row of the points list of a room (REQ-M051, REQ-M052): an active member and
-// their points, 0 or more.
+// MemberPoints is one row of the points list of a room (REQ-M051, REQ-M052, REQ-PS050): an active
+// member, their points, 0 or more, and their appearances, 0 or more (REQ-PS010). Both counts come
+// from one view of the database, so Points is never above Appearances (REQ-PS015, AC-PS011).
 type MemberPoints struct {
-	UserID  int64
-	Login   string
-	Name    string
-	Surname string
-	Points  int
+	UserID      int64
+	Login       string
+	Name        string
+	Surname     string
+	Points      int
+	Appearances int
 }

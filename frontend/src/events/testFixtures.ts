@@ -94,10 +94,17 @@ export function resultOf(winningTeam: TeamName, drawId = 12, id = 40): MatchResu
   return { id, drawId, winningTeam, declaredAt: DECLARED_AT };
 }
 
-/** A row of the room's points list (PT1) for a person (REQ-M052). */
-export function pointsRow(person: Pick<EventParticipant, 'userId' | 'login' | 'name' | 'surname'>, points: number): PointsRow {
+/**
+ * A row of the room's points list (PT1) for a person (REQ-M052). Appearances default to the points
+ * (every match won): never below them, as the decoder requires (points-stats section 4.3).
+ */
+export function pointsRow(
+  person: Pick<EventParticipant, 'userId' | 'login' | 'name' | 'surname'>,
+  points: number,
+  appearances = points,
+): PointsRow {
   const { userId, login, name, surname } = person;
-  return { userId, login, name, surname, points };
+  return { userId, login, name, surname, points, appearances };
 }
 
 /**

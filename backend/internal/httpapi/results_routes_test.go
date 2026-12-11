@@ -268,8 +268,8 @@ func TestPointsRoute(t *testing.T) {
 	t.Parallel()
 	const points = "/api/v1/rooms/5/points"
 	list := []events.MemberPoints{
-		{UserID: 9, Login: "bob_01", Name: "Bob", Surname: "Lee", Points: 3},
-		{UserID: 2, Login: loginUser, Name: "Anna", Surname: "Kovacs", Points: 0},
+		{UserID: 9, Login: "bob_01", Name: "Bob", Surname: "Lee", Points: 3, Appearances: 5},
+		{UserID: 2, Login: loginUser, Name: "Anna", Surname: "Kovacs", Points: 0, Appearances: 0},
 	}
 	tests := []struct {
 		name   string
@@ -282,10 +282,10 @@ func TestPointsRoute(t *testing.T) {
 		want   string
 		calls  []string
 	}{
-		{name: "the list answers 200 in the order of the service, with login, name, surname and points (AC-M014)", target: points,
+		{name: "the list answers 200 in the order of the service, with login, name, surname, points and appearances, 0 included, and no win ratio (AC-M014, REQ-PS050, AC-PS007)", target: points,
 			list: list, status: http.StatusOK,
-			want: `{"points":[{"userId":9,"login":"bob_01","name":"Bob","surname":"Lee","points":3},` +
-				`{"userId":2,"login":"alice_01","name":"Anna","surname":"Kovacs","points":0}]}`,
+			want: `{"points":[{"userId":9,"login":"bob_01","name":"Bob","surname":"Lee","points":3,"appearances":5},` +
+				`{"userId":2,"login":"alice_01","name":"Anna","surname":"Kovacs","points":0,"appearances":0}]}`,
 			calls: []string{"points user=2 room=5"}},
 		{name: "an empty list is an empty array", target: points, status: http.StatusOK, want: `{"points":[]}`},
 		{name: "a read from another origin is served: PT1 has no Origin check (REQ-E044)", target: points, origin: "https://evil.test",

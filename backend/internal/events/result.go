@@ -192,7 +192,8 @@ func resultAndDraw(ctx context.Context, tx Tx, eventID int64) (*Result, *Draw, e
 }
 
 // Points returns the points list of the room to an active member (PT1, REQ-M050 to REQ-M052,
-// REQ-M076): every active member with their points, computed when read (REQ-M044).
+// REQ-M076, REQ-PS050): every active member with their points and appearances, computed when read
+// (REQ-M044, REQ-PS015).
 func (s *Service) Points(ctx context.Context, userID, roomID int64) ([]MemberPoints, error) {
 	var out []MemberPoints
 	err := s.store.InTx(ctx, func(tx Tx) error {

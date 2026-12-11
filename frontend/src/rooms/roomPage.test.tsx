@@ -161,7 +161,10 @@ describe('room page: the Points section (match-results REQ-M064, DM-9, UM1 (a), 
 
     const rows = await pointsRows();
     expect(sectionTitles()).toEqual(['Events', 'Points', 'Members', 'Membership']);
-    expect(rows.map((row) => row.textContent)).toEqual(['Peter Hall peter.h 1 point', 'Anna Kovacs You anna.k 0 points']);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Peter Hall peter.h Points 1 Appearances 1 Win ratio 100%',
+      'Anna Kovacs You anna.k Points 0 Appearances 0 Win ratio –No appearances',
+    ]);
   });
 
   it('sits directly below Events on the page of the room creator: Events, Points, Invitation link, Members, Room settings', async () => {
@@ -169,7 +172,10 @@ describe('room page: the Points section (match-results REQ-M064, DM-9, UM1 (a), 
 
     const rows = await pointsRows();
     expect(sectionTitles()).toEqual(['Events', 'Points', 'Invitation link', 'Members', 'Room settings']);
-    expect(rows.map((row) => row.textContent)).toEqual(['Lena Brandt lena.b 2 points', 'Anna Kovacs You anna.k 1 point']);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Lena Brandt lena.b Points 2 Appearances 2 Win ratio 100%',
+      'Anna Kovacs You anna.k Points 1 Appearances 1 Win ratio 100%',
+    ]);
   });
 
   it('reads the points again after the creator removes a member, so Points drops the member (REQ-M051, handoff 10.7)', async () => {
@@ -189,7 +195,9 @@ describe('room page: the Points section (match-results REQ-M064, DM-9, UM1 (a), 
     await user.click(within(dialog).getByRole('button', { name: 'Remove member' }));
 
     await screen.findByText('Lena Brandt was removed from the room.');
-    await waitFor(async () => expect((await pointsRows()).map((row) => row.textContent)).toEqual(['Anna Kovacs You anna.k 1 point']));
+    await waitFor(async () =>
+      expect((await pointsRows()).map((row) => row.textContent)).toEqual(['Anna Kovacs You anna.k Points 1 Appearances 1 Win ratio 100%']),
+    );
     expect(api.count(pointsRoute(3))).toBe(2);
   });
 
@@ -216,5 +224,62 @@ describe('room page: the Points section (match-results REQ-M064, DM-9, UM1 (a), 
     expect(await screen.findByRole('heading', { level: 1, name: NOT_AVAILABLE })).toBeInTheDocument();
     expect(api.count(roomRoute(3))).toBe(2);
     expect(screen.queryByRole('region', { name: 'Points' })).not.toBeInTheDocument();
+  });
+});
+
+/** What a screen reader gets from an element: its text without the parts hidden with aria-hidden. */
+function spokenText(element: Element): string {
+  const clone = element.cloneNode(true) as Element;
+  clone.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+  return clone.textContent ?? '';
+}
+
+/** The heading row of the Points section: hidden from screen readers, so it is found by its class. */
+const pointsHead = (points: HTMLElement) => points.querySelector('.points-head');
+
+describe('room page: the Points columns Appearances and Win ratio (points-stats AC-PS009, REQ-PS030 to REQ-PS035)', () => {
+  it('shows the heading row over the rows, and each row with its points, appearances and win ratio, read with their column names', async () => {
+    stubApi({
+      [ME]: userReply(USER),
+      [roomRoute(12)]: roomReply(ROOM_MEMBER),
+      [pointsRoute(12)]: reply(200, { points: [pointsRow(PETER, 23, 40), pointsRow(ANNA, 0, 0)] }),
+    });
+    renderApp('/rooms/12');
+
+    const rows = await pointsRows();
+    const head = pointsHead(screen.getByRole('region', { name: 'Points' }));
+    expect(sectionTitles()).toEqual(['Events', 'Points', 'Members', 'Membership']);
+    expect(head).toHaveAttribute('aria-hidden', 'true');
+    expect(Array.from(head?.children ?? [], (cell) => cell.textContent)).toEqual(['', 'Points', 'Appearances', 'Win ratio']);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Peter Hall peter.h Points 23 Appearances 40 Win ratio 58%',
+      'Anna Kovacs You anna.k Points 0 Appearances 0 Win ratio –No appearances',
+    ]);
+    expect(rows.map(spokenText)).toEqual([
+      'Peter Hall peter.h Points 23 Appearances 40 Win ratio 58%',
+      'Anna Kovacs You anna.k Points 0 Appearances 0 Win ratio No appearances',
+    ]);
+  });
+
+  it('shows no heading row while the points load nor after they failed, and shows it with the rows after Try again (REQ-PS033)', async () => {
+    const held = heldReply(serverError);
+    stubApi({ [ME]: userReply(USER), [roomRoute(12)]: roomReply(ROOM_MEMBER), [pointsRoute(12)]: [held.handler, HIKING_POINTS] });
+    renderApp('/rooms/12');
+    const user = userEvent.setup();
+
+    const points = await screen.findByRole('region', { name: 'Points' });
+    expect(await within(points).findByRole('status')).toHaveTextContent('Loading points...');
+    expect(pointsHead(points)).not.toBeInTheDocument();
+    expect(within(points).queryByText('Appearances')).not.toBeInTheDocument();
+    held.release();
+
+    const alert = await within(points).findByRole('alert');
+    expect(alert).toHaveTextContent('The points could not be loaded.');
+    expect(pointsHead(points)).not.toBeInTheDocument();
+    expect(within(points).queryByText('Appearances')).not.toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await pointsRows()).toHaveLength(2);
+    expect(pointsHead(points)).toHaveAttribute('aria-hidden', 'true');
   });
 });

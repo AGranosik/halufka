@@ -458,13 +458,20 @@ type resultBody struct {
 	DeclaredAt  string `json:"declaredAt"`
 }
 
-// pointsRowBody is one row of the PT1 list.
+// pointsRowBody is one row of the PT1 list. Appearances is a pointer so that a row without the
+// field is told apart from a row with 0 (AC-PS010).
 type pointsRowBody struct {
-	UserID  int64  `json:"userId"`
-	Login   string `json:"login"`
-	Name    string `json:"name"`
-	Surname string `json:"surname"`
-	Points  int    `json:"points"`
+	UserID      int64  `json:"userId"`
+	Login       string `json:"login"`
+	Name        string `json:"name"`
+	Surname     string `json:"surname"`
+	Points      int    `json:"points"`
+	Appearances *int   `json:"appearances"`
+}
+
+// pointsAndAppearances is the points and the appearances that requireRoomPoints wants for a user.
+type pointsAndAppearances struct {
+	points, appearances int
 }
 
 // resultFlow is the state of the match result cases: the football match M of step (13) and its
@@ -495,7 +502,7 @@ func (r *resultFlow) resultSteps() []struct {
 		{"AC-M020 step 17: the joiner's declaration is not_creator", r.joinerDeclares},
 		{"AC-M020 step 17a: a declaration on the event with no type is not_football_match", r.declareOnPlainEvent},
 		{"AC-M020 step 18: the creator declares the joiner's team once the start time has passed", r.declareWinner},
-		{"AC-M020 step 19: the outsider reads the result and the points", r.outsiderReadsResult},
+		{"AC-M020 step 19: the outsider reads the result, the points and the appearances (AC-PS010)", r.outsiderReadsResult},
 		{"AC-M020 step 20: a draw while the result exists is result_declared", r.drawBlocked},
 		{"AC-M020 step 21: the creator changes the result to the creator's team", r.changeResult},
 		{"AC-M020 step 22: the creator clears the result", r.clearResult},
@@ -552,9 +559,9 @@ func (r *resultFlow) pageResult(t *testing.T, b *browser) *resultBody {
 }
 
 // requireRoomPoints reads PT1 as b and requires exactly the creator, the joiner and the outsider,
-// each with login, name and surname, and with the points of want. When first is not 0, that user
-// must be the first row.
-func (r *resultFlow) requireRoomPoints(t *testing.T, b *browser, first int64, want map[int64]int) {
+// each with login, name and surname, and with the points and the appearances of want; every row
+// carries the field appearances (AC-PS010). When first is not 0, that user must be the first row.
+func (r *resultFlow) requireRoomPoints(t *testing.T, b *browser, first int64, want map[int64]pointsAndAppearances) {
 	t.Helper()
 	list := decodeBody[struct {
 		Points []pointsRowBody `json:"points"`
@@ -563,9 +570,13 @@ func (r *resultFlow) requireRoomPoints(t *testing.T, b *browser, first int64, wa
 		t.Fatalf("points = %+v, want exactly the creator, the joiner and the outsider", list.Points)
 	}
 	for _, row := range list.Points {
+		if row.Appearances == nil {
+			t.Fatalf("points row %+v has no field appearances (AC-PS010)", row)
+		}
 		p, ok := want[row.UserID]
-		if !ok || row.Points != p || row.Login == "" || row.Name == "" || row.Surname == "" {
-			t.Fatalf("points row %+v, want one of %v with login, name, surname and its points", row, want)
+		if !ok || row.Points != p.points || *row.Appearances != p.appearances || row.Login == "" || row.Name == "" || row.Surname == "" {
+			t.Fatalf("points row %+v with appearances %d, want one of %+v with login, name, surname, its points and its appearances",
+				row, *row.Appearances, want)
 		}
 	}
 	if first != 0 && list.Points[0].UserID != first {
@@ -659,7 +670,9 @@ func (r *resultFlow) outsiderReadsResult(t *testing.T) {
 	if got == nil || got.ID != r.first.ID || got.DrawID != r.drawID || got.WinningTeam != r.winner {
 		t.Fatalf("result on the event page = %+v, want result %d of draw %d with team %s", got, r.first.ID, r.drawID, r.winner)
 	}
-	r.requireRoomPoints(t, r.outsiderB, r.joinerID, map[int64]int{r.joinerID: 1, r.creatorID: 0, r.outsiderID: 0})
+	r.requireRoomPoints(t, r.outsiderB, r.joinerID, map[int64]pointsAndAppearances{
+		r.joinerID: {1, 1}, r.creatorID: {0, 1}, r.outsiderID: {0, 0},
+	})
 }
 
 func (r *resultFlow) drawBlocked(t *testing.T) {
@@ -673,7 +686,9 @@ func (r *resultFlow) changeResult(t *testing.T) {
 	if got == nil || got.WinningTeam != r.loser || got.ID <= r.first.ID {
 		t.Fatalf("changed result = %s, want team %s with an ID above %d", resp.body, r.loser, r.first.ID)
 	}
-	r.requireRoomPoints(t, r.creatorB, r.creatorID, map[int64]int{r.creatorID: 1, r.joinerID: 0, r.outsiderID: 0})
+	r.requireRoomPoints(t, r.creatorB, r.creatorID, map[int64]pointsAndAppearances{
+		r.creatorID: {1, 1}, r.joinerID: {0, 1}, r.outsiderID: {0, 0},
+	})
 }
 
 func (r *resultFlow) clearResult(t *testing.T) {
@@ -684,5 +699,7 @@ func (r *resultFlow) clearResult(t *testing.T) {
 	if got := r.pageResult(t, r.creatorB); got != nil {
 		t.Fatalf("result on the event page = %+v, want null after the clear", got)
 	}
-	r.requireRoomPoints(t, r.creatorB, 0, map[int64]int{r.creatorID: 0, r.joinerID: 0, r.outsiderID: 0})
+	r.requireRoomPoints(t, r.creatorB, 0, map[int64]pointsAndAppearances{
+		r.creatorID: {0, 0}, r.joinerID: {0, 0}, r.outsiderID: {0, 0},
+	})
 }

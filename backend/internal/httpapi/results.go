@@ -99,13 +99,15 @@ func toResultJSON(r *events.Result) *resultJSON {
 	return &resultJSON{ID: r.ID, DrawID: r.DrawID, WinningTeam: string(r.WinningTeam), DeclaredAt: drawTime(r.DeclaredAt)}
 }
 
-// pointsRowJSON is one row of the PT1 list (REQ-M052, REQ-M076).
+// pointsRowJSON is one row of the PT1 list (REQ-M052, REQ-M076, REQ-PS050). appearances is always
+// sent, 0 included. The win ratio is not sent: the browser computes it (REQ-PS052).
 type pointsRowJSON struct {
-	UserID  int64  `json:"userId"`
-	Login   string `json:"login"`
-	Name    string `json:"name"`
-	Surname string `json:"surname"`
-	Points  int    `json:"points"`
+	UserID      int64  `json:"userId"`
+	Login       string `json:"login"`
+	Name        string `json:"name"`
+	Surname     string `json:"surname"`
+	Points      int    `json:"points"`
+	Appearances int    `json:"appearances"`
 }
 
 // setResult runs EV10: the creator declares, changes or clears the result of a football match.
@@ -132,7 +134,8 @@ func (rt resultRoutes) setResult(w http.ResponseWriter, r *http.Request) {
 	}{Result: toResultJSON(res)})
 }
 
-// points runs PT1: the points list of the room, in the order of the service (REQ-M052, REQ-M076).
+// points runs PT1: the points list of the room, with the appearances, in the order of the service
+// (REQ-M052, REQ-M076, REQ-PS050).
 func (rt resultRoutes) points(w http.ResponseWriter, r *http.Request) {
 	uid, roomID, ok := eventCaller(w, r)
 	if !ok {
@@ -145,7 +148,9 @@ func (rt resultRoutes) points(w http.ResponseWriter, r *http.Request) {
 	}
 	rows := make([]pointsRowJSON, 0, len(list))
 	for _, p := range list {
-		rows = append(rows, pointsRowJSON{UserID: p.UserID, Login: p.Login, Name: p.Name, Surname: p.Surname, Points: p.Points})
+		rows = append(rows, pointsRowJSON{
+			UserID: p.UserID, Login: p.Login, Name: p.Name, Surname: p.Surname, Points: p.Points, Appearances: p.Appearances,
+		})
 	}
 	writeJSON(w, http.StatusOK, struct {
 		Points []pointsRowJSON `json:"points"`

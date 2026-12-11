@@ -67,12 +67,17 @@ const MATCH_PAGE = { ...PAGE, ...MATCH_RECORD, teamSize: 2, latestDraw: DRAW };
 /** The current result of MATCH_PAGE (REQ-M070): it names the latest draw; declaredAt is to the second. */
 const RESULT = { id: 40, drawId: 12, winningTeam: 'A', declaredAt: '2026-12-07T16:02:09Z' };
 
-/** The points list of a room (PT1), in the order the server sorted it (REQ-M052); 0 points included. */
-const ANNA_POINTS = { userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', points: 2 };
+/**
+ * The points list of a room (PT1), in the order the server sorted it (REQ-M052), each row with its
+ * appearances (points-stats REQ-PS050): fewer points than appearances, as many, 0 points with
+ * appearances, and 0 of both.
+ */
+const ANNA_POINTS = { userId: 7, login: 'anna.k', name: 'Anna', surname: 'Kovacs', points: 2, appearances: 5 };
 const POINTS = [
   ANNA_POINTS,
-  { userId: 30, login: 'zoe.w', name: 'Zoe', surname: 'Wright', points: 1 },
-  { userId: 1, login: 'peter.h', name: 'Peter', surname: 'Hall', points: 0 },
+  { userId: 30, login: 'zoe.w', name: 'Zoe', surname: 'Wright', points: 1, appearances: 1 },
+  { userId: 11, login: 'mira.patel', name: 'Mira', surname: 'Patel', points: 0, appearances: 3 },
+  { userId: 1, login: 'peter.h', name: 'Peter', surname: 'Hall', points: 0, appearances: 0 },
 ];
 
 const ENVELOPE = { error: { code: 'not_found', message: 'Not found.', requestId: 'req-4' } };
@@ -678,6 +683,17 @@ describe('getPoints (PT1)', () => {
     await expect(getPoints(ROOM_ID)).resolves.toEqual({ ok: true, data: POINTS });
   });
 
+  it('keeps the appearances of every row, 0 included, next to its points (points-stats REQ-PS050)', async () => {
+    stubFetch(() => Promise.resolve(jsonResponse(200, { points: POINTS })));
+    const answer = await getPoints(ROOM_ID);
+    expect(answer.ok && answer.data.map((row) => [row.points, row.appearances])).toEqual([
+      [2, 5],
+      [1, 1],
+      [0, 3],
+      [0, 0],
+    ]);
+  });
+
   it('accepts an empty list: the shape is valid, although the server always lists its caller', async () => {
     stubFetch(() => Promise.resolve(jsonResponse(200, { points: [] })));
     await expect(getPoints(ROOM_ID)).resolves.toEqual({ ok: true, data: [] });
@@ -689,6 +705,13 @@ describe('getPoints (PT1)', () => {
     ['points that are not a whole number', { ...row, points: 1.5 }],
     ['points that are a string', { ...row, points: '2' }],
     ['no points', { ...row, points: undefined }],
+    ['negative appearances', { ...row, appearances: -1 }],
+    ['appearances that are not a whole number', { ...row, appearances: 5.5 }],
+    ['appearances that are a string', { ...row, appearances: '5' }],
+    ['appearances null', { ...row, appearances: null }],
+    ['no appearances', { ...row, appearances: undefined }],
+    ['more points than appearances, which no match can give (points-stats section 4.3)', { ...row, points: 6, appearances: 5 }],
+    ['a point and 0 appearances', { ...row, points: 1, appearances: 0 }],
     ['a user ID of 0', { ...row, userId: 0 }],
     ['no login', { ...row, login: undefined }],
     ['a name that is not a string', { ...row, name: 7 }],

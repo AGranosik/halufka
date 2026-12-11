@@ -1,7 +1,7 @@
 /**
  * Event texts: the copy keys of docs/design/events/handoff.md, sections 5 and 10.2, of
- * docs/design/event-types/handoff.md, section 10.1, and of docs/design/match-results/handoff.md,
- * section 10.1, as approved. Placeholders are arguments of functions. Texts that are reused from rooms or auth are taken from
+ * docs/design/event-types/handoff.md, section 10.1, of docs/design/match-results/handoff.md,
+ * section 10.1, and of docs/design/points-stats/handoff.md, section 10.1, as approved. Placeholders are arguments of functions. Texts that are reused from rooms or auth are taken from
  * their own copy tables (ROOMS_COPY, COPY), not copied here.
  */
 export const EVENTS_COPY = {
@@ -167,7 +167,14 @@ export const EVENTS_COPY = {
   },
   points: {
     heading: 'Points',
-    value: (n: number): string => (n === 1 ? '1 point' : `${n} points`),
+    columns: {
+      points: 'Points',
+      appearances: 'Appearances',
+      winRatio: 'Win ratio',
+    },
+    percent: (p: number): string => `${p}%`,
+    noRatio: '–',
+    noAppearances: 'No appearances',
     loading: 'Loading points...',
     errorTitle: 'The points could not be loaded.',
   },
